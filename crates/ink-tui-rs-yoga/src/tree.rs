@@ -7,7 +7,7 @@ use crate::style::{
     PositionType, Style, Wrap,
 };
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct NodeId(u32);
 
 #[derive(Default)]
