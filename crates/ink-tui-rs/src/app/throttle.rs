@@ -35,7 +35,8 @@ impl Throttle {
     }
 
     fn is_due(&self, now: f64) -> bool {
-        let has_waited = |since: Option<f64>| since.is_none_or(|since| now - since >= self.wait - ROUNDING_ERROR);
+        let has_waited =
+            |since: Option<f64>| since.is_none_or(|since| now - since >= self.wait - ROUNDING_ERROR);
         has_waited(self.last_call.get()) || has_waited(self.last_run.get())
     }
 
