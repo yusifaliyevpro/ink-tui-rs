@@ -38,9 +38,11 @@ node oracle/list-tests.mjs      # every upstream test by name
 node oracle/run-upstream.mjs    # which of them pass on this machine
 node oracle/gen-unicode.mjs     # regenerate the Unicode tables
 node oracle/gen-text.mjs        # recorded cases for the text engine
+node oracle/gen-yoga-tests.mjs  # Yoga's own tests as recorded cases
+node oracle/gen-yoga-random.mjs # random trees laid out by the real Yoga
 ```
 
-`gen-text.mjs` takes a case count, a seed and an output file. Run a large comparison like this:
+`gen-text.mjs` and `gen-yoga-random.mjs` take a case count, a seed and an output file. Run a large comparison like this:
 
 ```bash
 node oracle/gen-text.mjs 4000 77 target/text.jsonl
