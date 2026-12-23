@@ -10,7 +10,7 @@ pub use crate::components::{
 };
 pub use crate::dom::{BoxMetrics, DomElement, ElementMetrics, measure_element};
 pub use crate::error::{Error, Result};
-pub use crate::event_loop::{Timer, set_interval, set_timeout, sleep, spawn, spawn_blocking};
+pub use crate::event_loop::{Timer, channel, set_interval, set_timeout, sleep, spawn, spawn_blocking};
 pub use crate::hooks::{
     AnimationOptions, FocusOptions, InputOptions, PasteOptions, use_animation, use_animation_with,
     use_box_metrics, use_cursor, use_focus, use_focus_manager, use_focus_with, use_input, use_input_with,

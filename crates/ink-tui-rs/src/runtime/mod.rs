@@ -472,6 +472,13 @@ impl<T> Shared<T> {
     }
 }
 
+/// For values without a known size: `Shared::from(Rc::new(value) as Rc<dyn Trait>)`.
+impl<T: ?Sized> From<Rc<T>> for Shared<T> {
+    fn from(value: Rc<T>) -> Self {
+        Self(value)
+    }
+}
+
 impl<T: ?Sized> Clone for Shared<T> {
     fn clone(&self) -> Self {
         Self(Rc::clone(&self.0))

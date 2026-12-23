@@ -530,6 +530,9 @@ assert_eq!(app.last_frame(), "[package]");
 - `spawn` runs a future on the UI thread, so setters and all other handles work in it.
 - `spawn_blocking` moves blocking work (files, processes, HTTP with `ureq`) to another thread and gives you the result.
   The closure can't use setters, because it isn't on the UI thread.
+- To report progress from another thread, create a sender with `channel(move |value| set_progress.set(value))` and move it
+  into the thread. [`examples/subprocess_output.rs`](../crates/ink-tui-rs/examples/subprocess_output.rs) shows the output
+  of a command that way.
 - Setting state after the component is gone does nothing, so you rarely need the `isCancelled` pattern.
 - `Promise.all`: start all of them first, then `await` one after the other. The work runs at the same time.
 - There is no runtime to choose. Libraries that need Tokio work too: keep a `tokio::runtime::Handle` around, start work

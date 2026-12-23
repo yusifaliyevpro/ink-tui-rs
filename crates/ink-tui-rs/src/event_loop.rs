@@ -4,13 +4,14 @@
 //! Every thread has its own loop. Time can be frozen and advanced by hand, which is how the tests
 //! run timers and animations without waiting.
 
+use std::any::Any;
 use std::cell::{Cell, RefCell};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, VecDeque};
 use std::future::Future;
 use std::pin::Pin;
 use std::rc::Rc;
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Wake, Waker};
 use std::time::{Duration, Instant};
@@ -43,11 +44,13 @@ struct EventLoop {
     deadlines: RefCell<BinaryHeap<Reverse<(Millis, u64)>>>,
     next_id: Cell<u64>,
     clock: Clock,
-    sender: Sender<RemoteCallback>,
-    receiver: Receiver<RemoteCallback>,
+    sender: mpsc::Sender<RemoteCallback>,
+    receiver: mpsc::Receiver<RemoteCallback>,
     /// Outside work that will still send something, such as input or a background thread.
     keep_alive: Cell<usize>,
     futures: RefCell<HashMap<u64, LocalFuture>>,
+    /// The other ends of [`Sender`]s.
+    receivers: RefCell<HashMap<u64, Rc<dyn Any>>>,
     /// The future that is being polled, and whether it cancelled itself meanwhile.
     polling: RefCell<Vec<(u64, bool)>>,
 }
@@ -73,7 +76,7 @@ struct Clock {
 
 thread_local! {
     static EVENTS: EventLoop = {
-        let (sender, receiver) = channel();
+        let (sender, receiver) = mpsc::channel();
         EventLoop {
             microtasks: RefCell::default(),
             immediates: RefCell::default(),
@@ -85,6 +88,7 @@ thread_local! {
             receiver,
             keep_alive: Cell::new(0),
             futures: RefCell::default(),
+            receivers: RefCell::default(),
             polling: RefCell::default(),
         }
     };
@@ -189,7 +193,7 @@ pub fn set_interval(callback: impl FnMut() + 'static, interval: Duration) -> Tim
 
 /// Queues callbacks on the event loop it was created on, from any thread.
 #[derive(Clone)]
-pub struct Remote(Sender<RemoteCallback>);
+pub struct Remote(mpsc::Sender<RemoteCallback>);
 
 impl Remote {
     pub fn send(&self, callback: impl FnOnce() + Send + 'static) {
@@ -398,6 +402,90 @@ pub fn spawn_blocking<T: Send + 'static>(
     let (completion, complete) = completion();
     std::thread::spawn(move || complete(work()));
     completion
+}
+
+/// Sends values to the function given to [`channel`], from any thread.
+pub struct Sender<T>(Arc<Channel<T>>);
+
+struct Channel<T> {
+    id: u64,
+    remote: Mutex<Remote>,
+    marker: std::marker::PhantomData<fn(T)>,
+}
+
+impl<T> Clone for Sender<T> {
+    fn clone(&self) -> Self {
+        Self(Arc::clone(&self.0))
+    }
+}
+
+impl<T> Channel<T> {
+    fn run(&self, callback: impl FnOnce() + Send + 'static) {
+        self.remote.lock().unwrap_or_else(std::sync::PoisonError::into_inner).send(callback);
+    }
+}
+
+impl<T: Send + 'static> Sender<T> {
+    pub fn send(&self, value: T) {
+        let id = self.0.id;
+        self.0.run(move || {
+            let receiver = with(|events| events.receivers.borrow().get(&id).cloned());
+            if let Some(receiver) = receiver.and_then(|receiver| receiver.downcast::<Receiver<T>>().ok()) {
+                (receiver.on_value)(value);
+            }
+        });
+    }
+}
+
+impl<T> Drop for Channel<T> {
+    fn drop(&mut self) {
+        let id = self.id;
+        self.run(move || drop(with(|events| events.receivers.borrow_mut().remove(&id))));
+    }
+}
+
+struct Receiver<T> {
+    on_value: Box<dyn Fn(T)>,
+    _keep_alive: KeepAlive,
+}
+
+/// Pass values from other threads to a function on the UI thread, for example to show progress.
+/// State setters can't leave the UI thread, but the sender can.
+///
+/// ```
+/// use ink_tui::prelude::*;
+///
+/// #[component]
+/// fn Download() -> Element {
+///     let (percent, set_percent) = use_state(|| 0);
+///     use_effect(
+///         move || {
+///             let progress = channel(move |percent| set_percent.set(percent));
+///             std::thread::spawn(move || {
+///                 for percent in (0..=100).step_by(20) {
+///                     progress.send(percent);
+///                 }
+///             });
+///         },
+///         (),
+///     );
+///     jsx! { <Text>{percent} "%"</Text> }
+/// }
+///
+/// let app = ink_tui::testing::render(jsx! { <Download /> });
+/// app.wait_until_exit().unwrap();
+/// assert_eq!(app.last_frame(), "100%");
+/// ```
+///
+/// The app keeps running as long as there is a sender.
+pub fn channel<T: Send + 'static>(on_value: impl Fn(T) + 'static) -> Sender<T> {
+    let receiver = Receiver { on_value: Box::new(on_value), _keep_alive: keep_alive() };
+    let id = with(|events| {
+        let id = events.next_id();
+        events.receivers.borrow_mut().insert(id, Rc::new(receiver));
+        id
+    });
+    Sender(Arc::new(Channel { id, remote: Mutex::new(remote()), marker: std::marker::PhantomData }))
 }
 
 /// Wait for some time. The timer starts right away, not when the future is first polled.
