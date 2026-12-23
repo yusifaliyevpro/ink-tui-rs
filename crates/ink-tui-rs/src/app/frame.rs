@@ -17,7 +17,7 @@ pub(super) struct Frames {
     pub height: Cell<usize>,
     /// Everything `<Static>` printed. Only kept where it has to be printed again: in debug mode, and
     /// on the alternate screen, which has no scrollback.
-    static_output: RefCell<String>,
+    pub static_output: RefCell<String>,
     pub has_static: Cell<bool>,
     pub cursor: Cell<Option<CursorPosition>>,
     /// Size of the terminal when the last frame was written.

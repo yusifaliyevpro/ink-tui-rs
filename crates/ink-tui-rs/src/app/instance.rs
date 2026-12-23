@@ -91,8 +91,7 @@ impl Instance {
         self.0.0.render(element.into_element());
     }
 
-    /// The live part of the last frame, except in debug mode, where everything is written every time.
-    pub(crate) fn last_frame(&self) -> Option<String> {
+    pub(crate) fn last_frame(&self) -> String {
         self.0.0.last_frame()
     }
 

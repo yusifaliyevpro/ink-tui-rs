@@ -256,11 +256,11 @@ impl std::ops::Deref for TestInstance {
 }
 
 impl TestInstance {
-    /// What the app shows at the moment. In debug mode, as with [`render`], that includes everything
+    /// What the app shows, or showed last. In debug mode, as with [`render`], that includes everything
     /// `<Static>` printed.
     pub fn last_frame(&self) -> String {
         run_ready();
-        self.instance.last_frame().unwrap_or_else(|| self.stdout.writes().pop().unwrap_or_default())
+        self.instance.last_frame()
     }
 
     /// Everything the app has shown so far.

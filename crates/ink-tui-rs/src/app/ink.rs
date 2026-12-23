@@ -511,8 +511,10 @@ impl Ink {
         self.exit.borrow().clone()
     }
 
-    pub fn last_frame(&self) -> Option<String> {
-        (!self.options.debug).then(|| self.frames.output.borrow().clone())
+    /// What was rendered last. In debug mode, frames also repeat all static output.
+    pub fn last_frame(&self) -> String {
+        let output = self.frames.output.borrow();
+        if self.options.debug { self.frames.static_output.borrow().clone() + &output } else { output.clone() }
     }
 
     pub fn clear(&self) {

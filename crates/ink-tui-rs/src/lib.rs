@@ -53,3 +53,13 @@ pub use runtime::{
 };
 pub use terminal::{CursorPosition, InputListener, InputStream, OutputStream, WindowSize};
 pub use text::color::{Color, ColorLevel, color_level, set_color_level};
+
+/// Compiles and runs the examples in the documents of the repository.
+#[cfg(doctest)]
+mod documents {
+    #[doc = include_str!("../../../docs/migrating-from-ink.md")]
+    struct MigrationGuide;
+
+    #[doc = include_str!("../../../README.md")]
+    struct Readme;
+}
