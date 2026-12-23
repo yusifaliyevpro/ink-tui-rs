@@ -4,9 +4,9 @@ use std::cell::{Cell, RefCell};
 
 use super::ink::Ink;
 use crate::dom::render::Frame;
-use crate::terminal::WindowSize;
 use crate::terminal::cursor::CursorPosition;
 use crate::terminal::escapes::{BEGIN_SYNC, END_SYNC, ERASE_DOWN, HOME_AND_ERASE_DOWN, cursor_to, cursor_up};
+use crate::terminal::{OutputStream, WindowSize};
 use crate::text::wrap::{WrapMode, wrap_ansi};
 
 /// What was shown so far.
@@ -87,10 +87,14 @@ impl Frames {
     }
 }
 
+pub fn should_synchronize(stdout: &dyn OutputStream, is_interactive: bool) -> bool {
+    stdout.is_tty() && is_interactive
+}
+
 impl Ink {
     /// Run `write` so that everything it writes appears on screen at once.
     fn synchronized(&self, write: impl FnOnce()) {
-        let is_synchronized = self.stdout.is_tty() && self.is_interactive;
+        let is_synchronized = should_synchronize(&*self.stdout, self.is_interactive);
         if is_synchronized {
             self.write(BEGIN_SYNC);
         }

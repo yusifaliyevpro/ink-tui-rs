@@ -1,6 +1,19 @@
 //! What the macros' output needs. Not part of the public API.
 
 pub use crate::app::console::{Console, print};
+
+/// For the tests ported from Ink, some of which call internal functions.
+pub mod internals {
+    pub use crate::app::should_synchronize;
+    pub use crate::input::keypress::{Keypress, parse_keypress};
+    pub use crate::input::parser::{InputEvent, InputParser, is_complete_control_sequence};
+    pub use crate::terminal::cursor::{
+        cursor_only_sequence, cursor_suffix, erase_frame, return_to_bottom, return_to_bottom_prefix,
+    };
+    pub use crate::terminal::line_update::line_update;
+    pub use crate::terminal::log_update::{LogUpdate, LogUpdateOptions};
+}
+
 pub use crate::runtime::use_optional_callback_prop;
 use crate::runtime::{Callback, CallbackFn, CallbackProp, Element};
 

@@ -478,6 +478,9 @@ impl<T: ?Sized> Listeners<T> {
 pub mod clock {
     use super::{Duration, millis, run_once, run_ready, with};
 
+    /// Sums of the same durations in another order can differ by this much.
+    const ROUNDING_ERROR: f64 = 1e-6;
+
     /// Stop time. It only moves on with [`advance`].
     pub fn freeze() {
         with(|events| events.clock.frozen.set(Some(events.now())));
@@ -492,7 +495,8 @@ pub mod clock {
     pub fn advance(duration: Duration) {
         run_ready();
         let end = with(|events| events.now()) + millis(duration);
-        while let Some(due) = with(|events| events.next_deadline()).filter(|due| *due <= end) {
+        while let Some(due) = with(|events| events.next_deadline()).filter(|due| *due <= end + ROUNDING_ERROR)
+        {
             with(|events| events.clock.frozen.set(Some(due.max(events.now()))));
             run_once();
             run_ready();

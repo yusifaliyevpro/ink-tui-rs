@@ -55,6 +55,26 @@ const recorder = globalThis.__recorder;
 export const render = (node, options) => recorder.wrapRender(real.render, node, options);
 export const renderToString = (node, options) => recorder.wrapRenderToString(real.renderToString, node, options);`;
 
+/** Internal functions that Ink's tests call directly. */
+const FUNCTIONS = {
+  "ansi-tokenizer": ["tokenizeAnsi"],
+  "sanitize-ansi": ["default"],
+  "parse-keypress": ["default"],
+  "input-parser": ["createInputParser", "isCompleteControlSequence"],
+  "line-update": ["default"],
+  "log-update": ["default"],
+  "cursor-helpers": ["cursorPositionChanged", "buildCursorSuffix", "buildReturnToBottom", "buildCursorOnlySequence", "buildReturnToBottomPrefix", "buildEraseFrame"],
+  colorize: ["default"],
+  "wrap-text": ["default"],
+  "measure-text": ["default"],
+  "write-synchronized": ["shouldSynchronize"],
+};
+const functionWrapper = (module) => `
+import * as real from ${JSON.stringify(`${src(`${module}.ts`)}?real`)};
+export * from ${JSON.stringify(`${src(`${module}.ts`)}?real`)};
+const wrap = (name) => globalThis.__recorder.wrapFunction(${JSON.stringify(module)}, name, real[name]);
+${FUNCTIONS[module].map((name) => (name === "default" ? 'export default wrap("default");' : `export const ${name} = wrap("${name}");`)).join("\n")}`;
+
 const dataUrl = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
 registerHooks({
   resolve(specifier, context, next) {
@@ -62,6 +82,8 @@ registerHooks({
     if (specifier === "node:test?real") return { url: "node:test", shortCircuit: true };
     const fromTests = context.parentURL?.includes("/ink/test/");
     if (fromTests && /src\/index\.(js|ts)$/.test(specifier)) return { url: dataUrl(wrapper("index.ts")), shortCircuit: true };
+    const module = fromTests && /src\/([\w-]+)\.js$/.exec(specifier)?.[1];
+    if (FUNCTIONS[module]) return { url: dataUrl(functionWrapper(module)), shortCircuit: true };
     if (specifier.endsWith("?real")) return { ...next(specifier.slice(0, -5), context), shortCircuit: true };
     return next(specifier, context);
   },
@@ -135,6 +157,7 @@ const step = (kind, node, details = {}) => {
   if (!current) return;
   // Concurrent renders finish after the call, but before the test goes on.
   const previous = current.steps.at(-1);
+  if (previous) previous.wasAwaited = Boolean(previous.hasYielded);
   if (current.isConcurrent && previous?.hasYielded && current.stdout) {
     const early = previous.writes;
     collect(current.stdout, previous);
@@ -170,9 +193,57 @@ const collect = (stdout, record) => {
   }
 };
 
+const plain = (value) => {
+  if (value instanceof Uint8Array) return { bytes: [...value] };
+  return value === undefined ? null : value;
+};
+let objects = 0;
+state.wrapFunction = (module, name, real) => {
+  const call = (name, run, target) => (...args) => {
+    const record = step("call", undefined, { module, name, target, args: args.map(plain) });
+    let result;
+    try {
+      result = run(...args);
+    } catch (error) {
+      if (state.current) state.current.manual ??= `${name} throws`;
+      throw error;
+    }
+    if (record) record.result = plain(result);
+    return result;
+  };
+  if (module === "log-update") {
+    return {
+      create(stream, options = {}) {
+        const target = objects++;
+        const record = step("call", undefined, { module, name: "create", target, args: [{ columns: stream.columns, isTTY: Boolean(stream.isTTY) }, options] });
+        collect(stream, record);
+        const update = real.create(stream, options);
+        const method = (name, run) => (...args) => {
+          // Tests change the stream's size in between.
+          const record = step("call", undefined, { module, name, target, columns: stream.columns, args: args.map(plain) });
+          const result = run(...args);
+          if (record) record.result = plain(result);
+          collect(stream, record);
+          return result;
+        };
+        return Object.assign(method("render", update), Object.fromEntries(Object.entries(update).map(([name, run]) => [name, method(name, run)])));
+      },
+    };
+  }
+  if (name === "createInputParser") {
+    return () => {
+      const target = objects++;
+      step("call", undefined, { module, name: "create", target, args: [] });
+      return Object.fromEntries(Object.entries(real()).map(([name, run]) => [name, call(name, run, target)]));
+    };
+  }
+  if (module === "write-synchronized") return (stream, isInteractive) => call(name, () => real(stream, isInteractive))({ isTTY: Boolean(stream.isTTY) }, isInteractive);
+  return call(name, real);
+};
+
 /** Frames can still come after the last step. */
 state.finish = (record) => {
-  if (record.stdout) collect(record.stdout, step("end"));
+  if (record.stdout && record.steps.some((s) => s.kind === "render")) collect(record.stdout, step("end"));
   delete record.isConcurrent;
   delete record.stdout;
   delete record.last;
@@ -253,8 +324,12 @@ state.wrapRenderToString = (renderToString, node, options) => {
 
 await import(pathToFileURL(join(inkRoot, "test", file)));
 await state.runAll();
-const known = new Set(["toString", "toStringAsync", "renderToString"]);
+const known = new Set(["toString", "toStringAsync", "renderToString", "call"]);
 for (const test of state.tests) {
+  if (test.steps.length > 300) {
+    test.manual = "many calls";
+    test.steps = [];
+  }
   if (!test.manual && test.steps.length === 0) test.manual = "renders nothing";
   if (!test.manual && test.steps.some((s) => !known.has(s.kind))) test.manual = "live app";
 }

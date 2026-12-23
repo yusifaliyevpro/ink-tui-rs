@@ -25,7 +25,7 @@ use crate::input::kitty::resolve_flags;
 use crate::runtime::{Element, Root, RootEvents, runtime};
 use crate::terminal::cursor::CursorPosition;
 use crate::terminal::escapes::{ENTER_ALTERNATE_SCREEN, EXIT_ALTERNATE_SCREEN, HIDE_CURSOR, SHOW_CURSOR};
-use crate::terminal::log_update::LogUpdate;
+use crate::terminal::log_update::{LogUpdate, LogUpdateOptions};
 use crate::terminal::{InputStream, OutputStream, WindowSize, window_size};
 
 /// How long to wait for the terminal to say that it supports the kitty keyboard protocol.
@@ -166,7 +166,10 @@ impl Ink {
                 })
             }),
             has_pending_render: Cell::default(),
-            log: LogUpdate::new(Rc::clone(&stdout), options.incremental_rendering),
+            log: LogUpdate::new(
+                Rc::clone(&stdout),
+                LogUpdateOptions { is_incremental: options.incremental_rendering, shows_cursor: false },
+            ),
             frames: Frames::new(window_size(&*stdout)),
             is_alternate_screen: Cell::default(),
             is_suspended: Cell::default(),

@@ -14,5 +14,6 @@ mod root;
 mod throttle;
 
 pub use context::{App, TerminalSuspension, use_app};
+pub use frame::should_synchronize;
 pub use instance::{Instance, exit_process, render, render_with};
 pub use options::{RenderMetrics, RenderOptions};

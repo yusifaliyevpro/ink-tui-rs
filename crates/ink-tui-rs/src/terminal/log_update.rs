@@ -15,8 +15,16 @@ use super::line_update::line_update;
 
 pub struct LogUpdate {
     stream: Rc<dyn OutputStream>,
-    is_incremental: bool,
+    options: LogUpdateOptions,
     state: RefCell<State>,
+}
+
+#[derive(Clone, Copy, Default)]
+pub struct LogUpdateOptions {
+    /// Rewrite only lines that changed.
+    pub is_incremental: bool,
+    /// Leave the cursor visible while there are frames.
+    pub shows_cursor: bool,
 }
 
 #[derive(Default)]
@@ -59,9 +67,9 @@ fn count_lines(text: &str) -> usize {
 }
 
 impl LogUpdate {
-    pub fn new(stream: Rc<dyn OutputStream>, is_incremental: bool) -> Self {
+    pub fn new(stream: Rc<dyn OutputStream>, options: LogUpdateOptions) -> Self {
         let state = State { columns: stream.columns(), ..State::default() };
-        Self { stream, is_incremental, state: RefCell::new(state) }
+        Self { stream, options, state: RefCell::new(state) }
     }
 
     /// Writes happen after the state was updated, because the stream may call back into the app.
@@ -71,7 +79,7 @@ impl LogUpdate {
 
     /// Replace the frame on screen. Returns whether anything had to be written.
     pub fn render(&self, text: &str) -> bool {
-        if !self.state.borrow().has_hidden_cursor {
+        if !self.options.shows_cursor && !self.state.borrow().has_hidden_cursor {
             self.state.borrow_mut().has_hidden_cursor = true;
             if self.stream.is_tty() {
                 self.write(HIDE_CURSOR);
@@ -95,7 +103,7 @@ impl LogUpdate {
                 cursor_only_sequence(was_shown, state.line_count, previous, cursor)
             } else {
                 let mut out = return_to_bottom_prefix(was_shown, state.line_count, previous);
-                if self.is_incremental && text != "\n" && !state.output.is_empty() {
+                if self.options.is_incremental && text != "\n" && !state.output.is_empty() {
                     let columns_for_diff = Some(columns).filter(|_| columns == previous_columns);
                     push_changes(&mut out, &state.output, text, columns_for_diff);
                 } else {
@@ -137,7 +145,7 @@ impl LogUpdate {
         if let Some(out) = out {
             self.write(&out);
         }
-        if self.stream.is_tty() {
+        if !self.options.shows_cursor && self.stream.is_tty() {
             self.write(SHOW_CURSOR);
         }
     }
