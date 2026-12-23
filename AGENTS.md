@@ -1,0 +1,48 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository.
+
+## What this is
+
+A full Rust port of [Ink](https://github.com/vadimdemedes/ink) 8.0.0. The goal is that people with an existing Ink CLI
+can move to Rust easily, so when familiarity for Ink users and Rust idiom conflict, familiarity wins.
+
+- `crates/ink-tui-rs` (imported as `ink_tui`): the public crate.
+- `crates/ink-tui-rs-macros`: `jsx!` and `#[component]`.
+- `crates/ink-tui-rs-yoga` (imported as `ink_tui_yoga`): port of the Yoga 3.2.1 layout engine.
+- `oracle/`: Node scripts that record what the real Ink, Yoga and text libraries return.
+
+## Rules
+
+- No `unsafe`. Every crate forbids it through the workspace lints.
+- Never change an expected value to make a ported test pass. A mismatch is a bug, or a difference that has to be
+  listed in `docs/differences.md`.
+- Keep comments short, and only where the code can't explain itself.
+- Commits and docs never mention AI tools.
+
+## Commands
+
+```bash
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --check
+```
+
+### Comparing with the original
+
+`oracle/setup.sh` clones the pinned Ink and Yoga into `oracle/.upstream` (ignored by git) and installs Ink's
+dependencies. After that:
+
+```bash
+node oracle/list-tests.mjs      # every upstream test by name
+node oracle/run-upstream.mjs    # which of them pass on this machine
+node oracle/gen-unicode.mjs     # regenerate the Unicode tables
+node oracle/gen-text.mjs        # recorded cases for the text engine
+```
+
+`gen-text.mjs` takes a case count, a seed and an output file. Run a large comparison like this:
+
+```bash
+node oracle/gen-text.mjs 4000 77 target/text.jsonl
+INK_TUI_TEXT_CASES=$PWD/target/text.jsonl cargo test --profile compare --test oracle_text
+```

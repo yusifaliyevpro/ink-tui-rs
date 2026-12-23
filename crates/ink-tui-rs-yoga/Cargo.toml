@@ -1,0 +1,14 @@
+[package]
+name = "ink-tui-rs-yoga"
+description = "Pure Rust port of the Yoga 3.2.1 flexbox layout engine, used by ink-tui-rs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "ink_tui_yoga"
+
+[lints]
+workspace = true

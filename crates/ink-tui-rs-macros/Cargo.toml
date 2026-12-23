@@ -1,0 +1,15 @@
+[package]
+name = "ink-tui-rs-macros"
+description = "The jsx! and #[component] macros for ink-tui-rs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "ink_tui_macros"
+proc-macro = true
+
+[lints]
+workspace = true

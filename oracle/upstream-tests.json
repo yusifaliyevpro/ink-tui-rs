@@ -1,0 +1,5134 @@
+{
+ "absolute-truncation.tsx": [
+  {
+   "name": "truncate renders text in an absolute box without an explicit width"
+  },
+  {
+   "name": "truncate-start renders text in an absolute box without an explicit width"
+  },
+  {
+   "name": "truncate-middle renders text in an absolute box without an explicit width"
+  },
+  {
+   "name": "truncate-end renders text in an absolute box without an explicit width"
+  }
+ ],
+ "alternate-screen-example.tsx": [
+  {
+   "name": "snake can move into the tail cell when the tail moves away"
+  },
+  {
+   "name": "snake ends with a win when it fills the board"
+  }
+ ],
+ "ansi-newlines.tsx": [
+  {
+   "name": "raw ANSI foreground continues across explicit newlines"
+  },
+  {
+   "name": "raw ANSI foreground survives blank lines and vertical clipping"
+  },
+  {
+   "name": "raw ANSI foreground stops at a reset on a later line"
+  },
+  {
+   "name": "raw ANSI background continues across explicit newlines"
+  },
+  {
+   "name": "raw ANSI background survives blank lines and vertical clipping"
+  },
+  {
+   "name": "raw ANSI background stops at a reset on a later line"
+  },
+  {
+   "name": "raw ANSI bold continues across explicit newlines"
+  },
+  {
+   "name": "raw ANSI bold survives blank lines and vertical clipping"
+  },
+  {
+   "name": "raw ANSI bold stops at a reset on a later line"
+  }
+ ],
+ "ansi-tokenizer.ts": [
+  {
+   "name": "tokenize plain text"
+  },
+  {
+   "name": "tokenize ESC CSI SGR sequence"
+  },
+  {
+   "name": "tokenize C1 CSI sequence"
+  },
+  {
+   "name": "tokenize OSC control string with ST terminator"
+  },
+  {
+   "name": "tokenize tmux DCS passthrough as one control string token"
+  },
+  {
+   "name": "tokenize incomplete CSI as invalid and stop"
+  },
+  {
+   "name": "tokenize incomplete ESC intermediate sequence as invalid and stop"
+  },
+  {
+   "name": "ignore lone ESC before non-final byte"
+  },
+  {
+   "name": "tokenize ESC ST sequence as ESC token"
+  },
+  {
+   "name": "tokenize C1 OSC with C1 ST terminator"
+  },
+  {
+   "name": "tokenize C1 OSC with ESC ST terminator"
+  },
+  {
+   "name": "tokenize C1 SGR CSI sequence"
+  },
+  {
+   "name": "tokenize incomplete C1 CSI as invalid and stop"
+  },
+  {
+   "name": "tokenize incomplete C1 OSC as invalid and stop"
+  },
+  {
+   "name": "tokenize DCS with BEL in payload until ST terminator"
+  },
+  {
+   "name": "tokenize C1 OSC control string with BEL terminator"
+  },
+  {
+   "name": "tokenize ESC SOS control string with ST terminator"
+  },
+  {
+   "name": "tokenize ESC SOS control string with C1 ST terminator"
+  },
+  {
+   "name": "tokenize C1 SOS control string with C1 ST terminator"
+  },
+  {
+   "name": "tokenize C1 SOS control string with ESC ST terminator"
+  },
+  {
+   "name": "tokenize ESC SOS with BEL terminator as invalid and stop"
+  },
+  {
+   "name": "tokenize C1 SOS with BEL terminator as invalid and stop"
+  },
+  {
+   "name": "tokenize incomplete C1 SOS as invalid and stop"
+  },
+  {
+   "name": "tokenize incomplete ESC SOS as invalid and stop"
+  },
+  {
+   "name": "tokenize SOS with escaped ESC in payload until final ST terminator"
+  },
+  {
+   "name": "tokenize standalone C1 controls as c1 tokens"
+  }
+ ],
+ "background.tsx": [
+  {
+   "name": "Box preserves child state when adding a background color"
+  },
+  {
+   "name": "Box preserves child state when removing a background color"
+  },
+  {
+   "name": "Static background color is inherited by its text"
+  },
+  {
+   "name": "Text inherits parent Box background color"
+  },
+  {
+   "name": "Text explicit background color overrides inherited"
+  },
+  {
+   "name": "Nested Box background inheritance"
+  },
+  {
+   "name": "Nested Text inherits the nearest Text background instead of the Box background"
+  },
+  {
+   "name": "Text without parent Box background has no inheritance"
+  },
+  {
+   "name": "Multiple Text elements inherit same background"
+  },
+  {
+   "name": "Mixed text with and without background inheritance"
+  },
+  {
+   "name": "Complex nested structure with background inheritance"
+  },
+  {
+   "name": "Box background with standard color"
+  },
+  {
+   "name": "Box background with hex color"
+  },
+  {
+   "name": "Box background with rgb color"
+  },
+  {
+   "name": "Box background with ansi256 color"
+  },
+  {
+   "name": "Box background with wide characters"
+  },
+  {
+   "name": "Box background with emojis"
+  },
+  {
+   "name": "Box background fills entire area with standard color"
+  },
+  {
+   "name": "Box background fills with hex color"
+  },
+  {
+   "name": "Box background fills with rgb color"
+  },
+  {
+   "name": "Box background fills with ansi256 color"
+  },
+  {
+   "name": "Box background with border fills content area"
+  },
+  {
+   "name": "Box background with padding fills entire padded area"
+  },
+  {
+   "name": "Box background with center alignment fills entire area"
+  },
+  {
+   "name": "Box background with column layout fills entire area"
+  },
+  {
+   "name": "Box background updates on rerender"
+  },
+  {
+   "name": "Text inherits parent Box background color - concurrent"
+  },
+  {
+   "name": "Nested Box background inheritance - concurrent"
+  },
+  {
+   "name": "Box background with hex color - concurrent"
+  },
+  {
+   "name": "Box background updates on rerender - concurrent"
+  },
+  {
+   "name": "Box backgroundColor fills full width on every line when text wraps"
+  },
+  {
+   "name": "Text-only backgroundColor colors text content but does not fill Box width"
+  }
+ ],
+ "border-backgrounds.tsx": [
+  {
+   "name": "border with background color"
+  },
+  {
+   "name": "border with different background colors per side"
+  },
+  {
+   "name": "border background color fallback to general borderBackgroundColor"
+  },
+  {
+   "name": "vertical border background does not bleed into content rows"
+  },
+  {
+   "name": "foreground, background and dim combine correctly"
+  }
+ ],
+ "borders.tsx": [
+  {
+   "name": "single node - full width box"
+  },
+  {
+   "name": "single node - full width box with colorful border"
+  },
+  {
+   "name": "single node - fit-content box"
+  },
+  {
+   "name": "single node - fit-content box with wide characters"
+  },
+  {
+   "name": "single node - fit-content box with emojis"
+  },
+  {
+   "name": "single node - fit-content box with variation selector emojis"
+  },
+  {
+   "name": "single node - fixed width box"
+  },
+  {
+   "name": "single node - fixed width and height box"
+  },
+  {
+   "name": "single node - box with padding"
+  },
+  {
+   "name": "single node - box with horizontal alignment"
+  },
+  {
+   "name": "single node - box with vertical alignment"
+  },
+  {
+   "name": "single node - box with wrapping"
+  },
+  {
+   "name": "multiple nodes - full width box"
+  },
+  {
+   "name": "multiple nodes - full width box with colorful border"
+  },
+  {
+   "name": "multiple nodes - fit-content box"
+  },
+  {
+   "name": "multiple nodes - fixed width box"
+  },
+  {
+   "name": "multiple nodes - fixed width and height box"
+  },
+  {
+   "name": "multiple nodes - box with padding"
+  },
+  {
+   "name": "multiple nodes - box with horizontal alignment"
+  },
+  {
+   "name": "multiple nodes - box with vertical alignment"
+  },
+  {
+   "name": "multiple nodes - box with wrapping"
+  },
+  {
+   "name": "multiple nodes - box with wrapping and long first node"
+  },
+  {
+   "name": "multiple nodes - box with wrapping and very long first node"
+  },
+  {
+   "name": "nested boxes"
+  },
+  {
+   "name": "nested boxes - fit-content box with wide characters on flex-direction row"
+  },
+  {
+   "name": "nested boxes - fit-content box with emojis on flex-direction row"
+  },
+  {
+   "name": "nested boxes - fit-content box with wide characters on flex-direction column"
+  },
+  {
+   "name": "nested boxes - fit-content box with emojis on flex-direction column"
+  },
+  {
+   "name": "render border after update"
+  },
+  {
+   "name": "render border edge changes after update when borderStyle is unchanged"
+  },
+  {
+   "name": "hide top border"
+  },
+  {
+   "name": "hide bottom border"
+  },
+  {
+   "name": "hide top and bottom borders"
+  },
+  {
+   "name": "hide left border"
+  },
+  {
+   "name": "hide right border"
+  },
+  {
+   "name": "hide left and right border"
+  },
+  {
+   "name": "hide all borders"
+  },
+  {
+   "name": "change color of top border"
+  },
+  {
+   "name": "change color of bottom border"
+  },
+  {
+   "name": "change color of left border"
+  },
+  {
+   "name": "change color of right border"
+  },
+  {
+   "name": "custom border style"
+  },
+  {
+   "name": "dim border color"
+  },
+  {
+   "name": "dim top border color"
+  },
+  {
+   "name": "dim bottom border color"
+  },
+  {
+   "name": "dim left border color"
+  },
+  {
+   "name": "dim right border color"
+  },
+  {
+   "name": "borderDimColor does not dim styled child Text touching left edge"
+  },
+  {
+   "name": "single node - full width box - concurrent"
+  },
+  {
+   "name": "single node - fit-content box - concurrent"
+  },
+  {
+   "name": "nested boxes - concurrent"
+  },
+  {
+   "name": "render border after update - concurrent"
+  }
+ ],
+ "build-output.ts": [
+  {
+   "name": "build output files are not nested under build/src/"
+  },
+  {
+   "name": "package.json export paths resolve to existing files"
+  },
+  {
+   "name": "build/index.js and build/index.d.ts exist"
+  },
+  {
+   "name": "tsconfig.json include only contains src"
+  }
+ ],
+ "c1-rendering.tsx": [
+  {
+   "name": "C1 color preserves layout and styling at width 4"
+  },
+  {
+   "name": "C1 color preserves layout and styling at width 8"
+  },
+  {
+   "name": "C1 hyperlink preserves layout and styling at width 4"
+  },
+  {
+   "name": "C1 hyperlink preserves layout and styling at width 8"
+  },
+  {
+   "name": "C1 hyperlink with BEL terminators preserves layout and styling at width 4"
+  },
+  {
+   "name": "C1 hyperlink with BEL terminators preserves layout and styling at width 8"
+  },
+  {
+   "name": "C1 mixed color encodings preserves layout and styling at width 4"
+  },
+  {
+   "name": "C1 mixed color encodings preserves layout and styling at width 8"
+  }
+ ],
+ "clear-rerender.tsx": [
+  {
+   "name": "rerender restores unchanged content after clear (standard)"
+  },
+  {
+   "name": "state update restores unchanged content after clear (standard)"
+  },
+  {
+   "name": "unmount does not restore cleared content (standard)"
+  },
+  {
+   "name": "rerender restores unchanged content after clear (incremental)"
+  },
+  {
+   "name": "state update restores unchanged content after clear (incremental)"
+  },
+  {
+   "name": "unmount does not restore cleared content (incremental)"
+  },
+  {
+   "name": "rerender restores unchanged content after clear (screen-reader)"
+  },
+  {
+   "name": "state update restores unchanged content after clear (screen-reader)"
+  },
+  {
+   "name": "unmount does not restore cleared content (screen-reader)"
+  }
+ ],
+ "clip-wide-background.tsx": [
+  {
+   "name": "clipping wide text preserves its background (nested: false, offset: 1, width: 3)"
+  },
+  {
+   "name": "clipping wide text preserves its background (nested: false, offset: 0, width: 3)"
+  },
+  {
+   "name": "clipping wide text preserves its background (nested: false, offset: 1, width: 2)"
+  },
+  {
+   "name": "clipping wide text preserves its background (nested: false, offset: 0, width: 4)"
+  },
+  {
+   "name": "clipping wide text preserves its background (nested: true, offset: 1, width: 3)"
+  },
+  {
+   "name": "clipping wide text preserves its background (nested: true, offset: 0, width: 3)"
+  },
+  {
+   "name": "clipping wide text preserves its background (nested: true, offset: 1, width: 2)"
+  },
+  {
+   "name": "clipping wide text preserves its background (nested: true, offset: 0, width: 4)"
+  },
+  {
+   "name": "clipped halves retain their own background colors"
+  },
+  {
+   "name": "clipping a joined emoji preserves its background and adjacent text"
+  }
+ ],
+ "colon-colors.tsx": [
+  {
+   "name": "colon color 38:5:196 preserves layout beside a sibling"
+  },
+  {
+   "name": "colon color 48:5:21 preserves layout beside a sibling"
+  },
+  {
+   "name": "colon color 38:2::255:0:0 preserves layout beside a sibling"
+  },
+  {
+   "name": "colon color 48:2::0:0:255 preserves layout beside a sibling"
+  },
+  {
+   "name": "colon color 38:2:255:0:0 preserves layout beside a sibling"
+  },
+  {
+   "name": "colon color 38:2:0:255:0:0 preserves layout beside a sibling"
+  },
+  {
+   "name": "colon color 1;38:5:196;48:2::0:0:255 preserves layout beside a sibling"
+  },
+  {
+   "name": "colon colors wrap and reset like semicolon colors"
+  },
+  {
+   "name": "color normalization leaves colon-containing hyperlink targets intact"
+  },
+  {
+   "name": "underline style 4:3 renders as plain underline beside a sibling"
+  },
+  {
+   "name": "underline style reset 4:0 turns the underline off"
+  },
+  {
+   "name": "underline color 58:5:1 is dropped beside a sibling"
+  },
+  {
+   "name": "underline color 58:5:1 is dropped inside a clipped box"
+  },
+  {
+   "name": "underline color 58:2::1:2:3 is dropped beside a sibling"
+  },
+  {
+   "name": "underline color 58:2::1:2:3 is dropped inside a clipped box"
+  },
+  {
+   "name": "underline style 4:3 is clipped like plain underline"
+  }
+ ],
+ "colorize.ts": [
+  {
+   "name": "RGB foreground colors allow whitespace around components"
+  },
+  {
+   "name": "RGB background colors allow whitespace around components"
+  },
+  {
+   "name": "ignores invalid foreground color level"
+  },
+  {
+   "name": "ignores invalid background color level"
+  },
+  {
+   "name": "ignores invalid foreground color constructor"
+  },
+  {
+   "name": "ignores invalid background color constructor"
+  },
+  {
+   "name": "ignores invalid foreground color bold"
+  },
+  {
+   "name": "ignores invalid background color bold"
+  },
+  {
+   "name": "ignores invalid foreground color bgRed"
+  },
+  {
+   "name": "ignores invalid background color bgRed"
+  },
+  {
+   "name": "ignores invalid foreground color unknown"
+  },
+  {
+   "name": "ignores invalid background color unknown"
+  },
+  {
+   "name": "ignores invalid foreground color rgb(23 2, 131, 136)"
+  },
+  {
+   "name": "ignores invalid background color rgb(23 2, 131, 136)"
+  },
+  {
+   "name": "ignores invalid foreground color rgb(232, , 136)"
+  },
+  {
+   "name": "ignores invalid background color rgb(232, , 136)"
+  }
+ ],
+ "component-regressions.tsx": [
+  {
+   "name": "changing nested transform wrap points updates layout (concurrent: false, deeply nested: false)"
+  },
+  {
+   "name": "changing nested transform wrap points updates layout (concurrent: false, deeply nested: true)"
+  },
+  {
+   "name": "changing nested transform wrap points updates layout (concurrent: true, deeply nested: false)"
+  },
+  {
+   "name": "changing nested transform wrap points updates layout (concurrent: true, deeply nested: true)"
+  }
+ ],
+ "components.tsx": [
+  {
+   "name": "text"
+  },
+  {
+   "name": "text with variable"
+  },
+  {
+   "name": "multiple text nodes"
+  },
+  {
+   "name": "text with component"
+  },
+  {
+   "name": "text with fragment"
+  },
+  {
+   "name": "wrap text"
+  },
+  {
+   "name": "don’t wrap text if there is enough space"
+  },
+  {
+   "name": "hard wrap text"
+  },
+  {
+   "name": "hard wrap with long word"
+  },
+  {
+   "name": "don’t hard wrap text if there is enough space"
+  },
+  {
+   "name": "truncate text in the end"
+  },
+  {
+   "name": "truncate text in the middle"
+  },
+  {
+   "name": "truncate text in the beginning"
+  },
+  {
+   "name": "do not wrap text with BEL-terminated OSC hyperlinks"
+  },
+  {
+   "name": "do not wrap text with ST-terminated OSC hyperlinks"
+  },
+  {
+   "name": "do not wrap text with non-hyperlink OSC sequences"
+  },
+  {
+   "name": "hard-wrap single-word BEL-terminated OSC hyperlink"
+  },
+  {
+   "name": "hard-wrap single-word ST-terminated OSC hyperlink"
+  },
+  {
+   "name": "ignore empty text node"
+  },
+  {
+   "name": "render a single empty text node"
+  },
+  {
+   "name": "number"
+  },
+  {
+   "name": "fail when text nodes are not within <Text> component"
+  },
+  {
+   "name": "fail when text node is not within <Text> component"
+  },
+  {
+   "name": "fail when <Box> is inside <Text> component"
+  },
+  {
+   "name": "remeasure text dimensions on text change"
+  },
+  {
+   "name": "fragment"
+  },
+  {
+   "name": "transform children"
+  },
+  {
+   "name": "squash multiple text nodes"
+  },
+  {
+   "name": "transform with multiple lines"
+  },
+  {
+   "name": "squash multiple nested text nodes"
+  },
+  {
+   "name": "squash empty `<Text>` nodes"
+  },
+  {
+   "name": "<Transform> with undefined children"
+  },
+  {
+   "name": "<Transform> with null children"
+  },
+  {
+   "name": "hooks"
+  },
+  {
+   "name": "static output"
+  },
+  {
+   "name": "static padding is not emitted again when there are no new items"
+  },
+  {
+   "name": "skip previous output when rendering new static output"
+  },
+  {
+   "name": "static output stops accumulating after Static unmounts (#904)"
+  },
+  {
+   "name": "fullStaticOutput is reset when <Static> unmounts so stale items are not replayed"
+  },
+  {
+   "name": "unmounting an ancestor of <Static> clears staticNode and does not crash the renderer"
+  },
+  {
+   "name": "removing a <Static> ancestor that is a direct child of the root does not crash"
+  },
+  {
+   "name": "separate Ink instances do not clobber each other’s staticNode"
+  },
+  {
+   "name": "updating <Static> in one instance after another instance mounted <Static> sets the dirty flag on the correct root"
+  },
+  {
+   "name": "unmounting a <Static> ancestor in screen-reader mode does not replay stale output"
+  },
+  {
+   "name": "unmounting a <Static> ancestor in concurrent mode does not crash"
+  },
+  {
+   "name": "remounting <Static> via key change emits the new items (nested under <Box>)"
+  },
+  {
+   "name": "remounting <Static> via key change emits the new items (root-level — removeChildFromContainer)"
+  },
+  {
+   "name": "render only new items in static output on final render"
+  },
+  {
+   "name": "ensure wrap-ansi doesn’t trim leading whitespace"
+  },
+  {
+   "name": "replace child node with text"
+  },
+  {
+   "name": "disable raw mode when all input components are unmounted"
+  },
+  {
+   "name": "do not disable raw mode when swapping components that use useInput"
+  },
+  {
+   "name": "clear pending input parser state when swapping components that use useInput"
+  },
+  {
+   "name": "re-ref stdin when input is used after previous unmount"
+  },
+  {
+   "name": "setRawMode() should throw if raw mode is not supported"
+  },
+  {
+   "name": "render different component based on whether stdin is a TTY or not"
+  },
+  {
+   "name": "render only last frame when run in CI"
+  },
+  {
+   "name": "render all frames if CI environment variable equals false"
+  },
+  {
+   "name": "debug mode in CI does not replay final frame during unmount teardown"
+  },
+  {
+   "name": "debug mode in CI keeps final newline separation after waitUntilExit"
+  },
+  {
+   "name": "render only last frame when stdout is not a TTY"
+  },
+  {
+   "name": "render all frames when interactive is explicitly true"
+  },
+  {
+   "name": "interactive option overrides TTY detection"
+  },
+  {
+   "name": "alternate screen - enters on mount and exits on unmount"
+  },
+  {
+   "name": "primary screen - cleanup console output follows the native console during unmount"
+  },
+  {
+   "name": "alternate screen - does not replay exit(Error) output on the primary screen during unmount"
+  },
+  {
+   "name": "alternate screen - does not replay teardown output on the primary screen during unmount"
+  },
+  {
+   "name": "alternate screen - cleanup console output follows the native console during unmount"
+  },
+  {
+   "name": "alternate screen - cleanup() exits the alternate screen"
+  },
+  {
+   "name": "alternate screen - debug concurrent teardown restores the cursor before the first commit"
+  },
+  {
+   "name": "render warns when stdout is reused before unmount"
+  },
+  {
+   "name": "alternate screen - ignored when non-interactive"
+  },
+  {
+   "name": "alternate screen - disabled by default"
+  },
+  {
+   "name": "alternate screen - content is rendered between enter and exit"
+  },
+  {
+   "name": "alternate screen - ignored when isTTY is false"
+  },
+  {
+   "name": "alternate screen - ignored when isTTY is false even if interactive is true"
+  },
+  {
+   "name": "static output is written immediately in non-interactive mode"
+  },
+  {
+   "name": "reset prop when it’s removed from the element"
+  },
+  {
+   "name": "newline"
+  },
+  {
+   "name": "multiple newlines"
+  },
+  {
+   "name": "horizontal spacer"
+  },
+  {
+   "name": "vertical spacer"
+  },
+  {
+   "name": "link ansi escapes are closed properly"
+  },
+  {
+   "name": "text - concurrent"
+  },
+  {
+   "name": "multiple text nodes - concurrent"
+  },
+  {
+   "name": "wrap text - concurrent"
+  },
+  {
+   "name": "truncate text in the end - concurrent"
+  },
+  {
+   "name": "transform children - concurrent"
+  },
+  {
+   "name": "static output - concurrent"
+  },
+  {
+   "name": "remeasure text dimensions on text change - concurrent"
+  },
+  {
+   "name": "newline - concurrent"
+  },
+  {
+   "name": "horizontal spacer - concurrent"
+  },
+  {
+   "name": "vertical spacer - concurrent"
+  }
+ ],
+ "content-offset.tsx": [
+  {
+   "name": "contentOffsetY - scrolls content up"
+  },
+  {
+   "name": "contentOffsetY - zero offset renders content unchanged"
+  },
+  {
+   "name": "contentOffsetY - offset beyond content renders empty"
+  },
+  {
+   "name": "contentOffsetY - negative offset shifts content down"
+  },
+  {
+   "name": "contentOffsetX - scrolls content left"
+  },
+  {
+   "name": "contentOffsetX and contentOffsetY - scroll both directions"
+  },
+  {
+   "name": "contentOffsetY - content stays inside border"
+  },
+  {
+   "name": "contentOffsetY - nested offset containers compose"
+  },
+  {
+   "name": "nested clipped content stays inside the outer clip"
+  },
+  {
+   "name": "nested clips on different axes both apply"
+  },
+  {
+   "name": "disjoint nested clips render nothing"
+  },
+  {
+   "name": "disjoint nested clips do not overwrite content when a wide character straddles the edge"
+  },
+  {
+   "name": "contentOffsetY - nested clipped content does not escape the outer viewport"
+  },
+  {
+   "name": "contentOffsetX/Y - fractional offsets are truncated to whole cells"
+  },
+  {
+   "name": "contentOffsetX/Y - negative fractional offsets are truncated to whole cells"
+  },
+  {
+   "name": "contentOffsetX/Y - non-finite offsets fall back to zero"
+  },
+  {
+   "name": "contentOffsetX - preserves columns when offset splits a wide character"
+  },
+  {
+   "name": "contentOffsetX - preserves columns across a line of wide characters"
+  },
+  {
+   "name": "clipping blanks the cell of a wide character split by the right edge"
+  },
+  {
+   "name": "horizontal scrolling preserves borders beside fully clipped rows"
+  },
+  {
+   "name": "contentOffsetY - keeps the visible lines of a multi-line text node"
+  },
+  {
+   "name": "contentOffsetY - keeps the visible lines of a multi-line text node with only horizontal clipping"
+  },
+  {
+   "name": "clipped content keeps its visible lines when the clip starts above the top"
+  }
+ ],
+ "cursor-exit-position.tsx": [
+  {
+   "name": "unmount returns a positioned cursor below the frame (incremental: false)"
+  },
+  {
+   "name": "done returns the cursor once without erasing output (incremental: false)"
+  },
+  {
+   "name": "alternate-screen exit does not reposition the primary cursor (incremental: false)"
+  },
+  {
+   "name": "unmount returns a positioned cursor below the frame (incremental: true)"
+  },
+  {
+   "name": "done returns the cursor once without erasing output (incremental: true)"
+  },
+  {
+   "name": "alternate-screen exit does not reposition the primary cursor (incremental: true)"
+  }
+ ],
+ "cursor-helpers.tsx": [
+  {
+   "name": "cursorPositionChanged - both undefined returns false"
+  },
+  {
+   "name": "cursorPositionChanged - same position returns false"
+  },
+  {
+   "name": "cursorPositionChanged - different x returns true"
+  },
+  {
+   "name": "cursorPositionChanged - different y returns true"
+  },
+  {
+   "name": "cursorPositionChanged - undefined vs defined returns true"
+  },
+  {
+   "name": "buildCursorSuffix - returns empty string when cursorPosition is undefined"
+  },
+  {
+   "name": "buildCursorSuffix - moves up and positions cursor"
+  },
+  {
+   "name": "buildCursorSuffix - no cursorUp when cursor is at last visible line"
+  },
+  {
+   "name": "buildCursorSuffix - cursor at first line of single-line output"
+  },
+  {
+   "name": "buildReturnToBottom - returns empty string when previousCursorPosition is undefined"
+  },
+  {
+   "name": "buildReturnToBottom - moves down to bottom"
+  },
+  {
+   "name": "buildReturnToBottom - no cursorDown when cursor already at bottom"
+  },
+  {
+   "name": "buildCursorOnlySequence - builds full sequence with hide prefix when cursor was shown"
+  },
+  {
+   "name": "buildCursorOnlySequence - no hide prefix when cursor was not shown"
+  },
+  {
+   "name": "buildReturnToBottomPrefix - returns empty string when cursor was not shown"
+  },
+  {
+   "name": "buildReturnToBottomPrefix - returns hide + returnToBottom when cursor was shown"
+  },
+  {
+   "name": "buildReturnToBottomPrefix - with undefined previousCursorPosition still hides cursor"
+  }
+ ],
+ "cursor.tsx": [
+  {
+   "name": "cursor is shown at specified position after render"
+  },
+  {
+   "name": "memoized cursor survives sibling updates (incremental: false)"
+  },
+  {
+   "name": "memoized cursor survives sibling updates (incremental: true)"
+  },
+  {
+   "name": "cursor is not hidden by useEffect after first render"
+  },
+  {
+   "name": "cursor follows text input"
+  },
+  {
+   "name": "cursor moves on space input even when output is identical"
+  },
+  {
+   "name": "cursor is cleared when component using useCursor unmounts"
+  },
+  {
+   "name": "cursor position does not leak from suspended concurrent render to fallback"
+  },
+  {
+   "name": "screen does not scroll up on subsequent renders"
+  },
+  {
+   "name": "cursor remains visible after useStdout().write()"
+  },
+  {
+   "name": "cursor remains visible after useStderr().write()"
+  },
+  {
+   "name": "debug mode: useStdout().write() replays latest frame"
+  },
+  {
+   "name": "debug mode: useStdout().write() does not leak into stderr"
+  },
+  {
+   "name": "debug mode: useStderr().write() replays latest frame without empty writes"
+  },
+  {
+   "name": "debug mode: useStdout().write() replays rerendered frame"
+  },
+  {
+   "name": "debug mode: useStderr().write() replays rerendered frame"
+  },
+  {
+   "name": "standard rendering - fullscreen: cursor lands on the requested row across rerender and cursor-only update"
+  },
+  {
+   "name": "incremental rendering - fullscreen: cursor lands on the requested row across rerender and cursor-only update"
+  },
+  {
+   "name": "standard rendering - fullscreen: cursor lands on the requested row on the sync path"
+  },
+  {
+   "name": "incremental rendering - fullscreen: cursor lands on the requested row on the sync path"
+  }
+ ],
+ "display.tsx": [
+  {
+   "name": "display flex"
+  },
+  {
+   "name": "display none"
+  },
+  {
+   "name": "removing display=\"none\" restores the default layout"
+  },
+  {
+   "name": "removing display=\"flex\" restores the default layout"
+  },
+  {
+   "name": "display flex - concurrent"
+  },
+  {
+   "name": "display none - concurrent"
+  }
+ ],
+ "error-overview.tsx": [
+  {
+   "name": "renders source excerpts for file URLs containing spaces"
+  },
+  {
+   "name": "renders the original error when its source path cannot be read"
+  },
+  {
+   "name": "renders the original error when its source file is missing"
+  },
+  {
+   "name": "multiline error messages are not treated as stack frames"
+  },
+  {
+   "name": "renders native stack frames as raw lines"
+  },
+  {
+   "name": "renders named native stack frames as raw lines"
+  },
+  {
+   "name": "does not emit duplicate key warnings for repeated stack lines"
+  }
+ ],
+ "errors.tsx": [
+  {
+   "name": "catch and display error"
+  },
+  {
+   "name": "does not emit unhandledRejection when render exits with an error and waitUntilExit is unused"
+  },
+  {
+   "name": "ErrorBoundary catches and displays nested component errors"
+  },
+  {
+   "name": "clean up raw mode when error is thrown"
+  },
+  {
+   "name": "display thrown strings and reject waitUntilExit with the original message"
+  },
+  {
+   "name": "display thrown undefined and reject waitUntilExit"
+  },
+  {
+   "name": "waitUntilExit preserves the original component error"
+  },
+  {
+   "name": "waitUntilExit preserves a component error from another realm"
+  }
+ ],
+ "exit-keyboard.tsx": [
+  {
+   "name": "automatic exit handles legacy Ctrl+C"
+  },
+  {
+   "name": "automatic exit handles legacy Ctrl+C with an undefined exit option"
+  },
+  {
+   "name": "automatic exit handles kitty Ctrl+C"
+  },
+  {
+   "name": "automatic exit handles kitty Ctrl+C repeat"
+  },
+  {
+   "name": "automatic exit handles kitty Ctrl+C release"
+  },
+  {
+   "name": "automatic exit handles kitty Ctrl+C with automatic exit disabled"
+  },
+  {
+   "name": "automatic exit handles kitty c without Ctrl"
+  }
+ ],
+ "exit.tsx": [
+  {
+   "name": "exit normally without unmount() or exit()"
+  },
+  {
+   "name": "exit on unmount()"
+  },
+  {
+   "name": "exit when app finishes execution"
+  },
+  {
+   "name": "exit on exit()"
+  },
+  {
+   "name": "exit on exit() with error"
+  },
+  {
+   "name": "exit on exit() with error with value property"
+  },
+  {
+   "name": "exit on exit() with result value"
+  },
+  {
+   "name": "exit on exit() with object result"
+  },
+  {
+   "name": "exit on exit() with raw mode"
+  },
+  {
+   "name": "exit on exit() with raw mode with error"
+  },
+  {
+   "name": "exit on unmount() with raw mode"
+  },
+  {
+   "name": "exit with thrown error"
+  },
+  {
+   "name": "don’t exit while raw mode is active"
+  },
+  {
+   "name": "exit when DEV is set"
+  },
+  {
+   "name": "exit on exit() with error and static output"
+  }
+ ],
+ "flex-align-content.tsx": [
+  {
+   "name": "align content flex-start"
+  },
+  {
+   "name": "align content center"
+  },
+  {
+   "name": "align content flex-end"
+  },
+  {
+   "name": "align content space-between"
+  },
+  {
+   "name": "align content space-around"
+  },
+  {
+   "name": "align content space-evenly"
+  },
+  {
+   "name": "align content stretch"
+  },
+  {
+   "name": "align content defaults to flex-start"
+  },
+  {
+   "name": "align content does not add extra spacing when there is no free cross-axis space"
+  },
+  {
+   "name": "clears alignContent on rerender to default flex-start"
+  },
+  {
+   "name": "clears alignContent from stretch on rerender to default flex-start"
+  },
+  {
+   "name": "clears alignContent when prop is omitted on rerender"
+  },
+  {
+   "name": "align content center - concurrent"
+  }
+ ],
+ "flex-align-items.tsx": [
+  {
+   "name": "row - align text to center"
+  },
+  {
+   "name": "row - align multiple text nodes to center"
+  },
+  {
+   "name": "row - align text to bottom"
+  },
+  {
+   "name": "row - align multiple text nodes to bottom"
+  },
+  {
+   "name": "column - align text to center"
+  },
+  {
+   "name": "column - align text to right"
+  },
+  {
+   "name": "row - align items stretch"
+  },
+  {
+   "name": "row - default align items stretches children"
+  },
+  {
+   "name": "row - align text to baseline"
+  }
+ ],
+ "flex-align-self.tsx": [
+  {
+   "name": "row - align text to center"
+  },
+  {
+   "name": "row - align multiple text nodes to center"
+  },
+  {
+   "name": "row - align text to bottom"
+  },
+  {
+   "name": "row - align multiple text nodes to bottom"
+  },
+  {
+   "name": "column - align text to center"
+  },
+  {
+   "name": "column - align text to right"
+  },
+  {
+   "name": "column - align self stretch"
+  },
+  {
+   "name": "row - align self stretch"
+  },
+  {
+   "name": "row - align self baseline"
+  }
+ ],
+ "flex-direction.tsx": [
+  {
+   "name": "direction row"
+  },
+  {
+   "name": "undefined direction uses the default row layout"
+  },
+  {
+   "name": "undefined direction uses row separators for screen readers"
+  },
+  {
+   "name": "setting direction to undefined restores the default row layout"
+  },
+  {
+   "name": "direction row reverse"
+  },
+  {
+   "name": "direction column"
+  },
+  {
+   "name": "direction column reverse"
+  },
+  {
+   "name": "don’t squash text nodes when column direction is applied"
+  },
+  {
+   "name": "direction row - concurrent"
+  },
+  {
+   "name": "direction column - concurrent"
+  }
+ ],
+ "flex-justify-content.tsx": [
+  {
+   "name": "row - align text to center"
+  },
+  {
+   "name": "row - align multiple text nodes to center"
+  },
+  {
+   "name": "row - align text to right"
+  },
+  {
+   "name": "row - align multiple text nodes to right"
+  },
+  {
+   "name": "row - align two text nodes on the edges"
+  },
+  {
+   "name": "row - space evenly two text nodes"
+  },
+  {
+   "name": "row - align two text nodes with equal space around them",
+   "skip": true
+  },
+  {
+   "name": "row - align colored text node when text is squashed"
+  },
+  {
+   "name": "column - align text to center"
+  },
+  {
+   "name": "column - align text to bottom"
+  },
+  {
+   "name": "column - align two text nodes on the edges"
+  },
+  {
+   "name": "column - align two text nodes with equal space around them",
+   "skip": true
+  }
+ ],
+ "flex-wrap.tsx": [
+  {
+   "name": "row - no wrap"
+  },
+  {
+   "name": "column - no wrap"
+  },
+  {
+   "name": "row - wrap content"
+  },
+  {
+   "name": "setting wrap to undefined restores nowrap"
+  },
+  {
+   "name": "setting wrap-reverse to undefined restores nowrap"
+  },
+  {
+   "name": "column - wrap content"
+  },
+  {
+   "name": "column - wrap content reverse"
+  },
+  {
+   "name": "row - wrap content reverse"
+  }
+ ],
+ "flex.tsx": [
+  {
+   "name": "grow equally"
+  },
+  {
+   "name": "grow one element"
+  },
+  {
+   "name": "do not shrink"
+  },
+  {
+   "name": "shrink equally"
+  },
+  {
+   "name": "set flex basis with flexDirection=\"row\" container"
+  },
+  {
+   "name": "set flex basis in percent with flexDirection=\"row\" container"
+  },
+  {
+   "name": "set flex basis with flexDirection=\"column\" container"
+  },
+  {
+   "name": "set flex basis in percent with flexDirection=\"column\" container"
+  }
+ ],
+ "focus-empty-id-regression.tsx": [
+  {
+   "name": "empty focus ID reports focus after programmatic navigation"
+  },
+  {
+   "name": "empty focus ID reports focus after tab navigation"
+  },
+  {
+   "name": "autofocus does not replace an already focused empty ID"
+  }
+ ],
+ "focus-order.tsx": [
+  {
+   "name": "focus navigation keeps registration order after keyed reordering"
+  },
+  {
+   "name": "Tab visits a duplicated focus ID once and reaches the components after it"
+  },
+  {
+   "name": "Tab visits a non-adjacent duplicated focus ID at its first registration"
+  }
+ ],
+ "focus-strict-mode.tsx": [
+  {
+   "name": "focus updates preserve call order (concurrent: false, StrictMode: false)"
+  },
+  {
+   "name": "focus updates preserve call order (concurrent: false, StrictMode: true)"
+  },
+  {
+   "name": "focus updates preserve call order (concurrent: true, StrictMode: false)"
+  },
+  {
+   "name": "focus updates preserve call order (concurrent: true, StrictMode: true)"
+  }
+ ],
+ "focus.tsx": [
+  {
+   "name": "focus navigation handles kitty Tab"
+  },
+  {
+   "name": "focus navigation handles kitty Shift+Tab"
+  },
+  {
+   "name": "focus navigation handles kitty Tab repeat"
+  },
+  {
+   "name": "focus navigation handles kitty Tab release"
+  },
+  {
+   "name": "focus navigation handles kitty Ctrl+Tab"
+  },
+  {
+   "name": "focus navigation handles kitty Alt+Tab"
+  },
+  {
+   "name": "focus navigation handles kitty Super+Tab"
+  },
+  {
+   "name": "focus navigation handles kitty Hyper+Tab"
+  },
+  {
+   "name": "focus navigation handles kitty Escape"
+  },
+  {
+   "name": "focus navigation handles kitty Escape repeat"
+  },
+  {
+   "name": "focus navigation handles kitty Escape release"
+  },
+  {
+   "name": "focus navigation handles kitty Shift+Escape"
+  },
+  {
+   "name": "focus navigation handles kitty Ctrl+Escape"
+  },
+  {
+   "name": "focus navigation handles kitty Alt+Escape"
+  },
+  {
+   "name": "focus navigation handles kitty Super+Escape"
+  },
+  {
+   "name": "focus navigation handles kitty Hyper+Escape"
+  },
+  {
+   "name": "do not focus on register when auto focus is off"
+  },
+  {
+   "name": "focus the first component to register"
+  },
+  {
+   "name": "generated focus IDs remain distinct when random values collide"
+  },
+  {
+   "name": "unfocus active component on Esc"
+  },
+  {
+   "name": "switch focus to first component on Tab"
+  },
+  {
+   "name": "switch focus to the next component on Tab"
+  },
+  {
+   "name": "switch focus to the first component if currently focused component is the last one on Tab"
+  },
+  {
+   "name": "skip disabled component on Tab"
+  },
+  {
+   "name": "switch focus to the previous component on Shift+Tab"
+  },
+  {
+   "name": "switch focus to the last component if currently focused component is the first one on Shift+Tab"
+  },
+  {
+   "name": "skip disabled component on Shift+Tab"
+  },
+  {
+   "name": "reset focus when focused component unregisters"
+  },
+  {
+   "name": "focus first component after focused component unregisters"
+  },
+  {
+   "name": "toggle focus management"
+  },
+  {
+   "name": "new components do not auto-focus while focus management is disabled"
+  },
+  {
+   "name": "manually focus next component"
+  },
+  {
+   "name": "manually focus previous component"
+  },
+  {
+   "name": "does not crash when focusing next on unmounted children"
+  },
+  {
+   "name": "does not crash when focusing previous on unmounted children"
+  },
+  {
+   "name": "focuses first non-disabled component"
+  },
+  {
+   "name": "changing autoFocus does not reactivate disabled components"
+  },
+  {
+   "name": "skips disabled elements when wrapping around"
+  },
+  {
+   "name": "skips disabled elements when wrapping around from the front"
+  },
+  {
+   "name": "focus component renders in concurrent mode"
+  },
+  {
+   "name": "focus component with autoFocus renders in concurrent mode"
+  },
+  {
+   "name": "activeId from useFocusManager reflects currently focused component"
+  },
+  {
+   "name": "activeId resets to undefined on Esc"
+  },
+  {
+   "name": "activeId is set immediately when component uses autoFocus"
+  },
+  {
+   "name": "activeId updates when focus is changed programmatically"
+  },
+  {
+   "name": "programmatic focus skips inactive components until they are re-enabled"
+  },
+  {
+   "name": "activeId resets to undefined when focused component unmounts"
+  }
+ ],
+ "gap.tsx": [
+  {
+   "name": "gap"
+  },
+  {
+   "name": "column gap"
+  },
+  {
+   "name": "row gap"
+  },
+  {
+   "name": "removing columnGap restores gap on rerender"
+  },
+  {
+   "name": "removing rowGap restores gap on rerender"
+  },
+  {
+   "name": "gap - concurrent"
+  },
+  {
+   "name": "column gap - concurrent"
+  },
+  {
+   "name": "row gap - concurrent"
+  }
+ ],
+ "hooks-use-input-kitty.tsx": [
+  {
+   "name": "useInput - handle kitty special key modifiers without event type"
+  },
+  {
+   "name": "useInput - handle kitty keypad navigation"
+  },
+  {
+   "name": "useInput - handle kitty alternate key codes"
+  },
+  {
+   "name": "useInput - handle kitty keypad associated text"
+  },
+  {
+   "name": "useInput - handle kitty keypad Enter"
+  },
+  {
+   "name": "useInput - kitty associated text with omitted modifiers"
+  },
+  {
+   "name": "useInput - handle kitty protocol super modifier"
+  },
+  {
+   "name": "useInput - handle kitty protocol hyper modifier"
+  },
+  {
+   "name": "useInput - handle kitty protocol capsLock"
+  },
+  {
+   "name": "useInput - handle kitty protocol numLock"
+  },
+  {
+   "name": "useInput - kitty capsLock text does not imply shift"
+  },
+  {
+   "name": "useInput - handle kitty protocol super+ctrl"
+  },
+  {
+   "name": "useInput - handle kitty protocol press event"
+  },
+  {
+   "name": "useInput - handle kitty protocol repeat event"
+  },
+  {
+   "name": "useInput - handle kitty protocol release event"
+  },
+  {
+   "name": "useInput - handle kitty protocol escape key"
+  },
+  {
+   "name": "useInput - handle kitty protocol backspace (codepoint 127)"
+  },
+  {
+   "name": "useInput - handle kitty protocol delete"
+  },
+  {
+   "name": "useInput - non-printable kitty key (capslock) produces empty input"
+  },
+  {
+   "name": "useInput - non-printable kitty key (f13) produces empty input"
+  },
+  {
+   "name": "useInput - non-printable kitty key (printscreen) produces empty input"
+  },
+  {
+   "name": "useInput - kitty protocol space key produces space input"
+  },
+  {
+   "name": "useInput - kitty protocol return key produces carriage return input"
+  },
+  {
+   "name": "useInput - kitty protocol Ctrl+letter produces input"
+  }
+ ],
+ "hooks-use-input-navigation.tsx": [
+  {
+   "name": "useInput - handle up arrow"
+  },
+  {
+   "name": "useInput - handle down arrow"
+  },
+  {
+   "name": "useInput - handle left arrow"
+  },
+  {
+   "name": "useInput - handle right arrow"
+  },
+  {
+   "name": "useInput - handles rapid arrows and enter in one chunk"
+  },
+  {
+   "name": "useInput - handle meta + up arrow"
+  },
+  {
+   "name": "useInput - handle meta + down arrow"
+  },
+  {
+   "name": "useInput - handle meta + left arrow"
+  },
+  {
+   "name": "useInput - handle meta + right arrow"
+  },
+  {
+   "name": "useInput - handle ctrl + up arrow"
+  },
+  {
+   "name": "useInput - handle SS3 ctrl + up arrow"
+  },
+  {
+   "name": "useInput - handle ctrl + down arrow"
+  },
+  {
+   "name": "useInput - handle ctrl + left arrow"
+  },
+  {
+   "name": "useInput - handle ctrl + right arrow"
+  },
+  {
+   "name": "useInput - handle page down"
+  },
+  {
+   "name": "useInput - handle page up"
+  },
+  {
+   "name": "useInput - handle home"
+  },
+  {
+   "name": "useInput - handle end"
+  }
+ ],
+ "hooks-use-input.tsx": [
+  {
+   "name": "useInput - handle legacy Ctrl+Space"
+  },
+  {
+   "name": "useInput - handle Ctrl+punctuation shortcut"
+  },
+  {
+   "name": "useInput - discrete priority keeps states in sync with useTransition during rapid input"
+  },
+  {
+   "name": "useInput - handle lowercase character"
+  },
+  {
+   "name": "useInput - handle uppercase character"
+  },
+  {
+   "name": "useInput - \\r should not count as an uppercase character"
+  },
+  {
+   "name": "useInput - pasted carriage return"
+  },
+  {
+   "name": "useInput - pasted tab"
+  },
+  {
+   "name": "useInput - receives bracketed paste when no usePaste handler is active"
+  },
+  {
+   "name": "useInput - handle escape"
+  },
+  {
+   "name": "useInput - escape does not set meta"
+  },
+  {
+   "name": "useInput - handle ctrl"
+  },
+  {
+   "name": "useInput - handle meta"
+  },
+  {
+   "name": "useInput - handle ctrl + meta + letter"
+  },
+  {
+   "name": "useInput - handle meta + backspace (0x7F)"
+  },
+  {
+   "name": "useInput - flushes ESC[ prefix as literal input"
+  },
+  {
+   "name": "useInput - handle meta + O with pending flush"
+  },
+  {
+   "name": "useInput - handle tab"
+  },
+  {
+   "name": "useInput - handle meta + tab"
+  },
+  {
+   "name": "useInput - handle shift + tab"
+  },
+  {
+   "name": "useInput - handle backspace"
+  },
+  {
+   "name": "useInput - handle delete"
+  },
+  {
+   "name": "useInput - handle remove (delete)"
+  },
+  {
+   "name": "useInput - handle option + return (macOS)"
+  },
+  {
+   "name": "useInput - handle Ctrl+F1 without crashing"
+  },
+  {
+   "name": "useInput - handle unmapped ctrl escape sequence without crashing"
+  },
+  {
+   "name": "useInput - drops unmapped control sequence: focus in"
+  },
+  {
+   "name": "useInput - drops unmapped control sequence: focus out"
+  },
+  {
+   "name": "useInput - drops unmapped control sequence: cursor position report"
+  },
+  {
+   "name": "useInput - drops unmapped control sequence: SGR mouse report"
+  },
+  {
+   "name": "useInput - drops unmapped control sequence: primary device attributes"
+  },
+  {
+   "name": "useInput - drops unmapped control sequence: stray bracketed paste end"
+  },
+  {
+   "name": "useInput - drops unmapped control sequence: unmapped legacy CSI"
+  },
+  {
+   "name": "useInput - drops unmapped control sequence: unmapped modified SS3"
+  }
+ ],
+ "hooks-use-paste.tsx": [
+  {
+   "name": "usePaste - receives bracketed paste as single text blob"
+  },
+  {
+   "name": "usePaste - paste content with escape sequences is delivered verbatim"
+  },
+  {
+   "name": "usePaste - useInput does not receive bracketed paste content"
+  },
+  {
+   "name": "usePaste - multiple simultaneous hooks both receive the same paste event"
+  }
+ ],
+ "hooks.tsx": [
+  {
+   "name": "useInput - ignore input if not active"
+  },
+  {
+   "name": "useInput - handle Ctrl+C when `exitOnCtrlC` is `false`"
+  },
+  {
+   "name": "useInput - no MaxListenersExceededWarning with many useInput hooks"
+  },
+  {
+   "name": "useInput - handle Ctrl+C via kitty protocol when `exitOnCtrlC` is `false`"
+  },
+  {
+   "name": "useStdout - write to stdout"
+  },
+  {
+   "name": "useStderr - write to stderr"
+  }
+ ],
+ "input-buffered-ctrl-c.tsx": [
+  {
+   "name": "Ctrl+C exits when buffered with text: \"\\u0003\""
+  },
+  {
+   "name": "Ctrl+C exits when buffered with text: \"ab\\u0003\""
+  },
+  {
+   "name": "Ctrl+C exits when buffered with text: \"\\u0003ab\""
+  },
+  {
+   "name": "buffered Ctrl+C respects exitOnCtrlC: false"
+  },
+  {
+   "name": "buffered Ctrl+C respects bracketed paste"
+  }
+ ],
+ "input-keypad-enter.tsx": [
+  {
+   "name": "normal Return submits through useInput"
+  },
+  {
+   "name": "application keypad Enter submits through useInput"
+  }
+ ],
+ "input-parser.ts": [
+  {
+   "name": "passes through plain text chunks"
+  },
+  {
+   "name": "keeps plain text and control sequences separate"
+  },
+  {
+   "name": "parses multiple standard CSI keys in one chunk"
+  },
+  {
+   "name": "parses CSI sequences with parameters"
+  },
+  {
+   "name": "keeps rxvt shifted editing keys separate from following text"
+  },
+  {
+   "name": "emits rxvt Shift+Delete as soon as its final byte arrives"
+  },
+  {
+   "name": "parses consecutive rxvt shifted keys including meta"
+  },
+  {
+   "name": "preserves CSI intermediate bytes outside rxvt shifted keys"
+  },
+  {
+   "name": "parses kitty protocol sequence as one key event"
+  },
+  {
+   "name": "parses SS3 sequences as one key event"
+  },
+  {
+   "name": "preserves modified SS3 keys and following text"
+  },
+  {
+   "name": "holds modified SS3 sequences until their final byte arrives"
+  },
+  {
+   "name": "does not consume a following escape as SS3 final byte"
+  },
+  {
+   "name": "parses meta+CSI sequence with double escape"
+  },
+  {
+   "name": "parses escaped printable code points"
+  },
+  {
+   "name": "parses escaped supplementary code points"
+  },
+  {
+   "name": "preserves legacy ESC[[... sequences in a mixed chunk"
+  },
+  {
+   "name": "preserves legacy ESC[[... sequences across chunks"
+  },
+  {
+   "name": "parses legacy and standard CSI sequences mixed together"
+  },
+  {
+   "name": "holds incomplete CSI sequence until final byte arrives"
+  },
+  {
+   "name": "holds incomplete legacy ESC[[... sequence until final byte arrives"
+  },
+  {
+   "name": "holds incomplete SS3 sequence until final byte arrives"
+  },
+  {
+   "name": "holds incomplete double-escape CSI sequence until final byte arrives"
+  },
+  {
+   "name": "keeps pending plain escape and can flush it"
+  },
+  {
+   "name": "flushes pending CSI prefix as literal input"
+  },
+  {
+   "name": "reset clears pending input state"
+  },
+  {
+   "name": "treats invalid CSI continuation as escaped code point plus plain text"
+  },
+  {
+   "name": "parses mixed text and many key events in one read"
+  },
+  {
+   "name": "flushes pending SS3 prefix as literal input"
+  },
+  {
+   "name": "flushes pending legacy CSI prefix as literal input"
+  },
+  {
+   "name": "parses meta+SS3 sequence with double escape"
+  },
+  {
+   "name": "holds incomplete double-escape SS3 sequence until final byte arrives"
+  },
+  {
+   "name": "emits double escape as single event for non-control character"
+  },
+  {
+   "name": "empty chunk produces no events"
+  },
+  {
+   "name": "empty chunk does not disturb pending state"
+  },
+  {
+   "name": "plain text followed by incomplete escape holds escape as pending"
+  },
+  {
+   "name": "splits batched 0x7F backspace characters into individual events"
+  },
+  {
+   "name": "splits batched backspace characters into individual events"
+  },
+  {
+   "name": "splits mixed 0x7F and 0x08 backspace characters"
+  },
+  {
+   "name": "splits mixed printable text and 0x7F backspace characters"
+  },
+  {
+   "name": "single 0x7F backspace character is preserved as individual event"
+  },
+  {
+   "name": "single backspace character is preserved as individual event"
+  },
+  {
+   "name": "splits trailing 0x7F backspace from text"
+  },
+  {
+   "name": "splits 0x7F backspace characters before escape sequences"
+  },
+  {
+   "name": "splits 0x7F backspace characters after escape sequences"
+  },
+  {
+   "name": "splits 0x7F backspace characters between escape sequences"
+  },
+  {
+   "name": "splits backspace characters around escape sequences"
+  },
+  {
+   "name": "splits interleaved text and 0x7F backspace characters"
+  },
+  {
+   "name": "does not split pasted carriage return from text"
+  },
+  {
+   "name": "does not split pasted tab from text"
+  },
+  {
+   "name": "assembles CSI sequence from single-byte chunks"
+  },
+  {
+   "name": "emits paste event for bracketed paste sequence"
+  },
+  {
+   "name": "emits paste event for multiline bracketed paste"
+  },
+  {
+   "name": "paste content with escape sequences is delivered verbatim"
+  },
+  {
+   "name": "emits normal events before and after bracketed paste"
+  },
+  {
+   "name": "emits multiple paste events in one chunk"
+  },
+  {
+   "name": "holds incomplete bracketed paste as pending"
+  },
+  {
+   "name": "assembles bracketed paste from chunk-by-chunk delivery"
+  },
+  {
+   "name": "emits empty paste for adjacent paste markers"
+  },
+  {
+   "name": "handles pasteStart split before the tilde (\\u001B[200 without ~)"
+  },
+  {
+   "name": "hasPendingEscape returns true for length-3 pasteStart prefix (\\u001B[2)"
+  },
+  {
+   "name": "hasPendingEscape returns true for length-4 pasteStart prefix (\\u001B[20)"
+  },
+  {
+   "name": "paste event delivers backspace chars verbatim without splitting"
+  },
+  {
+   "name": "isCompleteControlSequence accepts every complete CSI and SS3 form the parser emits"
+  },
+  {
+   "name": "isCompleteControlSequence rejects partial sequences and escaped code points"
+  }
+ ],
+ "is-devtools-reachable.tsx": [
+  {
+   "name": "resolves true when a WebSocket server accepts the connection"
+  },
+  {
+   "name": "resolves false when the connection is refused"
+  },
+  {
+   "name": "resolves false when the server never completes the handshake"
+  }
+ ],
+ "issue-973-static-commit.tsx": [
+  {
+   "name": "#973: static item taller than viewport keeps its last line"
+  }
+ ],
+ "kitty-keyboard.tsx": [
+  {
+   "name": "kitty protocol - simple character"
+  },
+  {
+   "name": "kitty protocol - uppercase character (shift)"
+  },
+  {
+   "name": "kitty protocol - ctrl modifier"
+  },
+  {
+   "name": "kitty protocol - alt/option modifier"
+  },
+  {
+   "name": "kitty protocol - super modifier"
+  },
+  {
+   "name": "kitty protocol - hyper modifier"
+  },
+  {
+   "name": "kitty protocol - meta modifier"
+  },
+  {
+   "name": "kitty protocol - caps lock"
+  },
+  {
+   "name": "kitty protocol - num lock"
+  },
+  {
+   "name": "kitty protocol - combined modifiers (ctrl+shift)"
+  },
+  {
+   "name": "kitty protocol - combined modifiers (super+ctrl)"
+  },
+  {
+   "name": "kitty protocol - escape key"
+  },
+  {
+   "name": "kitty protocol - return/enter key"
+  },
+  {
+   "name": "kitty protocol - tab key"
+  },
+  {
+   "name": "kitty protocol - backspace release"
+  },
+  {
+   "name": "kitty protocol - backspace key (codepoint 127)"
+  },
+  {
+   "name": "legacy parser - meta + backspace (0x7F)"
+  },
+  {
+   "name": "kitty protocol - space key"
+  },
+  {
+   "name": "kitty protocol - event type press"
+  },
+  {
+   "name": "kitty protocol - event type repeat"
+  },
+  {
+   "name": "kitty protocol - event type release"
+  },
+  {
+   "name": "kitty protocol - number keys"
+  },
+  {
+   "name": "kitty protocol - special character"
+  },
+  {
+   "name": "kitty protocol - Ctrl letters retain their unshifted key code"
+  },
+  {
+   "name": "kitty protocol - preserves sequence and raw"
+  },
+  {
+   "name": "kitty protocol - text-as-codepoints field"
+  },
+  {
+   "name": "kitty protocol - text-as-codepoints with multiple codepoints"
+  },
+  {
+   "name": "kitty protocol - supplementary unicode codepoint"
+  },
+  {
+   "name": "kitty protocol - text-as-codepoints with supplementary unicode"
+  },
+  {
+   "name": "kitty protocol - text defaults to character from codepoint"
+  },
+  {
+   "name": "kitty protocol - arrow keys with event type"
+  },
+  {
+   "name": "kitty protocol - arrow keys with modifiers"
+  },
+  {
+   "name": "kitty protocol - home and end keys"
+  },
+  {
+   "name": "kitty protocol - tilde-terminated special keys"
+  },
+  {
+   "name": "kitty protocol - tilde keys with modifiers"
+  },
+  {
+   "name": "kitty protocol - invalid codepoint above U+10FFFF returns safe empty keypress"
+  },
+  {
+   "name": "kitty protocol - surrogate codepoint returns safe empty keypress"
+  },
+  {
+   "name": "kitty protocol - invalid text codepoint replaced with fallback"
+  },
+  {
+   "name": "kitty protocol - malformed modifier 0 does not set all flags"
+  },
+  {
+   "name": "non-kitty sequences fall back to legacy parsing"
+  },
+  {
+   "name": "non-kitty sequences - ctrl+c"
+  },
+  {
+   "name": "kitty protocol - isPrintable is true for regular characters"
+  },
+  {
+   "name": "kitty protocol - isPrintable is true for digits"
+  },
+  {
+   "name": "kitty protocol - isPrintable is true for symbols"
+  },
+  {
+   "name": "kitty protocol - isPrintable is true for emoji"
+  },
+  {
+   "name": "kitty protocol - isPrintable is false for escape"
+  },
+  {
+   "name": "kitty protocol - isPrintable is true for return"
+  },
+  {
+   "name": "kitty protocol - isPrintable is false for tab"
+  },
+  {
+   "name": "kitty protocol - isPrintable is true for space"
+  },
+  {
+   "name": "kitty protocol - isPrintable is false for backspace"
+  },
+  {
+   "name": "kitty protocol - Ctrl letters preserve their input character"
+  },
+  {
+   "name": "kitty protocol - isPrintable is false for special keys (arrows)"
+  },
+  {
+   "name": "kitty protocol - capslock (57358) is non-printable"
+  },
+  {
+   "name": "kitty protocol - printscreen (57361) is non-printable"
+  },
+  {
+   "name": "kitty protocol - f13 (57376) is non-printable"
+  },
+  {
+   "name": "kitty protocol - media key (57428 mediaplay) is non-printable"
+  },
+  {
+   "name": "kitty protocol - modifier-only key (57441 leftshift) is non-printable"
+  },
+  {
+   "name": "kitty protocol - modifier-only key (57442 leftcontrol) is non-printable"
+  },
+  {
+   "name": "kitty protocol - kp keys (57399 kp0) are non-printable"
+  },
+  {
+   "name": "kitty protocol - scrolllock (57359) is non-printable"
+  },
+  {
+   "name": "kitty protocol - numlock (57360) is non-printable"
+  },
+  {
+   "name": "kitty protocol - pause (57362) is non-printable"
+  },
+  {
+   "name": "kitty protocol - volume keys are non-printable"
+  },
+  {
+   "name": "kitty protocol - writes enable sequence on init when mode is enabled"
+  },
+  {
+   "name": "kitty protocol - writes disable sequence on unmount"
+  },
+  {
+   "name": "kitty protocol - not enabled when stdin is not a TTY"
+  },
+  {
+   "name": "kitty protocol - not enabled when stdout is not a TTY"
+  },
+  {
+   "name": "kitty protocol - auto detection does not enable protocol after unmount"
+  },
+  {
+   "name": "kitty protocol - auto detection handles synchronous query response"
+  },
+  {
+   "name": "kitty protocol - auto detection handles Uint8Array query response"
+  },
+  {
+   "name": "kitty protocol - auto detection preserves split UTF-8 input bytes"
+  },
+  {
+   "name": "kitty protocol - auto detection handles split responses with surrounding input"
+  },
+  {
+   "name": "kitty protocol - auto detection timeout preserves query prefix without digits"
+  },
+  {
+   "name": "kitty protocol - auto detection does not treat query response without digits as a response"
+  },
+  {
+   "name": "kitty protocol - auto detection does not treat invalid query-like sequence as a response"
+  },
+  {
+   "name": "kitty protocol - space key has text field set to space character"
+  },
+  {
+   "name": "kitty protocol - return key has text field set to carriage return"
+  }
+ ],
+ "kitty-negotiation.tsx": [
+  {
+   "name": "associated text requests include all-key reporting"
+  },
+  {
+   "name": "auto detection consumes responses without duplicating input"
+  },
+  {
+   "name": "suspension cancels pending keyboard negotiation"
+  },
+  {
+   "name": "unmount while suspended does not pop the primary keyboard stack"
+  },
+  {
+   "name": "pasted query responses remain input and do not enable the protocol"
+  }
+ ],
+ "line-update.ts": [
+  {
+   "name": "skips an unchanged left region"
+  },
+  {
+   "name": "replays nested styles and extended colors at the changed column"
+  },
+  {
+   "name": "style-only changes repaint the affected text"
+  },
+  {
+   "name": "does not confuse different parameters inside an SGR sequence"
+  },
+  {
+   "name": "measures unchanged graphemes in terminal cells: 界面 "
+  },
+  {
+   "name": "measures unchanged graphemes in terminal cells: 👩‍💻 "
+  },
+  {
+   "name": "measures unchanged graphemes in terminal cells: 🇨🇳 "
+  },
+  {
+   "name": "measures unchanged graphemes in terminal cells: 👍🏽 "
+  },
+  {
+   "name": "measures unchanged graphemes in terminal cells: é "
+  },
+  {
+   "name": "measures unchanged graphemes in terminal cells: 1️⃣ "
+  },
+  {
+   "name": "repaints a changed grapheme as a whole: e -> é"
+  },
+  {
+   "name": "repaints a changed grapheme as a whole: é -> e"
+  },
+  {
+   "name": "repaints a changed grapheme as a whole: 👩‍💻 -> 👩‍🔬"
+  },
+  {
+   "name": "repaints a changed grapheme as a whole: 👍🏽 -> 👍🏻"
+  },
+  {
+   "name": "repaints a changed grapheme as a whole: 🇨🇳 -> 🇨🇦"
+  },
+  {
+   "name": "keeps a grapheme intact when SGR occurs inside it"
+  },
+  {
+   "name": "retains trailing resets when shortening a styled line"
+  },
+  {
+   "name": "falls back for unsupported control \"\\t\""
+  },
+  {
+   "name": "falls back for unsupported control \"\\r\""
+  },
+  {
+   "name": "falls back for unsupported control \"\\b\""
+  },
+  {
+   "name": "falls back for unsupported control \"\\u0007\""
+  },
+  {
+   "name": "falls back for unsupported control \"\\u001b[2C\""
+  },
+  {
+   "name": "falls back for unsupported control \"\\u001b]8;;https://example.com\\u0007\""
+  },
+  {
+   "name": "falls back for unsupported control \"\\u001bPdata\\u001b\\\\\""
+  },
+  {
+   "name": "falls back for unsupported control \"31m\""
+  },
+  {
+   "name": "falls back when the prefix reaches the right margin"
+  },
+  {
+   "name": "can update the last cell without moving beyond the right margin"
+  },
+  {
+   "name": "falls back for wrapping lines and unknown terminal widths"
+  },
+  {
+   "name": "does not increase output size for short prefixes"
+  }
+ ],
+ "log-update-blank-growth.ts": [
+  {
+   "name": "incremental blank-line growth preserves history in a 4-row terminal"
+  },
+  {
+   "name": "incremental blank-line growth preserves history in a 6-row terminal"
+  },
+  {
+   "name": "incremental blank-line growth preserves history in a 10-row terminal"
+  },
+  {
+   "name": "growing a rendered Box with an empty row preserves terminal history"
+  }
+ ],
+ "log-update-columns.tsx": [
+  {
+   "name": "incremental rendering preserves the screen across shortened and grown suffixes"
+  },
+  {
+   "name": "falls back after a width change or a frame height change"
+  },
+  {
+   "name": "clear invalidates the prefix baseline"
+  },
+  {
+   "name": "reset invalidates the prefix baseline"
+  },
+  {
+   "name": "done invalidates the prefix baseline"
+  },
+  {
+   "name": "sync establishes the prefix baseline for the next frame"
+  },
+  {
+   "name": "column updates preserve explicit cursor positioning without a trailing newline"
+  },
+  {
+   "name": "side-by-side public components do not rewrite the unchanged left region"
+  }
+ ],
+ "log-update-sparse.ts": [
+  {
+   "name": "incremental updates clear old text beneath cursor-forward gaps"
+  },
+  {
+   "name": "the screen reducer preserves skipped cells until they are erased"
+  },
+  {
+   "name": "changed rows clear before painting (trailing newline: false)"
+  },
+  {
+   "name": "changed rows clear before painting (trailing newline: true)"
+  },
+  {
+   "name": "full-width updates do not erase after the last character"
+  },
+  {
+   "name": "full-width prefix updates clear only the changed suffix"
+  },
+  {
+   "name": "shorter, empty, and styled rows remove old trailing content"
+  },
+  {
+   "name": "sparse updates preserve unchanged rows and the requested cursor"
+  },
+  {
+   "name": "new rows can grow and shrink around sparse updates"
+  }
+ ],
+ "log-update.tsx": [
+  {
+   "name": "standard rendering - renders and updates output"
+  },
+  {
+   "name": "standard rendering - skips identical output"
+  },
+  {
+   "name": "incremental rendering - renders and updates output"
+  },
+  {
+   "name": "incremental rendering - skips identical output"
+  },
+  {
+   "name": "incremental rendering - surgical updates"
+  },
+  {
+   "name": "incremental rendering - same-height update rewinds cursor to top with trailing newline"
+  },
+  {
+   "name": "incremental rendering - clears extra lines when output shrinks"
+  },
+  {
+   "name": "incremental rendering - when output grows"
+  },
+  {
+   "name": "incremental rendering - single write call with multiple surgical updates"
+  },
+  {
+   "name": "incremental rendering - shrinking output keeps screen tight"
+  },
+  {
+   "name": "incremental rendering - clear() fully resets incremental state"
+  },
+  {
+   "name": "incremental rendering - done() resets before next render"
+  },
+  {
+   "name": "incremental rendering - multiple consecutive clear() calls (should be harmless no-ops)"
+  },
+  {
+   "name": "incremental rendering - sync() followed by update (assert incremental path is used)"
+  },
+  {
+   "name": "standard rendering - positions cursor after output when cursorPosition is set"
+  },
+  {
+   "name": "standard rendering - hides cursor before erase when cursor was previously shown"
+  },
+  {
+   "name": "standard rendering - no cursor positioning when cursorPosition is undefined"
+  },
+  {
+   "name": "standard rendering - cursor position at second-to-last line emits cursorUp(1)"
+  },
+  {
+   "name": "standard rendering - clear() erases the frame with the cursor at row 0"
+  },
+  {
+   "name": "standard rendering - clear() erases the frame with the cursor at row 5"
+  },
+  {
+   "name": "incremental rendering - clear() erases the frame with the cursor at row 0"
+  },
+  {
+   "name": "incremental rendering - clear() erases the frame with the cursor at row 5"
+  },
+  {
+   "name": "standard rendering - clearing cursor position stops cursor positioning"
+  },
+  {
+   "name": "incremental rendering - positions cursor after surgical updates"
+  },
+  {
+   "name": "incremental rendering - positions cursor after update"
+  },
+  {
+   "name": "standard rendering - repositions cursor when only cursor position changes (same output)"
+  },
+  {
+   "name": "incremental rendering - repositions cursor when only cursor position changes (same output)"
+  },
+  {
+   "name": "standard rendering - returns to bottom before erase when cursor was positioned"
+  },
+  {
+   "name": "standard rendering - sync() resets cursor state"
+  },
+  {
+   "name": "incremental rendering - sync() resets cursor state"
+  },
+  {
+   "name": "standard rendering - sync() writes cursor suffix when cursor is dirty"
+  },
+  {
+   "name": "incremental rendering - sync() writes cursor suffix when cursor is dirty"
+  },
+  {
+   "name": "standard rendering - sync() with no trailing newline positions cursor from the last line"
+  },
+  {
+   "name": "incremental rendering - sync() with no trailing newline positions cursor from the last line"
+  },
+  {
+   "name": "standard rendering - sync() with cursor sets cursorWasShown for next render"
+  },
+  {
+   "name": "incremental rendering - sync() with cursor sets cursorWasShown for next render"
+  },
+  {
+   "name": "standard rendering - sync() hides cursor when previous render showed cursor"
+  },
+  {
+   "name": "incremental rendering - sync() hides cursor when previous render showed cursor"
+  },
+  {
+   "name": "standard rendering - sync() without cursor does not write to stream"
+  },
+  {
+   "name": "incremental rendering - single line without trailing newline stays on the same row"
+  },
+  {
+   "name": "incremental rendering - growing a single line without trailing newline starts on the same row"
+  },
+  {
+   "name": "incremental rendering - no trailing newline: trailing to no-trailing transition"
+  },
+  {
+   "name": "incremental rendering - no trailing newline: no-trailing to no-trailing update"
+  },
+  {
+   "name": "incremental rendering - no trailing newline: shrink"
+  },
+  {
+   "name": "incremental rendering - no trailing newline: cursor after shrink"
+  },
+  {
+   "name": "incremental rendering - no trailing newline: grow"
+  },
+  {
+   "name": "incremental rendering - no trailing newline: unchanged lines do not overshoot cursor"
+  },
+  {
+   "name": "incremental rendering - no trailing newline: cursor lands on the target line"
+  },
+  {
+   "name": "standard rendering - no trailing newline: cursor lands on the target line"
+  },
+  {
+   "name": "standard rendering - cursor-only update with no trailing newline lands on the target line"
+  },
+  {
+   "name": "incremental rendering - cursor-only update with no trailing newline lands on the target line"
+  },
+  {
+   "name": "incremental rendering - render to empty string (full clear vs early exit)"
+  }
+ ],
+ "margin.tsx": [
+  {
+   "name": "margin"
+  },
+  {
+   "name": "margin X"
+  },
+  {
+   "name": "removing marginLeft restores marginX on rerender"
+  },
+  {
+   "name": "margin Y"
+  },
+  {
+   "name": "margin top"
+  },
+  {
+   "name": "margin bottom"
+  },
+  {
+   "name": "margin left"
+  },
+  {
+   "name": "margin right"
+  },
+  {
+   "name": "nested margin"
+  },
+  {
+   "name": "margin with multiline string"
+  },
+  {
+   "name": "apply margin to text with newlines"
+  },
+  {
+   "name": "apply margin to wrapped text"
+  },
+  {
+   "name": "negative margin top with multiline string"
+  },
+  {
+   "name": "margin - concurrent"
+  },
+  {
+   "name": "nested margin - concurrent"
+  }
+ ],
+ "measure-element.tsx": [
+  {
+   "name": "measure element"
+  },
+  {
+   "name": "measure element after state update"
+  },
+  {
+   "name": "measure element after multiple state updates"
+  },
+  {
+   "name": "measure element in useLayoutEffect after state update"
+  },
+  {
+   "name": "measure position of nested element with padding offset"
+  },
+  {
+   "name": "measure position of deeply nested element accumulates offsets"
+  },
+  {
+   "name": "measure position accounts for margin offset"
+  },
+  {
+   "name": "measure position — sibling offset gives correct y"
+  },
+  {
+   "name": "Static does not affect layout-tree coordinates"
+  },
+  {
+   "name": "measure element returns zeros for node without yoga"
+  },
+  {
+   "name": "calculate layout while rendering is throttled"
+  },
+  {
+   "name": "measure element client size with overflowing content"
+  },
+  {
+   "name": "measure element client size excludes borders"
+  }
+ ],
+ "measure-text.tsx": [
+  {
+   "name": "measure single word"
+  },
+  {
+   "name": "measure empty string"
+  },
+  {
+   "name": "measure multiline text"
+  },
+  {
+   "name": "measure multiline text with varying line lengths"
+  },
+  {
+   "name": "measure text with trailing newline"
+  },
+  {
+   "name": "measure text with only newlines"
+  },
+  {
+   "name": "returns cached result on repeated calls"
+  },
+  {
+   "name": "evicts old cached results"
+  },
+  {
+   "name": "measure text with ANSI escape sequences"
+  },
+  {
+   "name": "measure text with 256-color ANSI"
+  },
+  {
+   "name": "measure text with wide characters"
+  },
+  {
+   "name": "measure text with emoji"
+  },
+  {
+   "name": "measure multiline with wide characters"
+  }
+ ],
+ "overflow.tsx": [
+  {
+   "name": "vertical clipping preserves Transform line indices"
+  },
+  {
+   "name": "overflowX - single text node in a box inside overflow container"
+  },
+  {
+   "name": "overflowX - single text node in a zero-width overflow container"
+  },
+  {
+   "name": "overflowX - single text node inside overflow container with border"
+  },
+  {
+   "name": "overflowX - single text node in a box with border inside overflow container"
+  },
+  {
+   "name": "overflowX - multiple text nodes in a box inside overflow container"
+  },
+  {
+   "name": "overflowX - multiple text nodes in a box inside overflow container with border"
+  },
+  {
+   "name": "overflowX - multiple text nodes in a box with border inside overflow container"
+  },
+  {
+   "name": "overflowX - multiple boxes inside overflow container"
+  },
+  {
+   "name": "overflowX - multiple boxes inside overflow container with border"
+  },
+  {
+   "name": "overflowX - box before left edge of overflow container"
+  },
+  {
+   "name": "overflowX - box before left edge of overflow container with border"
+  },
+  {
+   "name": "overflowX - box intersecting with left edge of overflow container"
+  },
+  {
+   "name": "overflowX - box intersecting with left edge of overflow container with border"
+  },
+  {
+   "name": "overflowX - box after right edge of overflow container"
+  },
+  {
+   "name": "overflowX - box intersecting with right edge of overflow container"
+  },
+  {
+   "name": "overflowY - single text node inside overflow container"
+  },
+  {
+   "name": "overflowY - single text node inside overflow container with border"
+  },
+  {
+   "name": "overflowY - multiple boxes inside overflow container"
+  },
+  {
+   "name": "overflowY - multiple boxes inside overflow container with border"
+  },
+  {
+   "name": "overflowY - box above top edge of overflow container"
+  },
+  {
+   "name": "overflowY - box above top edge of overflow container with border"
+  },
+  {
+   "name": "overflowY - box intersecting with top edge of overflow container"
+  },
+  {
+   "name": "overflowY - box intersecting with top edge of overflow container with border"
+  },
+  {
+   "name": "overflowY - box below bottom edge of overflow container"
+  },
+  {
+   "name": "overflowY - box below bottom edge of overflow container with border"
+  },
+  {
+   "name": "overflowY - box intersecting with bottom edge of overflow container"
+  },
+  {
+   "name": "overflowY - box intersecting with bottom edge of overflow container with border"
+  },
+  {
+   "name": "overflowX visible overrides overflow hidden while preserving vertical clipping"
+  },
+  {
+   "name": "overflowY visible overrides overflow hidden while preserving horizontal clipping"
+  },
+  {
+   "name": "overflow - single text node inside overflow container"
+  },
+  {
+   "name": "overflow - single text node inside overflow container with border"
+  },
+  {
+   "name": "overflow - multiple boxes inside overflow container"
+  },
+  {
+   "name": "overflow - multiple boxes inside overflow container with border"
+  },
+  {
+   "name": "overflow - box intersecting with top left edge of overflow container"
+  },
+  {
+   "name": "overflow - box intersecting with top right edge of overflow container"
+  },
+  {
+   "name": "overflow - box intersecting with bottom left edge of overflow container"
+  },
+  {
+   "name": "overflow - box intersecting with bottom right edge of overflow container"
+  },
+  {
+   "name": "nested overflow"
+  },
+  {
+   "name": "out of bounds writes do not crash"
+  },
+  {
+   "name": "overflowX - single text node in a box inside overflow container - concurrent"
+  },
+  {
+   "name": "overflowY - single text node inside overflow container - concurrent"
+  },
+  {
+   "name": "overflow - single text node inside overflow container - concurrent"
+  },
+  {
+   "name": "nested overflow - concurrent"
+  }
+ ],
+ "overlap-wide-background.tsx": [
+  {
+   "name": "overwriting 你 cell 0 preserves the other cell's background"
+  },
+  {
+   "name": "overwriting 你 cell 1 preserves the other cell's background"
+  },
+  {
+   "name": "overwriting 👩‍💻 cell 0 preserves the other cell's background"
+  },
+  {
+   "name": "overwriting 👩‍💻 cell 1 preserves the other cell's background"
+  },
+  {
+   "name": "fully overwriting a wide character with XY replaces its styles"
+  },
+  {
+   "name": "fully overwriting a wide character with 好 replaces its styles"
+  },
+  {
+   "name": "an overlay crossing two wide characters preserves both exposed backgrounds"
+  }
+ ],
+ "padding.tsx": [
+  {
+   "name": "padding"
+  },
+  {
+   "name": "padding X"
+  },
+  {
+   "name": "removing paddingLeft restores paddingX on rerender"
+  },
+  {
+   "name": "removing paddingX restores padding on rerender"
+  },
+  {
+   "name": "padding Y"
+  },
+  {
+   "name": "padding top"
+  },
+  {
+   "name": "padding bottom"
+  },
+  {
+   "name": "padding left"
+  },
+  {
+   "name": "padding right"
+  },
+  {
+   "name": "nested padding"
+  },
+  {
+   "name": "padding with multiline string"
+  },
+  {
+   "name": "apply padding to text with newlines"
+  },
+  {
+   "name": "apply padding to wrapped text"
+  },
+  {
+   "name": "text wrapping respects paddingX with flexGrow"
+  },
+  {
+   "name": "padding - concurrent"
+  },
+  {
+   "name": "nested padding - concurrent"
+  }
+ ],
+ "parse-keypress.ts": [
+  {
+   "name": "parsing a single-byte Meta key does not mutate the input"
+  },
+  {
+   "name": "Meta byte parsing preserves shared buffers across the full byte range"
+  },
+  {
+   "name": "byte parsing preserves ASCII and multibyte UTF-8 input"
+  },
+  {
+   "name": "kitty functional keys preserve modifiers without an explicit event type"
+  },
+  {
+   "name": "kitty modifiers and event types agree across key encodings"
+  },
+  {
+   "name": "kitty keypad Begin supports both functional encodings"
+  },
+  {
+   "name": "kitty text-only events have no key identity"
+  },
+  {
+   "name": "kitty unknown functional and control codes do not invent printable characters"
+  },
+  {
+   "name": "legacy Ctrl+Space preserves the space key and modifiers"
+  },
+  {
+   "name": "kitty keypad navigation keys use standard key names"
+  },
+  {
+   "name": "legacy Ctrl+punctuation shortcuts preserve the key and modifiers"
+  },
+  {
+   "name": "kitty alternate key codes preserve the primary key event"
+  },
+  {
+   "name": "kitty keypad associated text is printable input"
+  },
+  {
+   "name": "kitty keypad Enter produces a return key and carriage return text"
+  },
+  {
+   "name": "application keypad Enter maps to Return with carriage return sequence"
+  },
+  {
+   "name": "Meta+Tab preserves the tab key and Meta modifier"
+  },
+  {
+   "name": "Ctrl+Meta letters preserve both modifiers and the letter name"
+  },
+  {
+   "name": "kitty associated text accepts an omitted modifier value"
+  },
+  {
+   "name": "Meta modifier is recognized for punctuation and Unicode characters"
+  },
+  {
+   "name": "incomplete and multi-character sequences are not Meta characters"
+  },
+  {
+   "name": "Ctrl+F1 resolves to name \"f1\""
+  },
+  {
+   "name": "Ctrl+F2 resolves to name \"f2\""
+  },
+  {
+   "name": "Ctrl+F3 resolves to name \"f3\""
+  },
+  {
+   "name": "Ctrl+F4 resolves to name \"f4\""
+  },
+  {
+   "name": "unmapped ctrl sequence returns empty name"
+  },
+  {
+   "name": "another unmapped ctrl sequence returns empty name"
+  },
+  {
+   "name": "Shift+F1 resolves to name \"f1\" with shift"
+  }
+ ],
+ "position.tsx": [
+  {
+   "name": "absolute position with top and left offsets"
+  },
+  {
+   "name": "absolute position with bottom and right offsets"
+  },
+  {
+   "name": "renders visible lines of text positioned above the output area"
+  },
+  {
+   "name": "absolute position with percentage offsets"
+  },
+  {
+   "name": "absolute position with percentage bottom and right offsets"
+  },
+  {
+   "name": "relative position offsets visual position while keeping flow"
+  },
+  {
+   "name": "static position ignores offsets"
+  },
+  {
+   "name": "static position ignores percentage offsets"
+  },
+  {
+   "name": "clears top offset on rerender"
+  },
+  {
+   "name": "clears percentage top and left offsets on rerender"
+  },
+  {
+   "name": "clears percentage top and left offsets when props are omitted on rerender"
+  },
+  {
+   "name": "clears bottom and right offsets on rerender"
+  },
+  {
+   "name": "absolute position with top and left offsets - concurrent"
+  }
+ ],
+ "reconciler.tsx": [
+  {
+   "name": "fragment refs remain unsupported while their children render and update"
+  },
+  {
+   "name": "terminal host updates complete inside a transition"
+  },
+  {
+   "name": "Suspense hides nested text while showing its fallback"
+  },
+  {
+   "name": "resuming Suspense preserves display none"
+  },
+  {
+   "name": "update child"
+  },
+  {
+   "name": "update text node"
+  },
+  {
+   "name": "remove style prop from intrinsic node"
+  },
+  {
+   "name": "append child"
+  },
+  {
+   "name": "insert child between other children"
+  },
+  {
+   "name": "remove child"
+  },
+  {
+   "name": "reorder children"
+  },
+  {
+   "name": "replace child node with text"
+  },
+  {
+   "name": "support suspense"
+  },
+  {
+   "name": "support suspense with concurrent mode"
+  }
+ ],
+ "render-callback.tsx": [
+  {
+   "name": "onRender observes the committed frame ({\"incrementalRendering\":false})"
+  },
+  {
+   "name": "onRender observes the committed frame ({\"incrementalRendering\":true})"
+  },
+  {
+   "name": "onRender observes the committed frame ({\"debug\":true})"
+  },
+  {
+   "name": "onRender observes the committed frame ({\"isScreenReaderEnabled\":true})"
+  }
+ ],
+ "render-to-string.tsx": [
+  {
+   "name": "render simple text"
+  },
+  {
+   "name": "skip Static content inside a hidden ancestor"
+  },
+  {
+   "name": "render text with variable"
+  },
+  {
+   "name": "render nested text components"
+  },
+  {
+   "name": "render empty fragment"
+  },
+  {
+   "name": "render null children"
+  },
+  {
+   "name": "render box with padding"
+  },
+  {
+   "name": "render box with flex direction row"
+  },
+  {
+   "name": "render box with flex direction column"
+  },
+  {
+   "name": "render margin"
+  },
+  {
+   "name": "render gap between items"
+  },
+  {
+   "name": "render box with fixed width and height"
+  },
+  {
+   "name": "render spacer pushes content apart"
+  },
+  {
+   "name": "render newline inserts blank line"
+  },
+  {
+   "name": "render box with border"
+  },
+  {
+   "name": "render colored text"
+  },
+  {
+   "name": "render bold text"
+  },
+  {
+   "name": "render text with wrap"
+  },
+  {
+   "name": "render text with truncate"
+  },
+  {
+   "name": "default columns is 80"
+  },
+  {
+   "name": "custom columns option"
+  },
+  {
+   "name": "render Transform component"
+  },
+  {
+   "name": "render Static component with items"
+  },
+  {
+   "name": "Static preserves its margins and all items"
+  },
+  {
+   "name": "render static-only output has no trailing newline"
+  },
+  {
+   "name": "render static + dynamic output has exactly one newline between parts"
+  },
+  {
+   "name": "captures initial render output before effect-driven state updates"
+  },
+  {
+   "name": "useLayoutEffect state updates are reflected in output"
+  },
+  {
+   "name": "runs effect cleanup on teardown"
+  },
+  {
+   "name": "runs effect cleanup when a transform throws"
+  },
+  {
+   "name": "component that throws propagates the error"
+  },
+  {
+   "name": "preserves component errors from another realm"
+  },
+  {
+   "name": "component that throws undefined does not silently return empty output"
+  },
+  {
+   "name": "text outside Text component throws"
+  },
+  {
+   "name": "subsequent calls work after a component error"
+  },
+  {
+   "name": "can be called multiple times independently"
+  },
+  {
+   "name": "render deeply nested component tree"
+  }
+ ],
+ "render.tsx": [
+  {
+   "name": "accepts standard Node streams without stream-specific assertions"
+  },
+  {
+   "name": "reports raw mode as unavailable when a TTY input stream lacks raw mode"
+  },
+  {
+   "name": "handles input without requiring process ref methods"
+  },
+  {
+   "name": "Jest example announces completion only after all results"
+  },
+  {
+   "name": "undefined stream options use the default streams"
+  },
+  {
+   "name": "IME example deletes whole graphemes with backspace"
+  },
+  {
+   "name": "IME example ignores Enter when editing text"
+  },
+  {
+   "name": "IME example places the cursor after wrapped input"
+  },
+  {
+   "name": "table example keeps all columns visible in narrow terminals"
+  },
+  {
+   "name": "subprocess example retains recent lines across chunks"
+  },
+  {
+   "name": "terminal resize example stays open to report resized dimensions"
+  },
+  {
+   "name": "stdout example updates displayed dimensions after resize"
+  },
+  {
+   "name": "transition example deletes a whole grapheme from both queries"
+  },
+  {
+   "name": "transition example ignores Enter in the search query"
+  },
+  {
+   "name": "suspend example reports the result of false"
+  },
+  {
+   "name": "suspend example reports the result of true"
+  },
+  {
+   "name": "suspend example reports the result of printf editor-command-ran"
+  },
+  {
+   "name": "subprocess example strips ANSI sequences across chunks"
+  },
+  {
+   "name": "aria example applies 1 consecutive checkbox toggles"
+  },
+  {
+   "name": "aria example applies 2 consecutive checkbox toggles"
+  },
+  {
+   "name": "aria example applies 3 consecutive checkbox toggles"
+  },
+  {
+   "name": "subprocess example displays command launch errors"
+  },
+  {
+   "name": "subprocess example decodes UTF-8 across chunks"
+  },
+  {
+   "name": "chat example submits intact text after deleting an emoji"
+  },
+  {
+   "name": "chat example submits pending edits from the same input chunk"
+  },
+  {
+   "name": "chat example does not insert modified shortcuts into messages"
+  },
+  {
+   "name": "scroll example handles consecutive arrow keys in one input chunk"
+  },
+  {
+   "name": "input example handles consecutive movement keys"
+  },
+  {
+   "name": "incremental example keeps its selection visible after resize"
+  },
+  {
+   "name": "incremental example grows its logs after terminal resize"
+  },
+  {
+   "name": "snake ignores a reversal queued between ticks"
+  },
+  {
+   "name": "do not erase screen"
+  },
+  {
+   "name": "do not erase screen where <Static> is taller than viewport"
+  },
+  {
+   "name": "last line of <Static> survives a full-clear accounting frame (related to #973)"
+  },
+  {
+   "name": "erase screen"
+  },
+  {
+   "name": "erase screen where <Static> exists but interactive part is taller than viewport"
+  },
+  {
+   "name": "erase screen where state changes"
+  },
+  {
+   "name": "erase screen where state changes in small viewport"
+  },
+  {
+   "name": "fullscreen mode should not add extra newline at the bottom"
+  },
+  {
+   "name": "#442: full terminal-size box should not add an extra scroll line"
+  },
+  {
+   "name": "#450: full-height rerenders should not repeatedly clear terminal"
+  },
+  {
+   "name": "#969: full-height rerenders on Windows should clear terminal between frames"
+  },
+  {
+   "name": "#450: initial overflowing frame should not clear terminal"
+  },
+  {
+   "name": "#450: initial full-height frame should not clear terminal"
+  },
+  {
+   "name": "#450 control: rows - 1 rerenders should avoid a full clear"
+  },
+  {
+   "name": "#935: overflowing rerenders must not erase terminal scrollback"
+  },
+  {
+   "name": "#450: full-height rerenders should not clear before unmount"
+  },
+  {
+   "name": "#450: grow from rows - 1 to full-height should not clear before unmount"
+  },
+  {
+   "name": "#450: shrink from full-height to rows - 1 should clear exactly once"
+  },
+  {
+   "name": "#450: shrink from overflow to rows - 1 should clear exactly once"
+  },
+  {
+   "name": "#450: <Static> with shrink from full-height should clear exactly once"
+  },
+  {
+   "name": "#450: non-TTY full-height rerenders should never clear terminal"
+  },
+  {
+   "name": "#450: non-TTY overflow transitions should never clear terminal"
+  },
+  {
+   "name": "#450: viewport shrink into overflow should clear once"
+  },
+  {
+   "name": "#450: non-TTY grow-to-overflow rerender should not clear terminal"
+  },
+  {
+   "name": "#725: non-TTY child process output is flushed"
+  },
+  {
+   "name": "useAnimation can drive non-interactive process exit"
+  },
+  {
+   "name": "useAnimation can drive explicitly non-interactive process exit"
+  },
+  {
+   "name": "#450: full-height rerenders with <Static> should not repeatedly clear terminal"
+  },
+  {
+   "name": "clear output"
+  },
+  {
+   "name": "preserve terminal history when rerendering after clear - standard"
+  },
+  {
+   "name": "preserve terminal history when rerendering after clear - incremental"
+  },
+  {
+   "name": "preserve terminal history when rerendering after clear - screen-reader"
+  },
+  {
+   "name": "full clears do not replay <Static> output into scrollback - standard"
+  },
+  {
+   "name": "growing into an overflowing frame keeps <Static> rows that are still in the viewport - standard"
+  },
+  {
+   "name": "<Static> items added while the frame overflows are written once - standard"
+  },
+  {
+   "name": "full clears do not replay <Static> output into scrollback - incremental"
+  },
+  {
+   "name": "growing into an overflowing frame keeps <Static> rows that are still in the viewport - incremental"
+  },
+  {
+   "name": "<Static> items added while the frame overflows are written once - incremental"
+  },
+  {
+   "name": "alternate screen replays <Static> output when the frame shrinks after overflowing - standard"
+  },
+  {
+   "name": "alternate screen replays <Static> items added while the frame overflows once - standard"
+  },
+  {
+   "name": "alternate screen replays <Static> output when the frame shrinks after overflowing - incremental"
+  },
+  {
+   "name": "alternate screen replays <Static> items added while the frame overflows once - incremental"
+  },
+  {
+   "name": "clear screen-reader output"
+  },
+  {
+   "name": "preserve screen-reader output around stdout writes"
+  },
+  {
+   "name": "replace restored screen-reader output after clear and stdout write"
+  },
+  {
+   "name": "replace screen-reader output ending in a newline after stdout write"
+  },
+  {
+   "name": "preserve static history when screen-reader output resizes"
+  },
+  {
+   "name": "rewrap screen-reader output when the terminal gets wider"
+  },
+  {
+   "name": "intercept console methods with omitted patchConsole option"
+  },
+  {
+   "name": "intercept console methods with undefined patchConsole option"
+  },
+  {
+   "name": "update trailing newline when unchanged output becomes fullscreen"
+  },
+  {
+   "name": "rerender on resize"
+  },
+  {
+   "name": "throttle renders to maxFps"
+  },
+  {
+   "name": "outputs renderTime when onRender is passed"
+  },
+  {
+   "name": "no throttled renders after unmount"
+  },
+  {
+   "name": "unmount forces pending throttled render"
+  },
+  {
+   "name": "should reject waitUntilExit when app exits during synchronous render error handling"
+  },
+  {
+   "name": "waitUntilExit resolves after stdout write callback"
+  },
+  {
+   "name": "waitUntilRenderFlush waits for generic stdout write callback"
+  },
+  {
+   "name": "createDelayedWriteCallbackStdout delays only the first matching chunk"
+  },
+  {
+   "name": "waitUntilRenderFlush resolves after stdout write callback"
+  },
+  {
+   "name": "waitUntilRenderFlush flushes pending throttled render"
+  },
+  {
+   "name": "waitUntilRenderFlush resolves when stdout is not writable"
+  },
+  {
+   "name": "waitUntilRenderFlush waits for rerender write callback"
+  },
+  {
+   "name": "waitUntilRenderFlush waits for concurrent rerender commit"
+  },
+  {
+   "name": "waitUntilRenderFlush waits for all concurrent waiters on the same rerender"
+  },
+  {
+   "name": "useApp waitUntilRenderFlush resolves after the first frame write callback"
+  },
+  {
+   "name": "useApp waitUntilRenderFlush waits for state update frame flush"
+  },
+  {
+   "name": "useApp waitUntilRenderFlush waits for state update queued in same effect tick"
+  },
+  {
+   "name": "waitUntilRenderFlush resolves after unmount"
+  },
+  {
+   "name": "waitUntilRenderFlush waits for unmount write callback"
+  },
+  {
+   "name": "waitUntilExit after unmount does not retain a beforeExit listener"
+  },
+  {
+   "name": "waitUntilRenderFlush after unmount does not register beforeExit listener"
+  },
+  {
+   "name": "waitUntilRenderFlush resolves after exit with error"
+  },
+  {
+   "name": "issue 596: useEffect can run before the first frame write callback"
+  },
+  {
+   "name": "waitUntilExit resolves first exit value when duplicate exits happen during teardown"
+  },
+  {
+   "name": "waitUntilExit resolves first exit value when exit is re-entered during unmount writes"
+  },
+  {
+   "name": "waitUntilExit resolves first exit value when exit is re-entered during unmount writes in debug mode"
+  },
+  {
+   "name": "waitUntilExit resolves first exit value when exit is re-entered during unmount writes with screen reader"
+  },
+  {
+   "name": "exit rejects on cross-realm Error"
+  },
+  {
+   "name": "exit with cross-realm Error rejects after stdout write callback"
+  },
+  {
+   "name": "unmount does not write to ended stdout stream"
+  },
+  {
+   "name": "unmount cancels pending throttled log writes when stdout is ended"
+  },
+  {
+   "name": "unmount cancels pending throttled render when stdout is ended"
+  },
+  {
+   "name": "no bsu/esu when output is unchanged"
+  },
+  {
+   "name": "no bsu/esu when output and cursor are unchanged"
+  },
+  {
+   "name": "bsu/esu wraps throttledLog trailing call"
+  },
+  {
+   "name": "unmount frees the root Yoga node"
+  }
+ ],
+ "rendering-regressions.tsx": [
+  {
+   "name": "clipping a wide character at the right edge preserves the adjacent marker column"
+  },
+  {
+   "name": "clipping a wide character at the left edge preserves the adjacent marker column"
+  }
+ ],
+ "rerender-input.tsx": [
+  {
+   "name": "rerender() keeps a pending Escape keypress"
+  },
+  {
+   "name": "rerender() keeps an escape sequence that spans two reads"
+  },
+  {
+   "name": "rerender() keeps a bracketed paste that spans two reads"
+  },
+  {
+   "name": "rerender() does not detach and reattach the stdin readable listener"
+  }
+ ],
+ "sanitize-ansi.ts": [
+  {
+   "name": "preserve plain text"
+  },
+  {
+   "name": "preserve SGR sequences"
+  },
+  {
+   "name": "normalize colon color parameters 38:5:196"
+  },
+  {
+   "name": "normalize colon color parameters 48:5:21"
+  },
+  {
+   "name": "normalize colon color parameters 38:2::255:0:0"
+  },
+  {
+   "name": "normalize colon color parameters 38:2:0:255:0:0"
+  },
+  {
+   "name": "normalize colon color parameters 38:2:255:0:0"
+  },
+  {
+   "name": "normalize colon color parameters 1;38:5:196;48:2::0:0:255"
+  },
+  {
+   "name": "normalize underline style 4:1"
+  },
+  {
+   "name": "normalize underline style 4:3"
+  },
+  {
+   "name": "normalize underline style 4:0"
+  },
+  {
+   "name": "normalize underline style 4:"
+  },
+  {
+   "name": "normalize underline style 1;4:3;31"
+  },
+  {
+   "name": "drop unsupported colon parameters 58:5:1"
+  },
+  {
+   "name": "drop unsupported colon parameters 58:2::1:2:3"
+  },
+  {
+   "name": "drop unsupported colon parameters 38:2:1:255:0:0"
+  },
+  {
+   "name": "drop unsupported colon parameters 38:5:196:0"
+  },
+  {
+   "name": "keep the remaining parameters when dropping colon parameters"
+  },
+  {
+   "name": "preserve empty SGR parameters"
+  },
+  {
+   "name": "defer SGR sequences until after combining marks"
+  },
+  {
+   "name": "defer a trailing SGR sequence past a combining mark"
+  },
+  {
+   "name": "keep deferred SGR sequences before a following hyperlink"
+  },
+  {
+   "name": "strip cursor controls before checking for combining marks"
+  },
+  {
+   "name": "preserve OSC hyperlinks"
+  },
+  {
+   "name": "preserve OSC hyperlinks terminated by C1 ST"
+  },
+  {
+   "name": "preserve C1 OSC hyperlinks terminated by C1 ST"
+  },
+  {
+   "name": "preserve C1 OSC hyperlinks terminated by ESC ST"
+  },
+  {
+   "name": "preserve C1 OSC hyperlinks terminated by BEL"
+  },
+  {
+   "name": "strip non-SGR CSI sequences as complete units"
+  },
+  {
+   "name": "strip C1 non-SGR CSI sequences as complete units"
+  },
+  {
+   "name": "normalize C1 SGR CSI sequences to ESC form"
+  },
+  {
+   "name": "strip private-parameter m-sequences that are not SGR"
+  },
+  {
+   "name": "strip tmux DCS passthrough wrappers with escaped ST payload terminators"
+  },
+  {
+   "name": "strip incomplete DCS passthrough sequences to avoid payload leaks"
+  },
+  {
+   "name": "strip DCS control strings with BEL in payload until ST terminator"
+  },
+  {
+   "name": "strip ESC SOS control strings as complete units"
+  },
+  {
+   "name": "strip ESC SOS control strings with C1 ST terminator"
+  },
+  {
+   "name": "strip C1 SOS control strings as complete units with C1 ST terminator"
+  },
+  {
+   "name": "strip C1 SOS control strings as complete units with ESC ST terminator"
+  },
+  {
+   "name": "strip ESC SOS with BEL terminator as malformed control string"
+  },
+  {
+   "name": "strip C1 SOS with BEL terminator as malformed control string"
+  },
+  {
+   "name": "strip incomplete ESC SOS control strings to avoid payload leaks"
+  },
+  {
+   "name": "strip incomplete C1 SOS control strings to avoid payload leaks"
+  },
+  {
+   "name": "strip SOS with escaped ESC in payload until final ST terminator"
+  },
+  {
+   "name": "preserve SGR around stripped SOS control strings"
+  },
+  {
+   "name": "strip ESC ST sequences"
+  },
+  {
+   "name": "strip malformed ESC control sequences with intermediates and non-final bytes"
+  },
+  {
+   "name": "strip incomplete CSI after preserving prior SGR content"
+  },
+  {
+   "name": "strip standalone ST bytes"
+  },
+  {
+   "name": "strip standalone C1 control characters"
+  }
+ ],
+ "screen-reader.tsx": [
+  {
+   "name": "omit Static content inside a hidden ancestor from screen-reader output"
+  },
+  {
+   "name": "omit nested Text styling from screen-reader output"
+  },
+  {
+   "name": "preserve nested Transform accessibility labels for screen readers"
+  },
+  {
+   "name": "honor empty Transform accessibility labels for screen readers"
+  },
+  {
+   "name": "render text for screen readers"
+  },
+  {
+   "name": "render text for screen readers with aria-hidden"
+  },
+  {
+   "name": "render text for screen readers with aria-role"
+  },
+  {
+   "name": "render select input for screen readers"
+  },
+  {
+   "name": "render aria-label only Text for screen readers"
+  },
+  {
+   "name": "render aria-label only Box for screen readers"
+  },
+  {
+   "name": "render accessibilityLabel only Transform for screen readers"
+  },
+  {
+   "name": "omit ANSI styling in screen-reader output"
+  },
+  {
+   "name": "skip nodes with display:none style in screen-reader output"
+  },
+  {
+   "name": "render multiple Text components"
+  },
+  {
+   "name": "render nested Box components with Text"
+  },
+  {
+   "name": "render component that returns null"
+  },
+  {
+   "name": "render with aria-state.busy"
+  },
+  {
+   "name": "render with aria-state.checked"
+  },
+  {
+   "name": "render with aria-state.disabled"
+  },
+  {
+   "name": "render with aria-state.expanded"
+  },
+  {
+   "name": "render with aria-state.multiline"
+  },
+  {
+   "name": "render with aria-state.multiselectable"
+  },
+  {
+   "name": "render with aria-state.readonly"
+  },
+  {
+   "name": "render with aria-state.required"
+  },
+  {
+   "name": "render with aria-state.selected"
+  },
+  {
+   "name": "render multi-line text"
+  },
+  {
+   "name": "render nested multi-line text"
+  },
+  {
+   "name": "render nested row"
+  },
+  {
+   "name": "render multi-line text with roles"
+  },
+  {
+   "name": "render listbox with multiselectable options"
+  },
+  {
+   "name": "restore screen-reader output after stdout writes without touching the cursor"
+  },
+  {
+   "name": "restore screen-reader output after stderr writes without touching the cursor"
+  },
+  {
+   "name": "restore screen-reader output after console.log without touching the cursor"
+  }
+ ],
+ "squash-text-nodes.tsx": [
+  {
+   "name": "nested transforms receive each explicit line with its line index"
+  },
+  {
+   "name": "nested transform line indices do not depend on preceding siblings"
+  }
+ ],
+ "static-abandoned-render.tsx": [
+  {
+   "name": "abandoned transition render does not replace committed Static"
+  }
+ ],
+ "static-blank-lines.tsx": [
+  {
+   "name": "Static preserves 0 blank rows before dynamic output"
+  },
+  {
+   "name": "Static preserves 1 blank rows before dynamic output"
+  },
+  {
+   "name": "Static preserves 2 blank rows before dynamic output"
+  },
+  {
+   "name": "Static preserves 3 blank rows before dynamic output"
+  },
+  {
+   "name": "Static preserves whitespace content undefined"
+  },
+  {
+   "name": "Static preserves whitespace content \"\""
+  },
+  {
+   "name": "Static preserves whitespace content \" \""
+  },
+  {
+   "name": "Static preserves whitespace content \"\\n\""
+  },
+  {
+   "name": "empty Static does not insert a blank row"
+  }
+ ],
+ "static-runtime-blank-lines.tsx": [
+  {
+   "name": "runtime Static preserves 0 blank rows in debug output"
+  },
+  {
+   "name": "runtime Static preserves 0 blank rows in non-interactive output"
+  },
+  {
+   "name": "runtime Static preserves 1 blank rows in debug output"
+  },
+  {
+   "name": "runtime Static preserves 1 blank rows in non-interactive output"
+  },
+  {
+   "name": "runtime Static preserves 2 blank rows in debug output"
+  },
+  {
+   "name": "runtime Static preserves 2 blank rows in non-interactive output"
+  },
+  {
+   "name": "a blank Static append survives a later live update (incremental: false)"
+  },
+  {
+   "name": "a blank Static append survives a later live update (incremental: true)"
+  }
+ ],
+ "static-string-replacement.tsx": [
+  {
+   "name": "renderToString reflects a layout-effect Static removal"
+  },
+  {
+   "name": "renderToString reflects a layout-effect Static replacement"
+  },
+  {
+   "name": "layout-effect appends to the same Static retain earlier items"
+  },
+  {
+   "name": "replacement Static survives cleanup in static-only output"
+  }
+ ],
+ "static-trailing-layout.tsx": [
+  {
+   "name": "renderToString preserves 0 trailing dynamic rows after Static"
+  },
+  {
+   "name": "renderToString preserves 1 trailing dynamic rows after Static"
+  },
+  {
+   "name": "renderToString preserves 2 trailing dynamic rows after Static"
+  },
+  {
+   "name": "blank dynamic rows agree with ordinary layout after Static \"\""
+  },
+  {
+   "name": "blank dynamic rows agree with ordinary layout after Static \"A\""
+  },
+  {
+   "name": "blank dynamic rows agree with ordinary layout after Static \"A\\nB\""
+  },
+  {
+   "name": "hidden dynamic content does not add a separator to Static output"
+  }
+ ],
+ "style-types.ts": [
+  {
+   "name": "Box width constraints only accept numbers"
+  }
+ ],
+ "style-update-consistency.tsx": [
+  {
+   "name": "rerender matches fresh layout after column gap override removal"
+  },
+  {
+   "name": "rerender matches fresh layout after row gap override removal"
+  },
+  {
+   "name": "rerender matches fresh layout after gap removal"
+  },
+  {
+   "name": "rerender matches fresh layout after position offset removal"
+  },
+  {
+   "name": "rerender matches fresh layout after absolute to flow"
+  },
+  {
+   "name": "rerender matches fresh layout after border removal"
+  },
+  {
+   "name": "rerender matches fresh layout after border side restoration"
+  },
+  {
+   "name": "rerender matches fresh layout after alignSelf removal"
+  },
+  {
+   "name": "rerender matches fresh layout after flexBasis removal"
+  },
+  {
+   "name": "rerender matches fresh layout after maxHeight removal"
+  },
+  {
+   "name": "rerender matches fresh layout after height removal"
+  },
+  {
+   "name": "rerender matches fresh layout after width removal"
+  },
+  {
+   "name": "rerender matches fresh layout after minWidth removal"
+  },
+  {
+   "name": "rerender matches fresh layout after maxWidth removal"
+  },
+  {
+   "name": "rerender matches fresh layout after aspectRatio removal"
+  }
+ ],
+ "styled-combining-marks.tsx": [
+  {
+   "name": "combining mark ́ survives a nested Text style boundary"
+  },
+  {
+   "name": "combining mark ̈ survives a nested Text style boundary"
+  },
+  {
+   "name": "following text retains its color after a styled combining mark"
+  },
+  {
+   "name": "a combining mark retains the style of its base character"
+  },
+  {
+   "name": "multiple styled marks attach to one base cell"
+  },
+  {
+   "name": "newlines remain between a base and a following combining mark"
+  },
+  {
+   "name": "wrapping keeps a styled accent on the preceding base character"
+  },
+  {
+   "name": "a styled variation selector keeps emoji presentation and width"
+  },
+  {
+   "name": "a styled mark without a base character keeps its position and style"
+  }
+ ],
+ "styles.ts": [
+  {
+   "name": "removing marginX restores shorthand margin"
+  },
+  {
+   "name": "removing marginY restores shorthand margin"
+  },
+  {
+   "name": "removing marginLeft restores shorthand margin"
+  },
+  {
+   "name": "removing marginRight restores shorthand margin"
+  },
+  {
+   "name": "removing marginTop restores shorthand margin"
+  },
+  {
+   "name": "removing marginBottom restores shorthand margin"
+  },
+  {
+   "name": "removing paddingX restores shorthand padding"
+  },
+  {
+   "name": "removing paddingY restores shorthand padding"
+  },
+  {
+   "name": "removing paddingLeft restores shorthand padding"
+  },
+  {
+   "name": "removing paddingRight restores shorthand padding"
+  },
+  {
+   "name": "removing paddingTop restores shorthand padding"
+  },
+  {
+   "name": "removing paddingBottom restores shorthand padding"
+  },
+  {
+   "name": "width preserves fractional percentages"
+  },
+  {
+   "name": "height preserves fractional percentages"
+  },
+  {
+   "name": "minHeight preserves fractional percentages"
+  },
+  {
+   "name": "maxHeight preserves fractional percentages"
+  },
+  {
+   "name": "flexBasis preserves fractional percentages"
+  }
+ ],
+ "suspend-terminal.tsx": [
+  {
+   "name": "suspendTerminal hands the terminal to the callback, then restores Ink"
+  },
+  {
+   "name": "suspendTerminal restores the terminal even if the callback throws"
+  },
+  {
+   "name": "suspendTerminal returns a disposable that resumes on resume()"
+  },
+  {
+   "name": "suspendTerminal disposable resumes via Symbol.asyncDispose"
+  },
+  {
+   "name": "suspendTerminal keeps Ink off the terminal while suspended"
+  },
+  {
+   "name": "suspendTerminal runs the callback but skips the handoff when not interactive"
+  },
+  {
+   "name": "suspendTerminal rejects a nested suspend while already suspended"
+  },
+  {
+   "name": "suspendTerminal hands the terminal to a child process, then redraws (PTY)"
+  },
+  {
+   "name": "suspendTerminal exits and re-enters the alternate screen"
+  },
+  {
+   "name": "suspendTerminal shows <Static> output once after resume re-enters the alternate screen - standard"
+  },
+  {
+   "name": "suspendTerminal shows <Static> output once after resume re-enters the alternate screen - incremental"
+  },
+  {
+   "name": "suspendTerminal shows <Static> output once after resume re-enters the alternate screen - screen reader"
+  },
+  {
+   "name": "suspendTerminal shows <Static> output once after resume re-enters the alternate screen - debug"
+  },
+  {
+   "name": "suspendTerminal rolls back so a later suspend works if handover throws"
+  }
+ ],
+ "suspension-exit.tsx": [
+  {
+   "name": "resuming after unmount does not re-enable terminal input (callback: false)"
+  },
+  {
+   "name": "resuming after unmount does not re-enable terminal input (callback: true)"
+  }
+ ],
+ "suspension-handle.tsx": [
+  {
+   "name": "an old suspension cannot resume a later suspension (dispose first: false)"
+  },
+  {
+   "name": "an old suspension cannot resume a later suspension (dispose first: true)"
+  }
+ ],
+ "suspension-input-disable.tsx": [
+  {
+   "name": "resuming does not enable raw mode for a disabled input hook"
+  },
+  {
+   "name": "resuming does not restore disabled bracketed paste (other input active: false)"
+  },
+  {
+   "name": "resuming does not restore disabled bracketed paste (other input active: true)"
+  },
+  {
+   "name": "resuming enables raw mode for an input hook activated while suspended"
+  },
+  {
+   "name": "an input hook activated while suspended does not take input until resume"
+  },
+  {
+   "name": "a paste hook activated while suspended does not enable bracketed paste until resume"
+  },
+  {
+   "name": "suspending in the same commit that disables the last input hook disables raw mode before the callback runs"
+  }
+ ],
+ "suspension-output.tsx": [
+  {
+   "name": "non-interactive suspension keeps the latest rendered frame"
+  },
+  {
+   "name": "non-interactive suspension preserves stdout writes"
+  },
+  {
+   "name": "non-interactive suspension preserves stderr writes"
+  }
+ ],
+ "suspension-resize.tsx": [
+  {
+   "name": "resize to 80 columns does not write while suspended"
+  },
+  {
+   "name": "resize to 120 columns does not write while suspended"
+  }
+ ],
+ "terminal-resize.tsx": [
+  {
+   "name": "useWindowSize catches resizes before its subscription is installed"
+  },
+  {
+   "name": "useWindowSize returns current terminal dimensions and updates on resize"
+  },
+  {
+   "name": "useWindowSize removes resize listener on unmount"
+  },
+  {
+   "name": "useWindowSize does not crash when resize fires after unmount"
+  },
+  {
+   "name": "useWindowSize falls back to a positive column count when stdout.columns is 0"
+  },
+  {
+   "name": "useWindowSize falls back to terminal-size rows when stdout.rows is missing"
+  },
+  {
+   "name": "clear screen when terminal width decreases"
+  },
+  {
+   "name": "no screen clear when terminal width increases"
+  },
+  {
+   "name": "consecutive width decreases trigger screen clear each time"
+  },
+  {
+   "name": "width decrease clears lastOutput to force rerender"
+  },
+  {
+   "name": "rows shrink with a cursor above the output bottom keeps lines above the frame - cursor row 0, 8 rows"
+  },
+  {
+   "name": "rows shrink with a cursor above the output bottom keeps lines above the frame - cursor row 4, 7 rows"
+  },
+  {
+   "name": "width and height shrinking together keeps lines above the frame"
+  },
+  {
+   "name": "rows shrink right after a commit clears the cursor keeps lines above the frame"
+  },
+  {
+   "name": "standard rendering - erases and rewrites the frame when the terminal height shrinks onto it"
+  },
+  {
+   "name": "standard rendering - keeps content above the frame when the terminal height shrinks onto it and a custom cursor sits on it"
+  },
+  {
+   "name": "standard rendering - keeps content above the frame when the terminal height shrinks onto it and the same render moves a custom cursor"
+  },
+  {
+   "name": "standard rendering - writes nothing when the terminal height shrinks and the frame still fits"
+  },
+  {
+   "name": "standard rendering - leaves fullscreen without clearing when the terminal height grows"
+  },
+  {
+   "name": "rows shrink with a cursor above the output bottom keeps lines above the frame - cursor row 0, 8 rows (incremental)"
+  },
+  {
+   "name": "rows shrink with a cursor above the output bottom keeps lines above the frame - cursor row 4, 7 rows (incremental)"
+  },
+  {
+   "name": "width and height shrinking together keeps lines above the frame (incremental)"
+  },
+  {
+   "name": "rows shrink right after a commit clears the cursor keeps lines above the frame (incremental)"
+  },
+  {
+   "name": "incremental rendering - erases and rewrites the frame when the terminal height shrinks onto it"
+  },
+  {
+   "name": "incremental rendering - keeps content above the frame when the terminal height shrinks onto it and a custom cursor sits on it"
+  },
+  {
+   "name": "incremental rendering - keeps content above the frame when the terminal height shrinks onto it and the same render moves a custom cursor"
+  },
+  {
+   "name": "incremental rendering - writes nothing when the terminal height shrinks and the frame still fits"
+  },
+  {
+   "name": "incremental rendering - leaves fullscreen without clearing when the terminal height grows"
+  }
+ ],
+ "text-controls.tsx": [
+  {
+   "name": "text removes cursor control \"\\r\""
+  },
+  {
+   "name": "text removes cursor control \"\\b\""
+  },
+  {
+   "name": "text removes cursor control \"\\u000b\""
+  },
+  {
+   "name": "text removes cursor control \"\\f\""
+  },
+  {
+   "name": "text removes NUL inside a bordered box"
+  },
+  {
+   "name": "text with NUL keeps the sibling in the next column"
+  },
+  {
+   "name": "sanitizeAnsi strips NUL"
+  },
+  {
+   "name": "text removes SOH inside a bordered box"
+  },
+  {
+   "name": "text with SOH keeps the sibling in the next column"
+  },
+  {
+   "name": "sanitizeAnsi strips SOH"
+  },
+  {
+   "name": "text removes BEL inside a bordered box"
+  },
+  {
+   "name": "text with BEL keeps the sibling in the next column"
+  },
+  {
+   "name": "sanitizeAnsi strips BEL"
+  },
+  {
+   "name": "text removes SUB inside a bordered box"
+  },
+  {
+   "name": "text with SUB keeps the sibling in the next column"
+  },
+  {
+   "name": "sanitizeAnsi strips SUB"
+  },
+  {
+   "name": "text removes US inside a bordered box"
+  },
+  {
+   "name": "text with US keeps the sibling in the next column"
+  },
+  {
+   "name": "sanitizeAnsi strips US"
+  },
+  {
+   "name": "text removes DEL inside a bordered box"
+  },
+  {
+   "name": "text with DEL keeps the sibling in the next column"
+  },
+  {
+   "name": "sanitizeAnsi strips DEL"
+  },
+  {
+   "name": "sanitizing cursor controls preserves tabs, newlines, and styles"
+  },
+  {
+   "name": "cursor controls inside OSC payloads remain untouched"
+  }
+ ],
+ "text-width.tsx": [
+  {
+   "name": "zero-width spaces do not overwrite box borders"
+  },
+  {
+   "name": "zero-width overlay does not erase wide characters"
+  },
+  {
+   "name": "combining marks and joined emoji retain their graphemes"
+  },
+  {
+   "name": "CRLF line endings do not overwrite box borders"
+  },
+  {
+   "name": "wide characters do not add extra space inside fixed-width Box"
+  },
+  {
+   "name": "CJK characters occupy correct width in fixed-width Box"
+  },
+  {
+   "name": "mixed ASCII and wide characters align correctly"
+  },
+  {
+   "name": "ANSI styled text does not affect layout width"
+  },
+  {
+   "name": "empty Text does not affect sibling layout"
+  },
+  {
+   "name": "truncate CJK text at end"
+  },
+  {
+   "name": "truncate CJK text in the middle"
+  },
+  {
+   "name": "truncate CJK text at start"
+  },
+  {
+   "name": "truncate CJK text does not exceed Box width"
+  },
+  {
+   "name": "overlay on 2nd cell of CJK character clears the full character"
+  },
+  {
+   "name": "overlay on 1st cell of CJK character clears trailing placeholder"
+  },
+  {
+   "name": "CJK overlay on 2nd cell of CJK clears both sides"
+  },
+  {
+   "name": "clipped empty write does not corrupt existing wide characters"
+  },
+  {
+   "name": "wide characters crossing the left output edge preserve visible columns"
+  }
+ ],
+ "text.tsx": [
+  {
+   "name": "<Text> with undefined children"
+  },
+  {
+   "name": "<Text> with null children"
+  },
+  {
+   "name": "tabs are measured and rendered without overwriting adjacent text"
+  },
+  {
+   "name": "expanded tabs participate in text wrapping"
+  },
+  {
+   "name": "tab stops account for styled wide characters"
+  },
+  {
+   "name": "text with standard color"
+  },
+  {
+   "name": "text with dim+bold"
+  },
+  {
+   "name": "text with dimmed color"
+  },
+  {
+   "name": "text with hex color"
+  },
+  {
+   "name": "text with rgb color"
+  },
+  {
+   "name": "text with ansi256 color"
+  },
+  {
+   "name": "text with standard background color"
+  },
+  {
+   "name": "text with hex background color"
+  },
+  {
+   "name": "text with rgb background color"
+  },
+  {
+   "name": "text with ansi256 background color"
+  },
+  {
+   "name": "text with inversion"
+  },
+  {
+   "name": "text with empty-to-nonempty sibling does not wrap"
+  },
+  {
+   "name": "remeasure text when text is changed"
+  },
+  {
+   "name": "remeasure text when text nodes are changed"
+  },
+  {
+   "name": "text with content \"constructor\" wraps correctly"
+  },
+  {
+   "name": "strip ANSI cursor movement sequences from text"
+  },
+  {
+   "name": "strip ANSI cursor position and erase sequences from text"
+  },
+  {
+   "name": "preserve SGR color sequences in text"
+  },
+  {
+   "name": "preserve OSC hyperlink sequences in text"
+  },
+  {
+   "name": "preserve OSC hyperlink sequences with ST terminator in text"
+  },
+  {
+   "name": "preserve C1 OSC sequences in text"
+  },
+  {
+   "name": "preserve C1 OSC hyperlink sequences with ST terminator in text"
+  },
+  {
+   "name": "preserve colors encoded with colon parameters"
+  },
+  {
+   "name": "strip complete non-SGR CSI sequences without leaking parameters"
+  },
+  {
+   "name": "strip complete C1 non-SGR CSI sequences without leaking parameters"
+  },
+  {
+   "name": "strip complete ESC control sequences with intermediates"
+  },
+  {
+   "name": "strip tmux DCS passthrough wrappers without leaking payload"
+  },
+  {
+   "name": "strip tmux DCS passthrough wrappers with ST-terminated OSC payload"
+  },
+  {
+   "name": "strip C1 DCS control strings as complete units"
+  },
+  {
+   "name": "strip PM and APC control strings as complete units"
+  },
+  {
+   "name": "strip C1 PM and APC control strings as complete units"
+  },
+  {
+   "name": "strip ESC SOS control strings as complete units"
+  },
+  {
+   "name": "strip C1 SOS control strings as complete units"
+  },
+  {
+   "name": "strip malformed SOS control strings to avoid payload leaks"
+  },
+  {
+   "name": "preserve SGR sequences around stripped SOS control strings"
+  },
+  {
+   "name": "strip tmux DCS passthrough containing BEL until the final ST terminator"
+  },
+  {
+   "name": "strip incomplete DCS passthrough sequences to avoid payload leaks"
+  },
+  {
+   "name": "strip incomplete C1 DCS control strings to avoid payload leaks"
+  },
+  {
+   "name": "strip incomplete OSC control strings to avoid payload leaks"
+  },
+  {
+   "name": "strip incomplete C1 OSC control strings to avoid payload leaks"
+  },
+  {
+   "name": "strip incomplete ESC control sequences with intermediates to avoid payload leaks"
+  },
+  {
+   "name": "strip malformed ESC control sequences with intermediates and non-final bytes"
+  },
+  {
+   "name": "strip standalone ST bytes from text output"
+  },
+  {
+   "name": "strip standalone C1 control characters from text output"
+  },
+  {
+   "name": "<Text> with undefined children - concurrent"
+  },
+  {
+   "name": "<Text> with null children - concurrent"
+  },
+  {
+   "name": "text with standard color - concurrent"
+  },
+  {
+   "name": "text with dim+bold - concurrent"
+  },
+  {
+   "name": "text with hex color - concurrent"
+  },
+  {
+   "name": "text with inversion - concurrent"
+  },
+  {
+   "name": "remeasure text when text is changed - concurrent"
+  },
+  {
+   "name": "remeasure text when text nodes are changed - concurrent"
+  }
+ ],
+ "truncate-width.tsx": [
+  {
+   "name": "truncate keeps wide characters that fit"
+  },
+  {
+   "name": "truncate preserves the adjacent column"
+  },
+  {
+   "name": "truncate-end keeps wide characters that fit"
+  },
+  {
+   "name": "truncate-end preserves the adjacent column"
+  },
+  {
+   "name": "truncate-middle keeps wide characters that fit"
+  },
+  {
+   "name": "truncate-middle preserves the adjacent column"
+  },
+  {
+   "name": "truncate-start keeps wide characters that fit"
+  },
+  {
+   "name": "truncate-start preserves the adjacent column"
+  },
+  {
+   "name": "text that fits does not reserve extra width"
+  }
+ ],
+ "use-animation.tsx": [
+  {
+   "name": "frame increments over time"
+  },
+  {
+   "name": "does not update when isActive is false"
+  },
+  {
+   "name": "multiple animations with the same interval stay in sync"
+  },
+  {
+   "name": "multiple animations with the same interval share one timer"
+  },
+  {
+   "name": "animations with different intervals still use the shared timer"
+  },
+  {
+   "name": "shared timer is cleaned up and recreated after the last animation unmounts"
+  },
+  {
+   "name": "shared timer stays alive while another same-interval animation remains mounted"
+  },
+  {
+   "name": "shared timer stays alive while another different-interval animation remains mounted"
+  },
+  {
+   "name": "inactive animations do not start the shared timer until one becomes active"
+  },
+  {
+   "name": "cleans up on unmount"
+  },
+  {
+   "name": "no timer leak when all animations are inactive"
+  },
+  {
+   "name": "frame catches up when the shared timer is delayed"
+  },
+  {
+   "name": "resets frame when isActive toggles from false to true"
+  },
+  {
+   "name": "resets frame when interval changes"
+  },
+  {
+   "name": "time and delta reset to 0 when interval changes"
+  },
+  {
+   "name": "time and delta reset to 0 when animation is resumed"
+  },
+  {
+   "name": "different intervals advance at different rates"
+  },
+  {
+   "name": "defaults to 100ms interval"
+  },
+  {
+   "name": "treats NaN interval as the default interval"
+  },
+  {
+   "name": "treats Infinity interval as the default interval"
+  },
+  {
+   "name": "treats negative Infinity interval as the default interval"
+  },
+  {
+   "name": "clamps oversized finite interval to the timer maximum"
+  },
+  {
+   "name": "clamps zero interval to 1ms"
+  },
+  {
+   "name": "clamps negative interval to 1ms"
+  },
+  {
+   "name": "maxFps does not speed up animation state"
+  },
+  {
+   "name": "low maxFps caps animation rerenders"
+  },
+  {
+   "name": "maxFps 0 does not affect animation cadence"
+  },
+  {
+   "name": "delta accounts for throttled ticks"
+  },
+  {
+   "name": "pausing animation stops ticks before the next frame"
+  },
+  {
+   "name": "changing interval unsubscribes stale ticks before reset"
+  },
+  {
+   "name": "wall clock changes do not move animations backwards"
+  },
+  {
+   "name": "animations advance in debug mode when interactive is false"
+  },
+  {
+   "name": "newly mounted animations do not inherit elapsed time"
+  },
+  {
+   "name": "newly activated animations do not inherit elapsed time"
+  },
+  {
+   "name": "rerendering with the same interval does not reset the frame"
+  },
+  {
+   "name": "time increases with each tick"
+  },
+  {
+   "name": "delta approximates interval on each tick"
+  },
+  {
+   "name": "reset() resets frame, time, and delta to 0"
+  },
+  {
+   "name": "reset is a stable function reference"
+  },
+  {
+   "name": "reset() clears paused animation values without resuming"
+  },
+  {
+   "name": "concurrent aborted renders do not suppress interval reset"
+  },
+  {
+   "name": "unmount before first tick cleans up without error"
+  },
+  {
+   "name": "frame resets to 0 on each resume across multiple cycles"
+  },
+  {
+   "name": "isActive false from mount never starts a timer or advances the frame"
+  },
+  {
+   "name": "suspended transitions do not reset the committed animation before commit"
+  }
+ ],
+ "use-box-metrics.tsx": [
+  {
+   "name": "returns correct size on first render"
+  },
+  {
+   "name": "returns correct position"
+  },
+  {
+   "name": "updates when terminal is resized"
+  },
+  {
+   "name": "uses latest tracked ref when terminal is resized"
+  },
+  {
+   "name": "updates when sibling content changes"
+  },
+  {
+   "name": "updates when sibling content changes but tracked component is memoized"
+  },
+  {
+   "name": "updates when tracked ref attaches after initial render and component is memoized"
+  },
+  {
+   "name": "does not trigger extra re-renders when layout is unchanged"
+  },
+  {
+   "name": "removes resize listener on unmount"
+  },
+  {
+   "name": "does not crash when resize fires after unmount"
+  },
+  {
+   "name": "returns zeros when ref is not attached"
+  },
+  {
+   "name": "hasMeasured becomes true when tracked element is mounted on initial render"
+  },
+  {
+   "name": "hasMeasured resets when tracked ref switches to a detached element"
+  },
+  {
+   "name": "hasMeasured becomes true after the tracked element is measured"
+  },
+  {
+   "name": "resets metrics when tracked element unmounts"
+  },
+  {
+   "name": "returns viewport client size and content size for overflowing content"
+  },
+  {
+   "name": "content size updates when content grows"
+  },
+  {
+   "name": "tracks a box mounted by child state - concurrent=false"
+  },
+  {
+   "name": "tracks a box mounted by child state - concurrent=true"
+  }
+ ],
+ "width-height.tsx": [
+  {
+   "name": "set width"
+  },
+  {
+   "name": "set width in percent"
+  },
+  {
+   "name": "set width in fractional percent"
+  },
+  {
+   "name": "set min width"
+  },
+  {
+   "name": "set min width in percent",
+   "skip": true
+  },
+  {
+   "name": "set width to zero"
+  },
+  {
+   "name": "set width to zero with text below"
+  },
+  {
+   "name": "set width to a fraction of a column"
+  },
+  {
+   "name": "truncated text at a positive fractional width keeps its row"
+  },
+  {
+   "name": "padding leaves no room for text"
+  },
+  {
+   "name": "shrink text to zero width"
+  },
+  {
+   "name": "set height"
+  },
+  {
+   "name": "set height in percent"
+  },
+  {
+   "name": "cut text over the set height"
+  },
+  {
+   "name": "set min height"
+  },
+  {
+   "name": "set min height in percent"
+  },
+  {
+   "name": "set max width"
+  },
+  {
+   "name": "clears maxWidth on rerender"
+  },
+  {
+   "name": "set max height"
+  },
+  {
+   "name": "clears maxHeight on rerender"
+  },
+  {
+   "name": "set aspect ratio with width"
+  },
+  {
+   "name": "set aspect ratio with height"
+  },
+  {
+   "name": "set aspect ratio with width and height"
+  },
+  {
+   "name": "set aspect ratio with maxHeight constraint"
+  },
+  {
+   "name": "clears aspectRatio on rerender"
+  },
+  {
+   "name": "set max width in percent",
+   "skip": true
+  },
+  {
+   "name": "set max height in percent"
+  },
+  {
+   "name": "set width - concurrent"
+  },
+  {
+   "name": "set height - concurrent"
+  }
+ ],
+ "wrap-text.tsx": [
+  {
+   "name": "changing text wrapping recalculates the container height"
+  },
+  {
+   "name": "wraps text"
+  },
+  {
+   "name": "truncates text at the end"
+  },
+  {
+   "name": "truncates each line of multi-line text separately"
+  },
+  {
+   "name": "truncated multi-line text keeps styles that span a newline"
+  },
+  {
+   "name": "truncated multi-line text keeps its lines in the layout"
+  },
+  {
+   "name": "truncated multi-line text keeps a C1 SGR color that spans a newline"
+  },
+  {
+   "name": "truncated multi-line text keeps a C1 OSC hyperlink that spans a newline"
+  },
+  {
+   "name": "truncated multi-line text keeps a colon 256-color that spans a newline"
+  },
+  {
+   "name": "truncated multi-line text keeps a colon truecolor that spans a newline"
+  },
+  {
+   "name": "keeps text at its natural width when there is no room to wrap"
+  },
+  {
+   "name": "wraps a fraction of a column like one column"
+  },
+  {
+   "name": "leaves truncation at zero columns alone"
+  },
+  {
+   "name": "uses separate cache entries for different widths"
+  },
+  {
+   "name": "evicts old cached results"
+  },
+  {
+   "name": "uses separate cache entries for texts that end with digits"
+  },
+  {
+   "name": "does not reuse a cached result from a wider box"
+  }
+ ],
+ "write-synchronized.tsx": [
+  {
+   "name": "bsu is the expected synchronized update sequence"
+  },
+  {
+   "name": "esu is the expected synchronized update sequence"
+  },
+  {
+   "name": "shouldSynchronize returns true for interactive TTY stream"
+  },
+  {
+   "name": "shouldSynchronize returns false for non-interactive TTY stream"
+  },
+  {
+   "name": "shouldSynchronize returns false for non-TTY stream"
+  },
+  {
+   "name": "shouldSynchronize uses CI detection when interactive is not specified"
+  },
+  {
+   "name": "shouldSynchronize returns false for non-TTY stream when interactive is not specified"
+  }
+ ]
+}
