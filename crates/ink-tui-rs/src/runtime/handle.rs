@@ -62,12 +62,6 @@ pub(crate) fn remove(handle: RawHandle) {
     });
 }
 
-/// Number of values that are currently alive.
-#[cfg(test)]
-pub(crate) fn count() -> usize {
-    HANDLES.with_borrow(|arena| arena.slots.len() - arena.free.len())
-}
-
 /// A typed handle. `Copy` no matter what it points to.
 pub(crate) struct Handle<T: ?Sized> {
     pub raw: RawHandle,
@@ -95,10 +89,6 @@ impl<T: ?Sized> Handle<T> {
 }
 
 impl<T: 'static> Handle<T> {
-    pub fn new(value: T) -> Self {
-        Self::from_raw(insert(Rc::new(value)))
-    }
-
     /// The value, unless its owner is gone.
     pub fn get(self) -> Option<Rc<T>> {
         get(self.raw)?.downcast().ok()

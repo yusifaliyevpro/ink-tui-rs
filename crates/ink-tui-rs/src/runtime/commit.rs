@@ -407,6 +407,7 @@ impl Runtime {
     }
 
     fn capture_commit_error(&self, source: FiberId, error: Error) {
+        error.set_components(self.component_names(source));
         let mut next = self.fibers.borrow()[source].parent;
         while let Some(id) = next {
             let mut fibers = self.fibers.borrow_mut();

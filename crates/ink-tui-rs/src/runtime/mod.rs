@@ -24,7 +24,6 @@ mod work;
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};
-use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
 pub use context::{Context, create_context, use_context};
@@ -179,6 +178,11 @@ impl Runtime {
     /// Whether an update is waiting for a scheduled task.
     pub fn has_pending_work(&self, root: &Root) -> bool {
         !root.pending.get().is_empty() && root.task.get().is_some()
+    }
+
+    /// Whether this is called from a component, an effect or something else that a render runs.
+    pub fn is_busy(&self) -> bool {
+        self.is_rendering.get() || self.is_committing.get() || self.is_flushing.get()
     }
 
     fn create_id(&self) -> Rc<str> {
@@ -338,10 +342,19 @@ impl Runtime {
 
     /// Run user code and turn a panic into an error.
     fn guard<R>(&self, run: impl FnOnce() -> R) -> Result<R, Error> {
-        panics::start();
-        let result = catch_unwind(AssertUnwindSafe(run));
-        let origin = panics::finish();
-        result.map_err(|payload| Error::from_panic(&*payload, origin))
+        panics::catch(run).map_err(Error::from_panic)
+    }
+
+    /// Names of a fiber's component and those around it.
+    fn component_names(&self, id: FiberId) -> Vec<&'static str> {
+        let fibers = self.fibers.borrow();
+        std::iter::successors(Some(id), |id| fibers[*id].parent)
+            .filter_map(|id| match &fibers[id].element.node()?.kind {
+                Kind::Component(component) => Some(component.name()),
+                _ => None,
+            })
+            .filter(|name| *name != "AppRoot")
+            .collect()
     }
 
     fn render_lanes(&self) -> Lanes {
@@ -384,19 +397,29 @@ impl Runtime {
     }
 }
 
-/// Remembers where a caught panic happened, and keeps it from being printed over the app.
+/// Catches panics, and keeps them from being printed over the app.
 pub(crate) mod panics {
+    use std::any::Any;
+    use std::backtrace::{Backtrace, BacktraceStatus};
     use std::cell::{Cell, RefCell};
+    use std::panic::{AssertUnwindSafe, catch_unwind};
     use std::sync::Once;
 
     use super::Origin;
 
-    thread_local! {
-        static DEPTH: Cell<usize> = const { Cell::new(0) };
-        static ORIGIN: RefCell<Option<Origin>> = const { RefCell::new(None) };
+    pub struct Panic {
+        pub payload: std::boxed::Box<dyn Any + Send>,
+        pub origin: Option<Origin>,
+        /// Only with `RUST_BACKTRACE`.
+        pub backtrace: Option<String>,
     }
 
-    pub fn start() {
+    thread_local! {
+        static DEPTH: Cell<usize> = const { Cell::new(0) };
+        static LAST: RefCell<(Option<Origin>, Option<String>)> = const { RefCell::new((None, None)) };
+    }
+
+    fn install_hook() {
         static HOOK: Once = Once::new();
         HOOK.call_once(|| {
             let default_hook = std::panic::take_hook();
@@ -405,15 +428,23 @@ pub(crate) mod panics {
                     default_hook(info);
                     return;
                 }
-                ORIGIN.set(info.location().map(Into::into));
+                let backtrace = Backtrace::capture();
+                let backtrace =
+                    (backtrace.status() == BacktraceStatus::Captured).then(|| backtrace.to_string());
+                LAST.set((info.location().map(Into::into), backtrace));
             }));
         });
-        DEPTH.set(DEPTH.get() + 1);
     }
 
-    pub fn finish() -> Option<Origin> {
+    pub fn catch<R>(run: impl FnOnce() -> R) -> Result<R, Panic> {
+        install_hook();
+        DEPTH.set(DEPTH.get() + 1);
+        let result = catch_unwind(AssertUnwindSafe(run));
         DEPTH.set(DEPTH.get() - 1);
-        ORIGIN.take()
+        result.map_err(|payload| {
+            let (origin, backtrace) = LAST.take();
+            Panic { payload, origin, backtrace }
+        })
     }
 }
 

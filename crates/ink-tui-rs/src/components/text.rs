@@ -160,13 +160,15 @@ pub struct Transform {
 #[derive(Clone)]
 pub(crate) struct TransformFn(Rc<dyn Fn(&str, usize) -> String>);
 
+impl PartialEq for TransformFn {
+    fn eq(&self, other: &Self) -> bool {
+        Rc::ptr_eq(&self.0, &other.0)
+    }
+}
+
 impl TransformFn {
     pub fn call(&self, line: &str, index: usize) -> String {
         (self.0)(line, index)
-    }
-
-    pub fn ptr_eq(&self, other: &Self) -> bool {
-        Rc::ptr_eq(&self.0, &other.0)
     }
 }
 

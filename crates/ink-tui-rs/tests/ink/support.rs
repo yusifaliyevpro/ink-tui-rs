@@ -1,0 +1,137 @@
+//! Counterparts of Ink's test helpers.
+
+use std::cell::Cell;
+use std::rc::Rc;
+use std::time::Duration;
+
+pub use ink_tui::ColorLevel;
+use ink_tui::event_loop::clock;
+pub use ink_tui::prelude::*;
+pub use ink_tui::testing::{TestStdin, TestStdout, advance, set_color_level, settle};
+
+/// A string whose value `jsx!` doesn't check, for tests with invalid values.
+pub fn unchecked(value: &str) -> &str {
+    std::hint::black_box(value)
+}
+
+fn render_app(columns: usize, element: impl IntoElement, options: RenderOptions) -> String {
+    clock::freeze();
+    let stdout = TestStdout::new(columns);
+    let options = RenderOptions {
+        stdout: Some(Rc::<TestStdout>::clone(&stdout)),
+        stdin: Some(TestStdin::new()),
+        debug: true,
+        ..options
+    };
+    let is_concurrent = options.concurrent;
+    let _app = render_with(element, options);
+    if is_concurrent {
+        settle();
+    }
+    stdout.last_write()
+}
+
+/// Render with a live app in debug mode, like the `renderToString` helper of Ink's tests.
+pub fn render_debug(columns: usize, element: impl IntoElement) -> String {
+    set_default_color_level();
+    render_app(columns, element, RenderOptions::default())
+}
+
+pub fn render_debug_for_screen_reader(columns: usize, element: impl IntoElement) -> String {
+    set_default_color_level();
+    let options = RenderOptions { is_screen_reader_enabled: Some(true), ..RenderOptions::default() };
+    render_app(columns, element, options)
+}
+
+pub fn render_concurrent(columns: usize, element: impl IntoElement) -> String {
+    set_default_color_level();
+    render_app(columns, element, RenderOptions { concurrent: true, ..RenderOptions::default() })
+}
+
+/// Ink's `renderToString`, which works without an app.
+pub fn render_plain(element: impl IntoElement, columns: usize) -> Result<String> {
+    set_default_color_level();
+    render_to_string(element, columns)
+}
+
+thread_local! {
+    static HAS_COLOR_LEVEL: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Tests run with all colors unless they chose something else.
+fn set_default_color_level() {
+    if !HAS_COLOR_LEVEL.replace(true) {
+        set_color_level(ColorLevel::TrueColor);
+    }
+}
+
+/// A live app whose writes are compared one by one.
+pub struct Session {
+    pub stdout: Rc<TestStdout>,
+    options: RenderOptions,
+    app: std::cell::RefCell<Option<Instance>>,
+}
+
+impl Session {
+    pub fn new(
+        columns: impl Into<Option<usize>>,
+        rows: impl Into<Option<usize>>,
+        is_tty: bool,
+        options: RenderOptions,
+    ) -> Self {
+        clock::freeze();
+        set_default_color_level();
+        let stdout = if is_tty { TestStdout::new(100) } else { TestStdout::piped(100) };
+        stdout.set_size(columns.into(), rows.into());
+        let options = RenderOptions {
+            stdout: Some(Rc::<TestStdout>::clone(&stdout)),
+            stdin: Some(TestStdin::new()),
+            patch_console: false,
+            interactive: options.interactive.or(Some(is_tty)),
+            ..options
+        };
+        Self { stdout, options, app: std::cell::RefCell::default() }
+    }
+
+    pub fn render(&self, element: impl IntoElement) {
+        let mut app = self.app.borrow_mut();
+        match &*app {
+            Some(app) => app.rerender(element),
+            None => *app = Some(render_with(element, self.options.clone())),
+        }
+    }
+
+    fn app(&self) -> Instance {
+        self.app.borrow().clone().expect("the app was rendered")
+    }
+
+    pub fn unmount(&self) {
+        self.app().unmount();
+    }
+
+    pub fn clear(&self) {
+        self.app().clear();
+    }
+
+    pub fn flush(&self) {
+        self.app().wait_until_render_flush();
+    }
+
+    pub fn resize(&self, columns: usize, rows: usize) {
+        self.stdout.resize(columns, rows);
+    }
+
+    /// Let some milliseconds pass.
+    pub fn wait(&self, millis: u64) {
+        advance(Duration::from_millis(millis));
+    }
+
+    /// Compare what was written since the last call.
+    #[track_caller]
+    pub fn expect<const N: usize>(&self, writes: [&str; N]) {
+        let mut actual = self.stdout.writes();
+        actual.retain(|write| !write.is_empty());
+        self.stdout.clear();
+        assert_eq!(actual, writes);
+    }
+}

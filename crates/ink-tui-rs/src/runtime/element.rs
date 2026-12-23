@@ -94,6 +94,7 @@ pub(crate) trait AnyComponent {
     fn render(&self) -> Result<Element>;
     fn is_unchanged(&self, next: &dyn AnyComponent) -> bool;
     fn as_any(&self) -> &dyn Any;
+    fn name(&self) -> &'static str;
 }
 
 impl<C: Component> AnyComponent for C {
@@ -107,6 +108,13 @@ impl<C: Component> AnyComponent for C {
 
     fn as_any(&self) -> &dyn Any {
         self
+    }
+
+    /// The type's name without modules and type parameters.
+    fn name(&self) -> &'static str {
+        let name = std::any::type_name::<C>();
+        let name = name.split('<').next().unwrap_or(name);
+        name.rsplit("::").next().unwrap_or(name)
     }
 }
 

@@ -9,6 +9,7 @@ use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, VecDeque};
 use std::future::Future;
 use std::pin::Pin;
+use std::rc::Rc;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Wake, Waker};
@@ -47,6 +48,8 @@ struct EventLoop {
     /// Outside work that will still send something, such as input or a background thread.
     keep_alive: Cell<usize>,
     futures: RefCell<HashMap<u64, LocalFuture>>,
+    /// The future that is being polled, and whether it cancelled itself meanwhile.
+    polling: RefCell<Vec<(u64, bool)>>,
 }
 
 /// A finite number of milliseconds.
@@ -82,6 +85,7 @@ thread_local! {
             receiver,
             keep_alive: Cell::new(0),
             futures: RefCell::default(),
+            polling: RefCell::default(),
         }
     };
 }
@@ -280,6 +284,25 @@ impl Wake for FutureWaker {
 
 /// Run a future on this thread's event loop. It may use state setters and other handles freely.
 pub fn spawn(future: impl Future<Output = ()> + 'static) {
+    spawn_task(future);
+}
+
+/// A future that is running on the event loop.
+pub(crate) struct Task(u64);
+
+impl Task {
+    /// Drop the future without finishing it.
+    pub fn cancel(self) {
+        let _future = with(|events| events.futures.borrow_mut().remove(&self.0));
+        with(|events| {
+            for (id, is_cancelled) in events.polling.borrow_mut().iter_mut() {
+                *is_cancelled |= *id == self.0;
+            }
+        });
+    }
+}
+
+pub(crate) fn spawn_task(future: impl Future<Output = ()> + 'static) -> Task {
     let keep_alive = keep_alive();
     let future = async move {
         let _keep_alive = keep_alive;
@@ -291,13 +314,18 @@ pub fn spawn(future: impl Future<Output = ()> + 'static) {
         id
     });
     queue_microtask(move || poll_future(id));
+    Task(id)
 }
 
 fn poll_future(id: u64) {
     // Taken out while it runs, because it may spawn other futures.
     let Some(mut future) = with(|events| events.futures.borrow_mut().remove(&id)) else { return };
     let waker = Waker::from(Arc::new(FutureWaker { id, remote: Mutex::new(remote()) }));
-    if future.as_mut().poll(&mut Context::from_waker(&waker)).is_pending() {
+    with(|events| events.polling.borrow_mut().push((id, false)));
+    let is_pending = future.as_mut().poll(&mut Context::from_waker(&waker)).is_pending();
+    let is_cancelled =
+        with(|events| events.polling.borrow_mut().pop()).is_some_and(|(_, cancelled)| cancelled);
+    if is_pending && !is_cancelled {
         with(|events| events.futures.borrow_mut().insert(id, future));
     }
 }
@@ -364,6 +392,88 @@ pub fn sleep(duration: Duration) -> impl Future<Output = ()> {
     completion
 }
 
+/// Wait for the next turn of the loop. Effects and renders that are already scheduled run before.
+pub(crate) fn next_turn() -> impl Future<Output = ()> {
+    let (completion, complete) = completion();
+    set_immediate(move || complete(()));
+    completion
+}
+
+/// Something that happens once, which any number of futures can wait for.
+#[derive(Default)]
+pub(crate) struct Gate {
+    is_open: Cell<bool>,
+    waiting: RefCell<Vec<Waker>>,
+}
+
+impl Gate {
+    pub fn open(&self) {
+        self.is_open.set(true);
+        for waker in self.waiting.take() {
+            waker.wake();
+        }
+    }
+
+    pub fn is_open(&self) -> bool {
+        self.is_open.get()
+    }
+
+    /// Wait until any of the gates is open.
+    pub fn any<const N: usize>(gates: [Rc<Self>; N]) -> impl Future<Output = ()> {
+        std::future::poll_fn(move |context| {
+            if gates.iter().any(|gate| gate.is_open()) {
+                return Poll::Ready(());
+            }
+            for gate in &gates {
+                gate.waiting.borrow_mut().push(context.waker().clone());
+            }
+            Poll::Pending
+        })
+    }
+}
+
+/// Functions to call when something happens.
+pub(crate) struct Listeners<T: ?Sized> {
+    list: RefCell<Vec<(u64, Rc<dyn Fn(&T)>)>>,
+    next_id: Cell<u64>,
+}
+
+impl<T: ?Sized> Default for Listeners<T> {
+    fn default() -> Self {
+        Self { list: RefCell::default(), next_id: Cell::default() }
+    }
+}
+
+impl<T: ?Sized> Listeners<T> {
+    pub fn add(&self, listener: impl Fn(&T) + 'static) -> u64 {
+        let id = self.next_id.get();
+        self.next_id.set(id + 1);
+        self.list.borrow_mut().push((id, Rc::new(listener)));
+        id
+    }
+
+    pub fn remove(&self, id: u64) {
+        let removed = {
+            let mut list = self.list.borrow_mut();
+            list.iter().position(|(other, _)| *other == id).map(|index| list.remove(index))
+        };
+        drop(removed);
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.list.borrow().is_empty()
+    }
+
+    /// Call everyone who was listening at the start.
+    pub fn emit(&self, event: &T) {
+        let listeners: Vec<Rc<dyn Fn(&T)>> =
+            self.list.borrow().iter().map(|(_, listener)| Rc::clone(listener)).collect();
+        for listener in listeners {
+            listener(event);
+        }
+    }
+}
+
 /// Control over the loop's clock, for tests.
 pub mod clock {
     use super::{Duration, millis, run_once, run_ready, with};
@@ -394,8 +504,6 @@ pub mod clock {
 
 #[cfg(test)]
 mod tests {
-    use std::rc::Rc;
-
     use super::*;
 
     fn log() -> (Rc<RefCell<Vec<&'static str>>>, impl Fn(&'static str) -> Callback) {

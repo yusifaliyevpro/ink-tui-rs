@@ -619,30 +619,14 @@ impl Runtime {
             return;
         }
         let (Some(new_node), Some(old_node)) = (new.element.node(), old.memoized.node()) else { return };
-        let mut flags = 0;
-        let is_equal = match (&new_node.kind, &old_node.kind) {
-            (Kind::Text(new), Kind::Text(old)) => new == old,
-            (Kind::Box { props: new, .. }, Kind::Box { props: old, .. }) => {
-                if new.node_ref != old.node_ref {
-                    flags |= flags::REF;
-                }
-                // Static content has to be written again whenever it is rendered.
-                new == old && !new.is_static
+        // As in React, rendering an element again leads to a new frame even if its props are equal.
+        let mut flags = flags::UPDATE;
+        match (&new_node.kind, &old_node.kind) {
+            (Kind::Text(new), Kind::Text(old)) if new == old => flags = 0,
+            (Kind::Box { props: new, .. }, Kind::Box { props: old, .. }) if new.node_ref != old.node_ref => {
+                flags |= flags::REF;
             }
-            (Kind::StyledText { props: new, .. }, Kind::StyledText { props: old, .. }) => {
-                new == old && has_same_background
-            }
-            (Kind::Transform { transform: new, .. }, Kind::Transform { transform: old, .. }) => {
-                match (new, old) {
-                    (Some(new), Some(old)) => new.ptr_eq(old),
-                    (None, None) => true,
-                    _ => false,
-                }
-            }
-            _ => false,
-        };
-        if !is_equal {
-            flags |= flags::UPDATE;
+            _ => {}
         }
         fibers[id].flags |= flags;
     }
@@ -713,6 +697,7 @@ impl Runtime {
     }
 
     fn capture_error(&self, source: FiberId, error: Error) -> Option<FiberId> {
+        error.set_components(self.component_names(source));
         let mut next = self.fibers.borrow()[source].parent;
         while let Some(id) = next {
             let mut fibers = self.fibers.borrow_mut();

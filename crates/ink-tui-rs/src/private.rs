@@ -1,5 +1,6 @@
 //! What the macros' output needs. Not part of the public API.
 
+pub use crate::app::console::{Console, print};
 pub use crate::runtime::use_optional_callback_prop;
 use crate::runtime::{Callback, CallbackFn, CallbackProp, Element};
 

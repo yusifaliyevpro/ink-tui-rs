@@ -119,8 +119,12 @@ fn is_modern_teamcity(version: &str) -> bool {
         || (major == "9" && parts.next().is_some() && is_number(minor) && minor.parse::<u32>() != Ok(0))
 }
 
+/// Whether an environment variable is set to `true`.
+pub fn flag(name: &str) -> bool {
+    env::var(name).is_ok_and(|value| value == "true")
+}
+
 /// Port of `is-in-ci`.
-#[expect(dead_code, reason = "used once the app module exists")]
 pub fn is_in_ci() -> bool {
     ["CI", "CONTINUOUS_INTEGRATION"]
         .into_iter()

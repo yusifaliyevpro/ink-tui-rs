@@ -1,9 +1,11 @@
 //! The error type components and apps use.
 
-use std::any::Any;
+use std::cell::OnceCell;
 use std::fmt;
 use std::panic::Location;
 use std::rc::Rc;
+
+use crate::runtime::panics::Panic;
 
 /// Any error raised by a component, with the place it came from.
 ///
@@ -14,6 +16,10 @@ pub struct Error(Rc<Inner>);
 struct Inner {
     payload: Payload,
     origin: Option<Origin>,
+    /// Only for panics, and only with `RUST_BACKTRACE`.
+    backtrace: Option<String>,
+    /// The component that failed and those around it, from the inside out.
+    components: OnceCell<Vec<&'static str>>,
 }
 
 enum Payload {
@@ -45,21 +51,43 @@ impl Error {
         Self(Rc::new(Inner {
             payload: Payload::Message(message.into()),
             origin: Some(Location::caller().into()),
+            backtrace: None,
+            components: OnceCell::new(),
         }))
     }
 
     /// An error for a caught panic.
-    pub(crate) fn from_panic(payload: &(dyn Any + Send), origin: Option<Origin>) -> Self {
+    pub(crate) fn from_panic(panic: Panic) -> Self {
+        let Panic { payload, origin, backtrace } = panic;
         let message = payload
             .downcast_ref::<&str>()
             .map(ToString::to_string)
             .or_else(|| payload.downcast_ref::<String>().cloned())
             .unwrap_or_else(|| "Unknown panic".to_owned());
-        Self(Rc::new(Inner { payload: Payload::Message(message), origin }))
+        Self(Rc::new(Inner {
+            payload: Payload::Message(message),
+            origin,
+            backtrace,
+            components: OnceCell::new(),
+        }))
     }
 
     pub fn origin(&self) -> Option<&Origin> {
         self.0.origin.as_ref()
+    }
+
+    /// Names of the component that failed and the ones around it, from the inside out.
+    pub fn components(&self) -> &[&'static str] {
+        self.0.components.get().map_or(&[], |components| components)
+    }
+
+    pub(crate) fn set_components(&self, components: Vec<&'static str>) {
+        // The first component to see the error is the one that failed.
+        let _ = self.0.components.set(components);
+    }
+
+    pub(crate) fn backtrace(&self) -> Option<&str> {
+        self.0.backtrace.as_deref()
     }
 
     /// The original error, if it has type `T`.
@@ -82,6 +110,8 @@ impl<E: std::error::Error + 'static> From<E> for Error {
         Self(Rc::new(Inner {
             payload: Payload::Error(std::boxed::Box::new(error)),
             origin: Some(Location::caller().into()),
+            backtrace: None,
+            components: OnceCell::new(),
         }))
     }
 }

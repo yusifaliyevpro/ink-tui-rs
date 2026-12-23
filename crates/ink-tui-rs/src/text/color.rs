@@ -1,6 +1,7 @@
 //! Colors and text modifiers: port of `chalk` 6 and Ink's `colorize`.
 
 use std::borrow::Cow;
+use std::cell::Cell;
 use std::sync::atomic::{AtomicU8, Ordering};
 
 use super::ESC;
@@ -21,6 +22,9 @@ static LEVEL: AtomicU8 = AtomicU8::new(UNDETECTED);
 
 /// The color support used for all output, detected from the environment on first use.
 pub fn color_level() -> ColorLevel {
+    if let Some(level) = THREAD_LEVEL.get() {
+        return level;
+    }
     match LEVEL.load(Ordering::Relaxed) {
         0 => ColorLevel::None,
         1 => ColorLevel::Basic,
@@ -32,6 +36,14 @@ pub fn color_level() -> ColorLevel {
             level
         }
     }
+}
+
+thread_local! {
+    static THREAD_LEVEL: Cell<Option<ColorLevel>> = const { Cell::new(None) };
+}
+
+pub(crate) fn set_thread_color_level(level: ColorLevel) {
+    THREAD_LEVEL.set(Some(level));
 }
 
 /// Override the detected color support.

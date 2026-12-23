@@ -40,7 +40,7 @@ pub(crate) enum NodeKind {
     Raw(Rc<str>),
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub(crate) enum TextKind {
     Styled { props: Rc<TextProps>, background: Color },
     Transform(Option<TransformFn>),
@@ -176,6 +176,11 @@ impl Dom {
     }
 
     pub fn update_box(&mut self, id: NodeId, props: Rc<BoxProps>) {
+        // Static content has to be written again whenever it is rendered.
+        self.is_static_dirty |= props.is_static;
+        if matches!(&self.node(id).kind, NodeKind::Box { props: old } if *old == props) {
+            return;
+        }
         let is_hidden = self.node(id).is_hidden;
         if let Some(layout) = self.node(id).layout {
             styles::apply_box(&mut self.tree, layout, &props.style);
@@ -183,12 +188,14 @@ impl Dom {
                 self.tree.set_display(layout, yoga::Display::None);
             }
         }
-        self.is_static_dirty |= props.is_static;
         self.node_mut(id).kind = NodeKind::Box { props };
     }
 
     pub fn update_text(&mut self, id: NodeId, props: TextKind) {
         let NodeKind::Text { props: old, is_nested } = &mut self.node_mut(id).kind else { return };
+        if *old == props {
+            return;
+        }
         // The style of nested text is part of what the text around it measures.
         let is_dirty = *is_nested || old.wrap() != props.wrap();
         *old = props;

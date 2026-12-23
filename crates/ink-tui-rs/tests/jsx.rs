@@ -4,7 +4,8 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use ink_tui::prelude::*;
-use ink_tui::{Color, ColorLevel, set_color_level};
+use ink_tui::testing::set_color_level;
+use ink_tui::{Color, ColorLevel};
 
 fn show(element: impl IntoElement) -> String {
     render_to_string(element, 40).unwrap()

@@ -414,7 +414,7 @@ fn write_cells(row: &mut Vec<Cell>, x: i32, cells: &[Cell]) {
         }
     }
 
-    let mut set = |row: &mut Vec<Cell>, x: i32, cell: Cell| {
+    let set = |row: &mut Vec<Cell>, x: i32, cell: Cell| {
         if let Some(x) = at(x) {
             // Text can stick out of the grid when nothing clips it.
             if x >= row.len() {

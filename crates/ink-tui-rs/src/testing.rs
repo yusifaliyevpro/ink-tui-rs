@@ -1,0 +1,272 @@
+//! Tools for testing components without a terminal, like the `ink-testing-library` package.
+//!
+//! ```
+//! use ink_tui::prelude::*;
+//! use ink_tui::testing;
+//!
+//! #[component]
+//! fn Counter() -> Element {
+//!     let (count, set_count) = use_state(|| 0);
+//!     use_input(move |_, key| {
+//!         if key.up_arrow {
+//!             set_count.update(|count| count + 1);
+//!         }
+//!     });
+//!     jsx! { <Text>"Count: " {count}</Text> }
+//! }
+//!
+//! let app = testing::render(jsx! { <Counter /> });
+//! assert_eq!(app.last_frame(), "Count: 0");
+//! app.stdin.write("\x1b[A");
+//! assert_eq!(app.last_frame(), "Count: 1");
+//! ```
+//!
+//! Time stands still in tests, so timers and animations only run with [`advance`].
+
+use std::cell::{Cell, RefCell};
+use std::io;
+use std::rc::Rc;
+use std::time::Duration;
+
+use crate::app::{Instance, RenderOptions, render_with};
+use crate::event_loop::{clock, run_ready};
+use crate::runtime::IntoElement;
+use crate::terminal::{InputListener, InputStream, OutputStream};
+use crate::text::color::ColorLevel;
+
+/// An output that remembers everything written to it.
+pub struct TestStdout {
+    writes: RefCell<Vec<String>>,
+    columns: Cell<Option<usize>>,
+    rows: Cell<Option<usize>>,
+    is_tty: Cell<bool>,
+    is_writable: Cell<bool>,
+    resize_listener: RefCell<Option<Rc<dyn Fn()>>>,
+}
+
+impl TestStdout {
+    /// A terminal with the given number of columns, and 24 rows.
+    pub fn new(columns: usize) -> Rc<Self> {
+        Rc::new(Self {
+            writes: RefCell::default(),
+            columns: Cell::new(Some(columns)),
+            rows: Cell::new(Some(24)),
+            is_tty: Cell::new(true),
+            is_writable: Cell::new(true),
+            resize_listener: RefCell::default(),
+        })
+    }
+
+    /// An output that isn't a terminal, like a file.
+    pub fn piped(columns: usize) -> Rc<Self> {
+        let stdout = Self::new(columns);
+        stdout.is_tty.set(false);
+        stdout
+    }
+
+    /// Change the size and tell the app about it.
+    pub fn resize(&self, columns: usize, rows: usize) {
+        self.set_size(Some(columns), Some(rows));
+        self.emit_resize();
+    }
+
+    pub fn set_size(&self, columns: Option<usize>, rows: Option<usize>) {
+        self.columns.set(columns);
+        self.rows.set(rows);
+    }
+
+    pub fn emit_resize(&self) {
+        let listener = self.resize_listener.borrow().clone();
+        if let Some(listener) = listener {
+            listener();
+        }
+    }
+
+    pub fn has_resize_listener(&self) -> bool {
+        self.resize_listener.borrow().is_some()
+    }
+
+    /// Behave as if the other side was gone.
+    pub fn close(&self) {
+        self.is_writable.set(false);
+    }
+
+    /// Everything that was written, one entry per write.
+    pub fn writes(&self) -> Vec<String> {
+        self.writes.borrow().clone()
+    }
+
+    /// The last thing written that isn't empty.
+    pub fn last_write(&self) -> String {
+        self.writes.borrow().iter().rfind(|write| !write.is_empty()).cloned().unwrap_or_default()
+    }
+
+    /// Everything that was written, in one string.
+    pub fn output(&self) -> String {
+        self.writes.borrow().concat()
+    }
+
+    pub fn clear(&self) {
+        self.writes.borrow_mut().clear();
+    }
+}
+
+impl OutputStream for TestStdout {
+    fn write(&self, data: &str) -> io::Result<()> {
+        self.writes.borrow_mut().push(data.to_owned());
+        Ok(())
+    }
+
+    fn is_tty(&self) -> bool {
+        self.is_tty.get()
+    }
+
+    fn columns(&self) -> Option<usize> {
+        self.columns.get()
+    }
+
+    fn rows(&self) -> Option<usize> {
+        self.rows.get()
+    }
+
+    fn is_writable(&self) -> bool {
+        self.is_writable.get()
+    }
+
+    fn set_resize_listener(&self, listener: Option<Rc<dyn Fn()>>) {
+        *self.resize_listener.borrow_mut() = listener;
+    }
+}
+
+/// An input to type into.
+pub struct TestStdin {
+    listener: RefCell<Option<InputListener>>,
+    is_tty: Cell<bool>,
+    raw_mode_changes: RefCell<Vec<bool>>,
+}
+
+impl TestStdin {
+    pub fn new() -> Rc<Self> {
+        Rc::new(Self {
+            listener: RefCell::default(),
+            is_tty: Cell::new(true),
+            raw_mode_changes: RefCell::default(),
+        })
+    }
+
+    /// An input that isn't a terminal, like a file. Hooks such as `use_input` don't work with it.
+    pub fn piped() -> Rc<Self> {
+        let stdin = Self::new();
+        stdin.is_tty.set(false);
+        stdin
+    }
+
+    /// Type something, and let the app react to it.
+    pub fn write(&self, data: &str) {
+        // Hooks start to listen in an effect, which has to run before.
+        run_ready();
+        self.send(data);
+        run_ready();
+    }
+
+    /// Type something without letting the app do anything else before or after.
+    pub fn send(&self, data: &str) {
+        let listener = self.listener.borrow().clone();
+        if let Some(listener) = listener {
+            listener(data);
+        }
+    }
+
+    pub fn is_listening(&self) -> bool {
+        self.listener.borrow().is_some()
+    }
+
+    pub fn is_raw(&self) -> bool {
+        self.raw_mode_changes.borrow().last().copied().unwrap_or(false)
+    }
+
+    /// Every change of raw mode so far.
+    pub fn raw_mode_changes(&self) -> Vec<bool> {
+        self.raw_mode_changes.borrow().clone()
+    }
+}
+
+impl InputStream for TestStdin {
+    fn is_tty(&self) -> bool {
+        self.is_tty.get()
+    }
+
+    fn set_raw_mode(&self, is_enabled: bool) -> io::Result<()> {
+        self.raw_mode_changes.borrow_mut().push(is_enabled);
+        Ok(())
+    }
+
+    fn set_listener(&self, listener: Option<InputListener>) {
+        *self.listener.borrow_mut() = listener;
+    }
+}
+
+/// An app that runs in a test. Returned by [`render`].
+pub struct TestInstance {
+    pub stdout: Rc<TestStdout>,
+    pub stderr: Rc<TestStdout>,
+    pub stdin: Rc<TestStdin>,
+    instance: Instance,
+}
+
+impl std::ops::Deref for TestInstance {
+    type Target = Instance;
+
+    fn deref(&self) -> &Instance {
+        &self.instance
+    }
+}
+
+impl TestInstance {
+    /// What the app shows at the moment.
+    pub fn last_frame(&self) -> String {
+        run_ready();
+        self.stdout.writes().pop().unwrap_or_default()
+    }
+
+    /// Everything the app has shown so far.
+    pub fn frames(&self) -> Vec<String> {
+        run_ready();
+        self.stdout.writes()
+    }
+}
+
+/// Start an app with 100 columns that writes every frame in full.
+///
+/// This freezes the clock of the current thread. Time only passes with [`advance`].
+pub fn render(element: impl IntoElement) -> TestInstance {
+    clock::freeze();
+    let (stdout, stderr, stdin) = (TestStdout::new(100), TestStdout::new(100), TestStdin::new());
+    let options = RenderOptions {
+        stdout: Some(Rc::<TestStdout>::clone(&stdout)),
+        stderr: Some(Rc::<TestStdout>::clone(&stderr)),
+        stdin: Some(Rc::<TestStdin>::clone(&stdin)),
+        debug: true,
+        exit_on_ctrl_c: false,
+        patch_console: false,
+        ..RenderOptions::default()
+    };
+    let instance = render_with(element, options);
+    TestInstance { stdout, stderr, stdin, instance }
+}
+
+/// Let time pass. Timers on the way run at exactly the right moment, without waiting.
+pub fn advance(duration: Duration) {
+    clock::advance(duration);
+}
+
+/// Handle everything that is ready, such as effects and state updates.
+pub fn settle() {
+    run_ready();
+}
+
+/// Use a color level for the current thread only. Tests run in parallel, and
+/// [`set_color_level`](crate::set_color_level) would affect all of them.
+pub fn set_color_level(level: ColorLevel) {
+    crate::text::color::set_thread_color_level(level);
+}
