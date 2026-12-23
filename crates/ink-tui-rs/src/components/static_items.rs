@@ -123,6 +123,6 @@ impl<T: Clone> Component for Static<T> {
         if new_items.is_empty() {
             style.display = Some(Display::None);
         }
-        Ok(View::from_style(style).into_static().child(children).into_element())
+        Ok(View::from(style).into_static().child(children).into_element())
     }
 }

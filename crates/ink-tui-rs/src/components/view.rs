@@ -124,10 +124,6 @@ impl Box {
         Self::default()
     }
 
-    pub(crate) fn from_style(style: BoxStyle) -> Self {
-        Self { props: BoxProps { style, ..BoxProps::default() }, children: Vec::new() }
-    }
-
     pub(crate) fn into_static(mut self) -> Self {
         self.props.is_static = true;
         self
@@ -165,6 +161,13 @@ impl Box {
     pub fn aria_state(mut self, state: AriaState) -> Self {
         self.props.aria.state = state;
         self
+    }
+}
+
+/// For styles that are put together separately, in place of spreading props.
+impl From<BoxStyle> for Box {
+    fn from(style: BoxStyle) -> Self {
+        Self { props: BoxProps { style, ..BoxProps::default() }, children: Vec::new() }
     }
 }
 

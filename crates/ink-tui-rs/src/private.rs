@@ -21,6 +21,18 @@ pub fn children(children: Vec<Element>) -> Element {
     Element::from_children(children)
 }
 
+/// Clones variables that are used as props. A trait of its own avoids the compiler's warnings about
+/// clones that aren't needed.
+pub trait ToProp: Clone {
+    fn to_prop(&self) -> Self;
+}
+
+impl<T: Clone> ToProp for T {
+    fn to_prop(&self) -> Self {
+        self.clone()
+    }
+}
+
 /// A required prop that was given.
 pub struct Provided<T>(pub T);
 

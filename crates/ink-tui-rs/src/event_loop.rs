@@ -255,6 +255,11 @@ pub fn run_until(is_done: impl Fn() -> bool) -> bool {
             continue;
         }
         let (deadline, is_kept_alive) = with(|events| (events.next_deadline(), events.keep_alive.get() > 0));
+        // There is no point in waiting for a clock that stands still.
+        if let (Some(due), true) = (deadline, with(|events| events.clock.frozen.get().is_some())) {
+            with(|events| events.clock.frozen.set(Some(due)));
+            continue;
+        }
         let received = match deadline {
             Some(due) => {
                 let wait = Duration::from_secs_f64((due - now()).max(0.0) / 1000.0);

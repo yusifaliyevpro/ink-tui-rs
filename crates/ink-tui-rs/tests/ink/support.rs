@@ -2,14 +2,14 @@
 
 use std::cell::Cell;
 use std::rc::Rc;
-use std::time::Duration;
+pub use std::time::Duration;
 
-pub use ink_tui::ColorLevel;
 use ink_tui::event_loop::clock;
 pub use ink_tui::prelude::*;
 pub use ink_tui::testing::{
     self, TestInstance, TestStdin, TestStdout, advance, set_color_level, settle, timer_count,
 };
+pub use ink_tui::{ColorLevel, OutputStream};
 
 /// A string whose value `jsx!` doesn't check, for tests with invalid values.
 pub fn unchecked(value: &str) -> &str {
@@ -159,6 +159,13 @@ impl<T> Clone for Slot<T> {
     }
 }
 
+/// Slots never change, only what is in them.
+impl<T> PartialEq for Slot<T> {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
 impl<T: Clone> Slot<T> {
     pub fn new() -> Self {
         Self(Rc::default())
@@ -166,6 +173,10 @@ impl<T: Clone> Slot<T> {
 
     pub fn set(&self, value: T) {
         *self.0.borrow_mut() = Some(value);
+    }
+
+    pub fn try_get(&self) -> Option<T> {
+        self.0.borrow().clone()
     }
 
     #[track_caller]

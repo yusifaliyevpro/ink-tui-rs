@@ -188,9 +188,13 @@ fn plain_value(attribute: &Attribute) -> Result<TokenStream> {
     })
 }
 
+/// Called as a method, so that references give an owned value.
 fn cloned(expression: &Expr) -> TokenStream {
     if is_name(expression) {
-        quote_spanned!(expression.span()=> ::core::clone::Clone::clone(&#expression))
+        quote_spanned!(expression.span()=> {
+            use ::ink_tui::__private::ToProp as _;
+            #expression.to_prop()
+        })
     } else {
         quote!(#expression)
     }

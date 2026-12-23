@@ -21,7 +21,8 @@
 //! assert_eq!(app.last_frame(), "Count: 1");
 //! ```
 //!
-//! Time stands still in tests, so timers and animations only run with [`advance`].
+//! Time stands still in tests, so timers and animations only run with [`advance`], or while waiting
+//! for something, as with [`Instance::wait_until_exit`]. Nothing really waits, so tests are fast.
 
 use std::cell::{Cell, RefCell};
 use std::io;
@@ -251,13 +252,24 @@ pub fn render(element: impl IntoElement) -> TestInstance {
 
 /// Like [`render`], with options. The streams in them are ignored.
 pub fn render_with(element: impl IntoElement, options: RenderOptions) -> TestInstance {
+    render_to(TestStdout::new(100), TestStdin::new(), element, options)
+}
+
+/// Like [`render_with`], with an output of another size or kind.
+pub fn render_to(
+    stdout: Rc<TestStdout>,
+    stdin: Rc<TestStdin>,
+    element: impl IntoElement,
+    options: RenderOptions,
+) -> TestInstance {
     clock::freeze();
-    let (stdout, stderr, stdin) = (TestStdout::new(100), TestStdout::new(100), TestStdin::new());
+    let stderr = TestStdout::new(100);
     let options = RenderOptions {
         stdout: Some(Rc::<TestStdout>::clone(&stdout)),
         stderr: Some(Rc::<TestStdout>::clone(&stderr)),
         stdin: Some(Rc::<TestStdin>::clone(&stdin)),
-        interactive: options.interactive.or(Some(true)),
+        // Tests give the same results in CI.
+        interactive: options.interactive.or(Some(stdout.is_tty())),
         ..options
     };
     let instance = crate::app::render_with(element, options);

@@ -49,12 +49,14 @@ fn print_with(app: u64, console: Console, text: &str) {
     }
 }
 
-/// Print above the app that is running, or like the standard library when there is none.
+/// Print above the app that is running, preferably on this thread, or like the standard library when there is none.
 pub fn print(console: Console, arguments: fmt::Arguments<'_>, end: &str) {
     let text = format!("{arguments}{end}");
     let target = {
         let patched = patched();
-        patched.last().map(|app| (app.app, app.thread, app.remote.clone()))
+        let own_thread = std::thread::current().id();
+        let app = patched.iter().rfind(|app| app.thread == own_thread).or(patched.last());
+        app.map(|app| (app.app, app.thread, app.remote.clone()))
     };
     match target {
         Some((app, thread, _)) if thread == std::thread::current().id() => print_with(app, console, &text),
