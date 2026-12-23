@@ -1,17 +1,36 @@
 //! Ink's own test suite, ported. `docs/parity.md` maps every upstream test to one in here.
 
+mod clear_rerender;
+mod component_regressions;
 mod components;
 mod cursor;
+mod errors;
+mod exit_keyboard;
 mod focus;
 mod focus_empty_id_regression;
 mod focus_order;
 mod focus_strict_mode;
+mod input_buffered_ctrl_c;
+mod input_events;
+mod input_keypad_enter;
 mod internals;
+mod kitty_keyboard;
+mod kitty_negotiation;
 mod measure_element;
+mod reconciler;
 mod recorded;
+mod render_callback;
+mod rerender_input;
 mod screen;
+mod static_string_replacement;
 mod styles;
 mod support;
+mod suspend_terminal;
+mod suspension_exit;
+mod suspension_handle;
+mod suspension_input_disable;
+mod suspension_output;
+mod suspension_resize;
 mod terminal_resize;
 mod use_animation;
 mod use_box_metrics;

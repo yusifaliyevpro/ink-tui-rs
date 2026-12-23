@@ -30,7 +30,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use crate::app::{Instance, RenderOptions};
-use crate::event_loop::{clock, run_ready};
+use crate::event_loop::{clock, queue_microtask, run_ready};
 use crate::runtime::IntoElement;
 use crate::terminal::{InputListener, InputStream, OutputStream};
 use crate::text::color::ColorLevel;
@@ -144,6 +144,10 @@ pub struct TestStdin {
     listener: RefCell<Option<InputListener>>,
     is_tty: Cell<bool>,
     raw_mode_changes: RefCell<Vec<bool>>,
+    /// Typed before anything listened.
+    buffer: RefCell<String>,
+    fails: Cell<bool>,
+    listener_changes: Cell<usize>,
 }
 
 impl TestStdin {
@@ -152,6 +156,9 @@ impl TestStdin {
             listener: RefCell::default(),
             is_tty: Cell::new(true),
             raw_mode_changes: RefCell::default(),
+            buffer: RefCell::default(),
+            fails: Cell::default(),
+            listener_changes: Cell::default(),
         })
     }
 
@@ -178,8 +185,23 @@ impl TestStdin {
         }
     }
 
+    /// Type something before the app is ready for it. Terminals keep it until then.
+    pub fn type_ahead(&self, data: &str) {
+        self.buffer.borrow_mut().push_str(data);
+    }
+
+    /// Make turning raw mode off fail.
+    pub fn set_fails(&self, fails: bool) {
+        self.fails.set(fails);
+    }
+
     pub fn is_listening(&self) -> bool {
         self.listener.borrow().is_some()
+    }
+
+    /// How often the app started or stopped to listen.
+    pub fn listener_changes(&self) -> usize {
+        self.listener_changes.get()
     }
 
     pub fn is_raw(&self) -> bool {
@@ -198,11 +220,21 @@ impl InputStream for TestStdin {
     }
 
     fn set_raw_mode(&self, is_enabled: bool) -> io::Result<()> {
+        if self.fails.get() && !is_enabled {
+            return Err(io::Error::other("the terminal is gone"));
+        }
         self.raw_mode_changes.borrow_mut().push(is_enabled);
         Ok(())
     }
 
     fn set_listener(&self, listener: Option<InputListener>) {
+        if let Some(listener) = listener.clone() {
+            let buffered = self.buffer.take();
+            if !buffered.is_empty() {
+                queue_microtask(move || listener(&buffered));
+            }
+        }
+        self.listener_changes.set(self.listener_changes.get() + 1);
         *self.listener.borrow_mut() = listener;
     }
 }

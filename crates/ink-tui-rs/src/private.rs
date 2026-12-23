@@ -6,6 +6,7 @@ pub use crate::app::console::{Console, print};
 pub mod internals {
     pub use crate::app::should_synchronize;
     pub use crate::input::keypress::{Keypress, parse_keypress};
+    pub use crate::input::kitty::resolve_flags;
     pub use crate::input::parser::{InputEvent, InputParser, is_complete_control_sequence};
     pub use crate::terminal::cursor::{
         cursor_only_sequence, cursor_suffix, erase_frame, return_to_bottom, return_to_bottom_prefix,

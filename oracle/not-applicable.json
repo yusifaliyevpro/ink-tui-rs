@@ -5,5 +5,26 @@
     "treats negative Infinity interval as the default interval": "a `Duration` is always finite",
     "clamps negative interval to 1ms": "a `Duration` is never negative",
     "wall clock changes do not move animations backwards": "all times come from the monotonic `Instant`"
+  },
+  "kitty-keyboard.tsx": {
+    "kitty protocol - auto detection handles Uint8Array query response": "input streams deliver text; turning bytes into text is tested in `terminal/system`",
+    "kitty protocol - auto detection preserves split UTF-8 input bytes": "input streams deliver text; characters split between reads are tested in `terminal/system`"
+  },
+  "errors.tsx": {
+    "waitUntilExit preserves a component error from another realm": "Rust has no realms"
+  },
+  "parse-keypress.ts": {
+    "parsing a single-byte Meta key does not mutate the input": "input is decoded to text before it is parsed",
+    "Meta byte parsing preserves shared buffers across the full byte range": "input is decoded to text before it is parsed",
+    "byte parsing preserves ASCII and multibyte UTF-8 input": "input is decoded to text before it is parsed"
+  },
+  "is-devtools-reachable.tsx": {
+    "*": "there are no React DevTools for Rust"
+  },
+  "build-output.ts": {
+    "*": "checks the npm package's build"
+  },
+  "style-types.ts": {
+    "*": "checks TypeScript types; `tests/ui` checks what `jsx!` accepts"
   }
 }
