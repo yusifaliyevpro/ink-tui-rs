@@ -36,6 +36,7 @@ fn main() -> Result {
 - **The same output.** Ink's own test suite is ported ([1,617 of 1,646 tests](docs/parity.md), the rest can't exist in
   Rust), and layout is a port of the same Yoga version.
 - **Mistakes are compile errors.** `flexDirection="colum"` asks whether you meant `"column"`.
+- **Fast.** About six times as fast as Ink and twice as fast as `iocraft` in [our benchmark](docs/benchmarks.md).
 - **No `unsafe` code**, no async runtime to choose, and handles that are `Copy`, so closures don't need clones.
 
 ## Use it
@@ -54,6 +55,7 @@ The package is called `ink-tui-rs`, and code uses it as `ink_tui`. It needs Rust
 - [Moving an Ink app to Rust](docs/migrating-from-ink.md): TypeScript and Rust side by side, with recipes for popular
   npm packages.
 - [Differences from Ink](docs/differences.md)
+- [Benchmarks](docs/benchmarks.md)
 - [Examples](crates/ink-tui-rs/examples): all of Ink's, ported. Run one with `cargo run --example alternate_screen`.
 
 ## Platforms

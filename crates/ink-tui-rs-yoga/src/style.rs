@@ -224,19 +224,27 @@ impl FlexDirection {
 
 /// One length per [`Edge`].
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
-pub struct Edges([Length; 9]);
+pub struct Edges {
+    lengths: [Length; 9],
+    /// Whether any of them was ever set. Most boxes have none, and they are looked up all the time.
+    is_used: bool,
+}
 
 impl Edges {
     pub fn get(&self, edge: Edge) -> Length {
-        self.0[edge as usize]
+        self.lengths[edge as usize]
     }
 
     pub(crate) fn set(&mut self, edge: Edge, value: Length) {
-        self.0[edge as usize] = value;
+        self.lengths[edge as usize] = value;
+        self.is_used |= value.is_defined();
     }
 
     /// The most specific length that applies to a physical edge.
     pub(crate) fn resolve(&self, edge: PhysicalEdge, direction: Direction) -> Length {
+        if !self.is_used {
+            return Length::Undefined;
+        }
         let first_defined = |edges: [Edge; 3]| {
             edges
                 .into_iter()
@@ -259,7 +267,7 @@ impl Edges {
     }
 
     fn any_defined(&self, edges: &[Edge]) -> bool {
-        edges.iter().any(|&edge| self.get(edge).is_defined())
+        self.is_used && edges.iter().any(|&edge| self.get(edge).is_defined())
     }
 }
 

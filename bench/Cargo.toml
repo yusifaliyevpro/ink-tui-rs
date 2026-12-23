@@ -1,0 +1,17 @@
+[package]
+name = "bench"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Not part of the workspace, so that nobody else has to download what is only compared here.
+[workspace]
+
+[dependencies]
+ink-tui-rs = { path = "../crates/ink-tui-rs" }
+iocraft = "*"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
