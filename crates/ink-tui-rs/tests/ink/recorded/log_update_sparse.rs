@@ -2,7 +2,6 @@
 
 use crate::internals::*;
 
-
 /// incremental updates clear old text beneath cursor-forward gaps
 #[test]
 fn incremental_updates_clear_old_text_beneath_cursor_forward_gaps() {

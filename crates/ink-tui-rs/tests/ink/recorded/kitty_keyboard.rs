@@ -2,402 +2,1139 @@
 
 use crate::internals::*;
 
-
 /// kitty protocol - simple character
 #[test]
 fn kitty_protocol_simple_character() {
-    assert_eq!(parse_keypress("\x1b[97u"), Keypress { name: "a".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[97u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97u"),
+        Keypress {
+            name: "a".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - uppercase character (shift)
 #[test]
 fn kitty_protocol_uppercase_character_shift() {
-    assert_eq!(parse_keypress("\x1b[97;2u"), Keypress { name: "a".into(), shift: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;2u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;2u"),
+        Keypress {
+            name: "a".into(),
+            shift: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;2u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - ctrl modifier
 #[test]
 fn kitty_protocol_ctrl_modifier() {
-    assert_eq!(parse_keypress("\x1b[97;5u"), Keypress { name: "a".into(), ctrl: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;5u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;5u"),
+        Keypress {
+            name: "a".into(),
+            ctrl: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;5u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - alt/option modifier
 #[test]
 fn kitty_protocol_alt_option_modifier() {
-    assert_eq!(parse_keypress("\x1b[97;3u"), Keypress { name: "a".into(), meta: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;3u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;3u"),
+        Keypress {
+            name: "a".into(),
+            meta: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;3u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - super modifier
 #[test]
 fn kitty_protocol_super_modifier() {
-    assert_eq!(parse_keypress("\x1b[97;9u"), Keypress { name: "a".into(), super_: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;9u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;9u"),
+        Keypress {
+            name: "a".into(),
+            super_: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;9u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - hyper modifier
 #[test]
 fn kitty_protocol_hyper_modifier() {
-    assert_eq!(parse_keypress("\x1b[97;17u"), Keypress { name: "a".into(), hyper: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;17u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;17u"),
+        Keypress {
+            name: "a".into(),
+            hyper: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;17u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - meta modifier
 #[test]
 fn kitty_protocol_meta_modifier() {
-    assert_eq!(parse_keypress("\x1b[97;33u"), Keypress { name: "a".into(), meta: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;33u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;33u"),
+        Keypress {
+            name: "a".into(),
+            meta: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;33u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - caps lock
 #[test]
 fn kitty_protocol_caps_lock() {
-    assert_eq!(parse_keypress("\x1b[97;65u"), Keypress { name: "a".into(), caps_lock: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;65u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;65u"),
+        Keypress {
+            name: "a".into(),
+            caps_lock: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;65u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - num lock
 #[test]
 fn kitty_protocol_num_lock() {
-    assert_eq!(parse_keypress("\x1b[97;129u"), Keypress { name: "a".into(), num_lock: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;129u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;129u"),
+        Keypress {
+            name: "a".into(),
+            num_lock: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;129u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - combined modifiers (ctrl+shift)
 #[test]
 fn kitty_protocol_combined_modifiers_ctrl_shift() {
-    assert_eq!(parse_keypress("\x1b[97;6u"), Keypress { name: "a".into(), ctrl: true, shift: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;6u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;6u"),
+        Keypress {
+            name: "a".into(),
+            ctrl: true,
+            shift: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;6u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - combined modifiers (super+ctrl)
 #[test]
 fn kitty_protocol_combined_modifiers_super_ctrl() {
-    assert_eq!(parse_keypress("\x1b[115;13u"), Keypress { name: "s".into(), ctrl: true, super_: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[115;13u".into(), is_kitty_protocol: true, is_printable: true, text: Some("s".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[115;13u"),
+        Keypress {
+            name: "s".into(),
+            ctrl: true,
+            super_: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[115;13u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("s".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - escape key
 #[test]
 fn kitty_protocol_escape_key() {
-    assert_eq!(parse_keypress("\x1b[27u"), Keypress { name: "escape".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[27u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[27u"),
+        Keypress {
+            name: "escape".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[27u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - return/enter key
 #[test]
 fn kitty_protocol_return_enter_key() {
-    assert_eq!(parse_keypress("\x1b[13u"), Keypress { name: "return".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[13u".into(), is_kitty_protocol: true, is_printable: true, text: Some("\r".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[13u"),
+        Keypress {
+            name: "return".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[13u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("\r".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - tab key
 #[test]
 fn kitty_protocol_tab_key() {
-    assert_eq!(parse_keypress("\x1b[9u"), Keypress { name: "tab".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[9u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[9u"),
+        Keypress {
+            name: "tab".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[9u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - backspace release
 #[test]
 fn kitty_protocol_backspace_release() {
-    assert_eq!(parse_keypress("\x1b[127;1:3u"), Keypress { name: "backspace".into(), event_type: Some(KeyEventType::Release), sequence: "\x1b[127;1:3u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[127;1:3u"),
+        Keypress {
+            name: "backspace".into(),
+            event_type: Some(KeyEventType::Release),
+            sequence: "\x1b[127;1:3u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - backspace key (codepoint 127)
 #[test]
 fn kitty_protocol_backspace_key_codepoint_127() {
-    assert_eq!(parse_keypress("\x1b[127u"), Keypress { name: "backspace".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[127u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[127u"),
+        Keypress {
+            name: "backspace".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[127u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// legacy parser - meta + backspace (0x7F)
 #[test]
 fn legacy_parser_meta_backspace_0x7_f() {
-    assert_eq!(parse_keypress("\x1b\u{7f}"), Keypress { name: "backspace".into(), meta: true, sequence: "\x1b\u{7f}".into(), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b\u{7f}"),
+        Keypress {
+            name: "backspace".into(),
+            meta: true,
+            sequence: "\x1b\u{7f}".into(),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - space key
 #[test]
 fn kitty_protocol_space_key() {
-    assert_eq!(parse_keypress("\x1b[32u"), Keypress { name: "space".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[32u".into(), is_kitty_protocol: true, is_printable: true, text: Some(" ".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[32u"),
+        Keypress {
+            name: "space".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[32u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some(" ".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - event type press
 #[test]
 fn kitty_protocol_event_type_press() {
-    assert_eq!(parse_keypress("\x1b[97;1:1u"), Keypress { name: "a".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[97;1:1u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;1:1u"),
+        Keypress {
+            name: "a".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;1:1u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - event type repeat
 #[test]
 fn kitty_protocol_event_type_repeat() {
-    assert_eq!(parse_keypress("\x1b[97;1:2u"), Keypress { name: "a".into(), event_type: Some(KeyEventType::Repeat), sequence: "\x1b[97;1:2u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;1:2u"),
+        Keypress {
+            name: "a".into(),
+            event_type: Some(KeyEventType::Repeat),
+            sequence: "\x1b[97;1:2u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - event type release
 #[test]
 fn kitty_protocol_event_type_release() {
-    assert_eq!(parse_keypress("\x1b[97;1:3u"), Keypress { name: "a".into(), event_type: Some(KeyEventType::Release), sequence: "\x1b[97;1:3u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;1:3u"),
+        Keypress {
+            name: "a".into(),
+            event_type: Some(KeyEventType::Release),
+            sequence: "\x1b[97;1:3u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - number keys
 #[test]
 fn kitty_protocol_number_keys() {
-    assert_eq!(parse_keypress("\x1b[49u"), Keypress { name: "1".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[49u".into(), is_kitty_protocol: true, is_printable: true, text: Some("1".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[49u"),
+        Keypress {
+            name: "1".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[49u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("1".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - special character
 #[test]
 fn kitty_protocol_special_character() {
-    assert_eq!(parse_keypress("\x1b[64u"), Keypress { name: "@".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[64u".into(), is_kitty_protocol: true, is_printable: true, text: Some("@".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[64u"),
+        Keypress {
+            name: "@".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[64u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("@".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - Ctrl letters retain their unshifted key code
 #[test]
 fn kitty_protocol_ctrl_letters_retain_their_unshifted_key_code() {
-    assert_eq!(parse_keypress("\x1b[97;5u"), Keypress { name: "a".into(), ctrl: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;5u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;5u"),
+        Keypress {
+            name: "a".into(),
+            ctrl: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;5u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - preserves sequence and raw
 #[test]
 fn kitty_protocol_preserves_sequence_and_raw() {
-    assert_eq!(parse_keypress("\x1b[97;5u"), Keypress { name: "a".into(), ctrl: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;5u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;5u"),
+        Keypress {
+            name: "a".into(),
+            ctrl: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;5u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - text-as-codepoints field
 #[test]
 fn kitty_protocol_text_as_codepoints_field() {
-    assert_eq!(parse_keypress("\x1b[97;2:1;65u"), Keypress { name: "a".into(), shift: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;2:1;65u".into(), is_kitty_protocol: true, is_printable: true, text: Some("A".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;2:1;65u"),
+        Keypress {
+            name: "a".into(),
+            shift: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;2:1;65u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("A".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - text-as-codepoints with multiple codepoints
 #[test]
 fn kitty_protocol_text_as_codepoints_with_multiple_codepoints() {
-    assert_eq!(parse_keypress("\x1b[97;1:1;72:101u"), Keypress { name: "a".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[97;1:1;72:101u".into(), is_kitty_protocol: true, is_printable: true, text: Some("He".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;1:1;72:101u"),
+        Keypress {
+            name: "a".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;1:1;72:101u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("He".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - supplementary unicode codepoint
 #[test]
 fn kitty_protocol_supplementary_unicode_codepoint() {
-    assert_eq!(parse_keypress("\x1b[128512u"), Keypress { name: "😀".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[128512u".into(), is_kitty_protocol: true, is_printable: true, text: Some("😀".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[128512u"),
+        Keypress {
+            name: "😀".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[128512u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("😀".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - text-as-codepoints with supplementary unicode
 #[test]
 fn kitty_protocol_text_as_codepoints_with_supplementary_unicode() {
-    assert_eq!(parse_keypress("\x1b[97;1:1;128512u"), Keypress { name: "a".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[97;1:1;128512u".into(), is_kitty_protocol: true, is_printable: true, text: Some("😀".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;1:1;128512u"),
+        Keypress {
+            name: "a".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;1:1;128512u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("😀".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - text defaults to character from codepoint
 #[test]
 fn kitty_protocol_text_defaults_to_character_from_codepoint() {
-    assert_eq!(parse_keypress("\x1b[97u"), Keypress { name: "a".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[97u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97u"),
+        Keypress {
+            name: "a".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - arrow keys with event type
 #[test]
 fn kitty_protocol_arrow_keys_with_event_type() {
-    assert_eq!(parse_keypress("\x1b[1;1:1A"), Keypress { name: "up".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[1;1:1A".into(), is_kitty_protocol: true, ..Default::default() });
-    assert_eq!(parse_keypress("\x1b[1;1:3B"), Keypress { name: "down".into(), event_type: Some(KeyEventType::Release), sequence: "\x1b[1;1:3B".into(), is_kitty_protocol: true, ..Default::default() });
-    assert_eq!(parse_keypress("\x1b[1;1:2C"), Keypress { name: "right".into(), event_type: Some(KeyEventType::Repeat), sequence: "\x1b[1;1:2C".into(), is_kitty_protocol: true, ..Default::default() });
-    assert_eq!(parse_keypress("\x1b[1;1:1D"), Keypress { name: "left".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[1;1:1D".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[1;1:1A"),
+        Keypress {
+            name: "up".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[1;1:1A".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
+    assert_eq!(
+        parse_keypress("\x1b[1;1:3B"),
+        Keypress {
+            name: "down".into(),
+            event_type: Some(KeyEventType::Release),
+            sequence: "\x1b[1;1:3B".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
+    assert_eq!(
+        parse_keypress("\x1b[1;1:2C"),
+        Keypress {
+            name: "right".into(),
+            event_type: Some(KeyEventType::Repeat),
+            sequence: "\x1b[1;1:2C".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
+    assert_eq!(
+        parse_keypress("\x1b[1;1:1D"),
+        Keypress {
+            name: "left".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[1;1:1D".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - arrow keys with modifiers
 #[test]
 fn kitty_protocol_arrow_keys_with_modifiers() {
-    assert_eq!(parse_keypress("\x1b[1;5:1A"), Keypress { name: "up".into(), ctrl: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[1;5:1A".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[1;5:1A"),
+        Keypress {
+            name: "up".into(),
+            ctrl: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[1;5:1A".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - home and end keys
 #[test]
 fn kitty_protocol_home_and_end_keys() {
-    assert_eq!(parse_keypress("\x1b[1;1:1H"), Keypress { name: "home".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[1;1:1H".into(), is_kitty_protocol: true, ..Default::default() });
-    assert_eq!(parse_keypress("\x1b[1;1:1F"), Keypress { name: "end".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[1;1:1F".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[1;1:1H"),
+        Keypress {
+            name: "home".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[1;1:1H".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
+    assert_eq!(
+        parse_keypress("\x1b[1;1:1F"),
+        Keypress {
+            name: "end".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[1;1:1F".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - tilde-terminated special keys
 #[test]
 fn kitty_protocol_tilde_terminated_special_keys() {
-    assert_eq!(parse_keypress("\x1b[3;1:1~"), Keypress { name: "delete".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[3;1:1~".into(), is_kitty_protocol: true, ..Default::default() });
-    assert_eq!(parse_keypress("\x1b[2;1:1~"), Keypress { name: "insert".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[2;1:1~".into(), is_kitty_protocol: true, ..Default::default() });
-    assert_eq!(parse_keypress("\x1b[5;1:1~"), Keypress { name: "pageup".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[5;1:1~".into(), is_kitty_protocol: true, ..Default::default() });
-    assert_eq!(parse_keypress("\x1b[15;1:1~"), Keypress { name: "f5".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[15;1:1~".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[3;1:1~"),
+        Keypress {
+            name: "delete".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[3;1:1~".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
+    assert_eq!(
+        parse_keypress("\x1b[2;1:1~"),
+        Keypress {
+            name: "insert".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[2;1:1~".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
+    assert_eq!(
+        parse_keypress("\x1b[5;1:1~"),
+        Keypress {
+            name: "pageup".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[5;1:1~".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
+    assert_eq!(
+        parse_keypress("\x1b[15;1:1~"),
+        Keypress {
+            name: "f5".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[15;1:1~".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - tilde keys with modifiers
 #[test]
 fn kitty_protocol_tilde_keys_with_modifiers() {
-    assert_eq!(parse_keypress("\x1b[3;2:1~"), Keypress { name: "delete".into(), shift: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[3;2:1~".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[3;2:1~"),
+        Keypress {
+            name: "delete".into(),
+            shift: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[3;2:1~".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - invalid codepoint above U+10FFFF returns safe empty keypress
 #[test]
 fn kitty_protocol_invalid_codepoint_above_u_10_ffff_returns_safe_empty_keypress() {
-    assert_eq!(parse_keypress("\x1b[1114112u"), Keypress { sequence: "\x1b[1114112u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[1114112u"),
+        Keypress { sequence: "\x1b[1114112u".into(), is_kitty_protocol: true, ..Default::default() }
+    );
 }
 
 /// kitty protocol - surrogate codepoint returns safe empty keypress
 #[test]
 fn kitty_protocol_surrogate_codepoint_returns_safe_empty_keypress() {
-    assert_eq!(parse_keypress("\x1b[55296u"), Keypress { sequence: "\x1b[55296u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[55296u"),
+        Keypress { sequence: "\x1b[55296u".into(), is_kitty_protocol: true, ..Default::default() }
+    );
 }
 
 /// kitty protocol - invalid text codepoint replaced with fallback
 #[test]
 fn kitty_protocol_invalid_text_codepoint_replaced_with_fallback() {
-    assert_eq!(parse_keypress("\x1b[97;1:1;1114112u"), Keypress { name: "a".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[97;1:1;1114112u".into(), is_kitty_protocol: true, is_printable: true, text: Some("?".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;1:1;1114112u"),
+        Keypress {
+            name: "a".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;1:1;1114112u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("?".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - malformed modifier 0 does not set all flags
 #[test]
 fn kitty_protocol_malformed_modifier_0_does_not_set_all_flags() {
-    assert_eq!(parse_keypress("\x1b[97;0u"), Keypress { name: "a".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[97;0u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;0u"),
+        Keypress {
+            name: "a".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;0u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// non-kitty sequences fall back to legacy parsing
 #[test]
 fn non_kitty_sequences_fall_back_to_legacy_parsing() {
-    assert_eq!(parse_keypress("\x1b[A"), Keypress { name: "up".into(), sequence: "\x1b[A".into(), code: Some("[A".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[A"),
+        Keypress {
+            name: "up".into(),
+            sequence: "\x1b[A".into(),
+            code: Some("[A".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// non-kitty sequences - ctrl+c
 #[test]
 fn non_kitty_sequences_ctrl_c() {
-    assert_eq!(parse_keypress("\u{3}"), Keypress { name: "c".into(), ctrl: true, sequence: "\u{3}".into(), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\u{3}"),
+        Keypress { name: "c".into(), ctrl: true, sequence: "\u{3}".into(), ..Default::default() }
+    );
 }
 
 /// kitty protocol - isPrintable is true for regular characters
 #[test]
 fn kitty_protocol_is_printable_is_true_for_regular_characters() {
-    assert_eq!(parse_keypress("\x1b[97u"), Keypress { name: "a".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[97u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97u"),
+        Keypress {
+            name: "a".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - isPrintable is true for digits
 #[test]
 fn kitty_protocol_is_printable_is_true_for_digits() {
-    assert_eq!(parse_keypress("\x1b[49u"), Keypress { name: "1".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[49u".into(), is_kitty_protocol: true, is_printable: true, text: Some("1".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[49u"),
+        Keypress {
+            name: "1".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[49u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("1".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - isPrintable is true for symbols
 #[test]
 fn kitty_protocol_is_printable_is_true_for_symbols() {
-    assert_eq!(parse_keypress("\x1b[64u"), Keypress { name: "@".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[64u".into(), is_kitty_protocol: true, is_printable: true, text: Some("@".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[64u"),
+        Keypress {
+            name: "@".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[64u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("@".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - isPrintable is true for emoji
 #[test]
 fn kitty_protocol_is_printable_is_true_for_emoji() {
-    assert_eq!(parse_keypress("\x1b[128512u"), Keypress { name: "😀".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[128512u".into(), is_kitty_protocol: true, is_printable: true, text: Some("😀".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[128512u"),
+        Keypress {
+            name: "😀".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[128512u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("😀".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - isPrintable is false for escape
 #[test]
 fn kitty_protocol_is_printable_is_false_for_escape() {
-    assert_eq!(parse_keypress("\x1b[27u"), Keypress { name: "escape".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[27u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[27u"),
+        Keypress {
+            name: "escape".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[27u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - isPrintable is true for return
 #[test]
 fn kitty_protocol_is_printable_is_true_for_return() {
-    assert_eq!(parse_keypress("\x1b[13u"), Keypress { name: "return".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[13u".into(), is_kitty_protocol: true, is_printable: true, text: Some("\r".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[13u"),
+        Keypress {
+            name: "return".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[13u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("\r".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - isPrintable is false for tab
 #[test]
 fn kitty_protocol_is_printable_is_false_for_tab() {
-    assert_eq!(parse_keypress("\x1b[9u"), Keypress { name: "tab".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[9u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[9u"),
+        Keypress {
+            name: "tab".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[9u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - isPrintable is true for space
 #[test]
 fn kitty_protocol_is_printable_is_true_for_space() {
-    assert_eq!(parse_keypress("\x1b[32u"), Keypress { name: "space".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[32u".into(), is_kitty_protocol: true, is_printable: true, text: Some(" ".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[32u"),
+        Keypress {
+            name: "space".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[32u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some(" ".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - isPrintable is false for backspace
 #[test]
 fn kitty_protocol_is_printable_is_false_for_backspace() {
-    assert_eq!(parse_keypress("\x1b[127u"), Keypress { name: "backspace".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[127u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[127u"),
+        Keypress {
+            name: "backspace".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[127u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - Ctrl letters preserve their input character
 #[test]
 fn kitty_protocol_ctrl_letters_preserve_their_input_character() {
-    assert_eq!(parse_keypress("\x1b[97;5u"), Keypress { name: "a".into(), ctrl: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[97;5u".into(), is_kitty_protocol: true, is_printable: true, text: Some("a".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[97;5u"),
+        Keypress {
+            name: "a".into(),
+            ctrl: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[97;5u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("a".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - isPrintable is false for special keys (arrows)
 #[test]
 fn kitty_protocol_is_printable_is_false_for_special_keys_arrows() {
-    assert_eq!(parse_keypress("\x1b[1;1:1A"), Keypress { name: "up".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[1;1:1A".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[1;1:1A"),
+        Keypress {
+            name: "up".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[1;1:1A".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - capslock (57358) is non-printable
 #[test]
 fn kitty_protocol_capslock_57358_is_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57358u"), Keypress { name: "capslock".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57358u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57358u"),
+        Keypress {
+            name: "capslock".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57358u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - printscreen (57361) is non-printable
 #[test]
 fn kitty_protocol_printscreen_57361_is_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57361u"), Keypress { name: "printscreen".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57361u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57361u"),
+        Keypress {
+            name: "printscreen".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57361u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - f13 (57376) is non-printable
 #[test]
 fn kitty_protocol_f13_57376_is_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57376u"), Keypress { name: "f13".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57376u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57376u"),
+        Keypress {
+            name: "f13".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57376u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - media key (57428 mediaplay) is non-printable
 #[test]
 fn kitty_protocol_media_key_57428_mediaplay_is_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57428u"), Keypress { name: "mediaplay".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57428u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57428u"),
+        Keypress {
+            name: "mediaplay".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57428u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - modifier-only key (57441 leftshift) is non-printable
 #[test]
 fn kitty_protocol_modifier_only_key_57441_leftshift_is_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57441;2u"), Keypress { name: "leftshift".into(), shift: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[57441;2u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57441;2u"),
+        Keypress {
+            name: "leftshift".into(),
+            shift: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57441;2u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - modifier-only key (57442 leftcontrol) is non-printable
 #[test]
 fn kitty_protocol_modifier_only_key_57442_leftcontrol_is_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57442;5u"), Keypress { name: "leftcontrol".into(), ctrl: true, event_type: Some(KeyEventType::Press), sequence: "\x1b[57442;5u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57442;5u"),
+        Keypress {
+            name: "leftcontrol".into(),
+            ctrl: true,
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57442;5u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - kp keys (57399 kp0) are non-printable
 #[test]
 fn kitty_protocol_kp_keys_57399_kp0_are_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57399u"), Keypress { name: "kp0".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57399u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57399u"),
+        Keypress {
+            name: "kp0".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57399u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - scrolllock (57359) is non-printable
 #[test]
 fn kitty_protocol_scrolllock_57359_is_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57359u"), Keypress { name: "scrolllock".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57359u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57359u"),
+        Keypress {
+            name: "scrolllock".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57359u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - numlock (57360) is non-printable
 #[test]
 fn kitty_protocol_numlock_57360_is_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57360u"), Keypress { name: "numlock".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57360u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57360u"),
+        Keypress {
+            name: "numlock".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57360u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - pause (57362) is non-printable
 #[test]
 fn kitty_protocol_pause_57362_is_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57362u"), Keypress { name: "pause".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57362u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57362u"),
+        Keypress {
+            name: "pause".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57362u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - volume keys are non-printable
 #[test]
 fn kitty_protocol_volume_keys_are_non_printable() {
-    assert_eq!(parse_keypress("\x1b[57438u"), Keypress { name: "lowervolume".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57438u".into(), is_kitty_protocol: true, ..Default::default() });
-    assert_eq!(parse_keypress("\x1b[57439u"), Keypress { name: "raisevolume".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57439u".into(), is_kitty_protocol: true, ..Default::default() });
-    assert_eq!(parse_keypress("\x1b[57440u"), Keypress { name: "mutevolume".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[57440u".into(), is_kitty_protocol: true, ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[57438u"),
+        Keypress {
+            name: "lowervolume".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57438u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
+    assert_eq!(
+        parse_keypress("\x1b[57439u"),
+        Keypress {
+            name: "raisevolume".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57439u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
+    assert_eq!(
+        parse_keypress("\x1b[57440u"),
+        Keypress {
+            name: "mutevolume".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[57440u".into(),
+            is_kitty_protocol: true,
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - space key has text field set to space character
 #[test]
 fn kitty_protocol_space_key_has_text_field_set_to_space_character() {
-    assert_eq!(parse_keypress("\x1b[32u"), Keypress { name: "space".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[32u".into(), is_kitty_protocol: true, is_printable: true, text: Some(" ".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[32u"),
+        Keypress {
+            name: "space".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[32u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some(" ".into()),
+            ..Default::default()
+        }
+    );
 }
 
 /// kitty protocol - return key has text field set to carriage return
 #[test]
 fn kitty_protocol_return_key_has_text_field_set_to_carriage_return() {
-    assert_eq!(parse_keypress("\x1b[13u"), Keypress { name: "return".into(), event_type: Some(KeyEventType::Press), sequence: "\x1b[13u".into(), is_kitty_protocol: true, is_printable: true, text: Some("\r".into()), ..Default::default() });
+    assert_eq!(
+        parse_keypress("\x1b[13u"),
+        Keypress {
+            name: "return".into(),
+            event_type: Some(KeyEventType::Press),
+            sequence: "\x1b[13u".into(),
+            is_kitty_protocol: true,
+            is_printable: true,
+            text: Some("\r".into()),
+            ..Default::default()
+        }
+    );
 }

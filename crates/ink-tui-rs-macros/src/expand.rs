@@ -1,6 +1,6 @@
 //! Turns the syntax tree of `jsx!` into builder calls.
 
-use proc_macro2::{Ident, TokenStream};
+use proc_macro2::{Ident, Span, TokenStream};
 use quote::{format_ident, quote, quote_spanned};
 use syn::spanned::Spanned;
 use syn::{Error, Expr, Lit, Path, Result, Stmt};
@@ -57,7 +57,9 @@ fn node(node: &Node) -> TokenStream {
             let item = children(nodes);
             quote! {{
                 let mut __items = ::std::vec::Vec::new();
-                for #pattern in #items {
+                #[allow(clippy::clone_on_copy)]
+                let __source = #items;
+                for #pattern in __source {
                     #(#statements)*
                     __items.push(#item);
                 }
@@ -294,10 +296,10 @@ fn builtin_value(attribute: &Attribute, kind: Kind) -> Result<TokenStream> {
         Value::Node(_) => Err(Error::new(attribute.span, format!("`{name}` can't be an element"))),
         Value::Object(object) => convert_object(name, kind, object),
         Value::Expr(expression) => {
-            if let Expr::Lit(literal) = expression {
-                if let Some(string) = as_string(&literal.lit) {
-                    return props::convert_string(name, kind, string);
-                }
+            if let Expr::Lit(literal) = expression
+                && let Some(string) = as_string(&literal.lit)
+            {
+                return props::convert_string(name, kind, string);
             }
             check_strings(name, kind, expression)?;
             Ok(match kind {
@@ -362,7 +364,8 @@ fn convert_object(name: &str, kind: Kind, object: &Object) -> Result<TokenStream
     let field = |field: &Ident, known: &[&'static str]| {
         let field_name = field.to_string();
         if known.contains(&&*field_name) {
-            return Ok(props::method(&field_name, field.span()));
+            // Not at the user's place, where linters would suggest a shorter way to write it.
+            return Ok(props::method(&field_name, Span::mixed_site()));
         }
         let mut message = format!("`{name}` has no `{field_name}`");
         if let Some(suggestion) = crate::suggest::closest(&field_name, known.iter().copied()) {

@@ -2,7 +2,6 @@
 
 use crate::support::*;
 
-
 /// clear screen when terminal width decreases
 #[test]
 fn clear_screen_when_terminal_width_decreases() {
@@ -80,7 +79,12 @@ fn width_decrease_clears_last_output_to_force_rerender() {
 /// standard rendering - erases and rewrites the frame when the terminal height shrinks onto it
 #[test]
 fn standard_rendering_erases_and_rewrites_the_frame_when_the_terminal_height_shrinks_onto_it() {
-    let app = Session::new(40, 10, true, RenderOptions { incremental_rendering: false, ..RenderOptions::default() });
+    let app = Session::new(
+        40,
+        10,
+        true,
+        RenderOptions { incremental_rendering: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box flexDirection="column">
             <Text key="line 0">"line 0"</Text>
@@ -91,22 +95,42 @@ fn standard_rendering_erases_and_rewrites_the_frame_when_the_terminal_height_shr
             <Text key="line 5">"line 5"</Text>
         </Box>
     });
-    app.expect(["\x1b[?2026h", "\x1b[?25l", "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\n", "\x1b[?2026l"]);
+    app.expect([
+        "\x1b[?2026h",
+        "\x1b[?25l",
+        "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\n",
+        "\x1b[?2026l",
+    ]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.resize(40, 6);
-    app.expect(["\x1b[?2026h", "\x1b[1;1H\x1b[Jline 0\nline 1\nline 2\nline 3\nline 4\nline 5", "\x1b[?2026l"]);
+    app.expect([
+        "\x1b[?2026h",
+        "\x1b[1;1H\x1b[Jline 0\nline 1\nline 2\nline 3\nline 4\nline 5",
+        "\x1b[?2026l",
+    ]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.expect([] as [&str; 0]);
     app.unmount();
-    app.expect(["\x1b[?2026h", "\x1b[1;1H\x1b[Jline 0\nline 1\nline 2\nline 3\nline 4\nline 5", "\x1b[?2026l", "\x1b[?25h", "\x1b[?25h"]);
+    app.expect([
+        "\x1b[?2026h",
+        "\x1b[1;1H\x1b[Jline 0\nline 1\nline 2\nline 3\nline 4\nline 5",
+        "\x1b[?2026l",
+        "\x1b[?25h",
+        "\x1b[?25h",
+    ]);
 }
 
 /// standard rendering - writes nothing when the terminal height shrinks and the frame still fits
 #[test]
 fn standard_rendering_writes_nothing_when_the_terminal_height_shrinks_and_the_frame_still_fits() {
-    let app = Session::new(40, 10, true, RenderOptions { incremental_rendering: false, ..RenderOptions::default() });
+    let app = Session::new(
+        40,
+        10,
+        true,
+        RenderOptions { incremental_rendering: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box flexDirection="column">
             <Text key="line 0">"line 0"</Text>
@@ -117,7 +141,12 @@ fn standard_rendering_writes_nothing_when_the_terminal_height_shrinks_and_the_fr
             <Text key="line 5">"line 5"</Text>
         </Box>
     });
-    app.expect(["\x1b[?2026h", "\x1b[?25l", "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\n", "\x1b[?2026l"]);
+    app.expect([
+        "\x1b[?2026h",
+        "\x1b[?25l",
+        "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\n",
+        "\x1b[?2026l",
+    ]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.resize(40, 8);
@@ -132,7 +161,8 @@ fn standard_rendering_writes_nothing_when_the_terminal_height_shrinks_and_the_fr
 /// standard rendering - leaves fullscreen without clearing when the terminal height grows
 #[test]
 fn standard_rendering_leaves_fullscreen_without_clearing_when_the_terminal_height_grows() {
-    let app = Session::new(40, 6, true, RenderOptions { incremental_rendering: false, ..RenderOptions::default() });
+    let app =
+        Session::new(40, 6, true, RenderOptions { incremental_rendering: false, ..RenderOptions::default() });
     app.render(jsx! {
         <Box flexDirection="column">
             <Text key="line 0">"line 0"</Text>
@@ -159,7 +189,8 @@ fn standard_rendering_leaves_fullscreen_without_clearing_when_the_terminal_heigh
 #[test]
 fn standard_rendering_leaves_fullscreen_without_clearing_when_the_terminal_height_grows_on_windows() {
     use_windows();
-    let app = Session::new(40, 6, true, RenderOptions { incremental_rendering: false, ..RenderOptions::default() });
+    let app =
+        Session::new(40, 6, true, RenderOptions { incremental_rendering: false, ..RenderOptions::default() });
     app.render(jsx! {
         <Box flexDirection="column">
             <Text key="line 0">"line 0"</Text>
@@ -185,7 +216,8 @@ fn standard_rendering_leaves_fullscreen_without_clearing_when_the_terminal_heigh
 /// incremental rendering - erases and rewrites the frame when the terminal height shrinks onto it
 #[test]
 fn incremental_rendering_erases_and_rewrites_the_frame_when_the_terminal_height_shrinks_onto_it() {
-    let app = Session::new(40, 10, true, RenderOptions { incremental_rendering: true, ..RenderOptions::default() });
+    let app =
+        Session::new(40, 10, true, RenderOptions { incremental_rendering: true, ..RenderOptions::default() });
     app.render(jsx! {
         <Box flexDirection="column">
             <Text key="line 0">"line 0"</Text>
@@ -196,22 +228,38 @@ fn incremental_rendering_erases_and_rewrites_the_frame_when_the_terminal_height_
             <Text key="line 5">"line 5"</Text>
         </Box>
     });
-    app.expect(["\x1b[?2026h", "\x1b[?25l", "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\n", "\x1b[?2026l"]);
+    app.expect([
+        "\x1b[?2026h",
+        "\x1b[?25l",
+        "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\n",
+        "\x1b[?2026l",
+    ]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.resize(40, 6);
-    app.expect(["\x1b[?2026h", "\x1b[1;1H\x1b[Jline 0\nline 1\nline 2\nline 3\nline 4\nline 5", "\x1b[?2026l"]);
+    app.expect([
+        "\x1b[?2026h",
+        "\x1b[1;1H\x1b[Jline 0\nline 1\nline 2\nline 3\nline 4\nline 5",
+        "\x1b[?2026l",
+    ]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.expect([] as [&str; 0]);
     app.unmount();
-    app.expect(["\x1b[?2026h", "\x1b[1;1H\x1b[Jline 0\nline 1\nline 2\nline 3\nline 4\nline 5", "\x1b[?2026l", "\x1b[?25h", "\x1b[?25h"]);
+    app.expect([
+        "\x1b[?2026h",
+        "\x1b[1;1H\x1b[Jline 0\nline 1\nline 2\nline 3\nline 4\nline 5",
+        "\x1b[?2026l",
+        "\x1b[?25h",
+        "\x1b[?25h",
+    ]);
 }
 
 /// incremental rendering - writes nothing when the terminal height shrinks and the frame still fits
 #[test]
 fn incremental_rendering_writes_nothing_when_the_terminal_height_shrinks_and_the_frame_still_fits() {
-    let app = Session::new(40, 10, true, RenderOptions { incremental_rendering: true, ..RenderOptions::default() });
+    let app =
+        Session::new(40, 10, true, RenderOptions { incremental_rendering: true, ..RenderOptions::default() });
     app.render(jsx! {
         <Box flexDirection="column">
             <Text key="line 0">"line 0"</Text>
@@ -222,7 +270,12 @@ fn incremental_rendering_writes_nothing_when_the_terminal_height_shrinks_and_the
             <Text key="line 5">"line 5"</Text>
         </Box>
     });
-    app.expect(["\x1b[?2026h", "\x1b[?25l", "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\n", "\x1b[?2026l"]);
+    app.expect([
+        "\x1b[?2026h",
+        "\x1b[?25l",
+        "line 0\nline 1\nline 2\nline 3\nline 4\nline 5\n",
+        "\x1b[?2026l",
+    ]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.resize(40, 8);
@@ -237,7 +290,8 @@ fn incremental_rendering_writes_nothing_when_the_terminal_height_shrinks_and_the
 /// incremental rendering - leaves fullscreen without clearing when the terminal height grows
 #[test]
 fn incremental_rendering_leaves_fullscreen_without_clearing_when_the_terminal_height_grows() {
-    let app = Session::new(40, 6, true, RenderOptions { incremental_rendering: true, ..RenderOptions::default() });
+    let app =
+        Session::new(40, 6, true, RenderOptions { incremental_rendering: true, ..RenderOptions::default() });
     app.render(jsx! {
         <Box flexDirection="column">
             <Text key="line 0">"line 0"</Text>
@@ -264,7 +318,8 @@ fn incremental_rendering_leaves_fullscreen_without_clearing_when_the_terminal_he
 #[test]
 fn incremental_rendering_leaves_fullscreen_without_clearing_when_the_terminal_height_grows_on_windows() {
     use_windows();
-    let app = Session::new(40, 6, true, RenderOptions { incremental_rendering: true, ..RenderOptions::default() });
+    let app =
+        Session::new(40, 6, true, RenderOptions { incremental_rendering: true, ..RenderOptions::default() });
     app.render(jsx! {
         <Box flexDirection="column">
             <Text key="line 0">"line 0"</Text>

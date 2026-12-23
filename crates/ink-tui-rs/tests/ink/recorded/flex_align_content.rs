@@ -2,130 +2,156 @@
 
 use crate::support::*;
 
-
 /// align content flex-start
 #[test]
 fn align_content_flex_start() {
-    let output = render_debug(100, jsx! {
-        <Box width={2} height={6} flexWrap="wrap" alignContent="flex-start">
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-            <Text>"D"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={2} height={6} flexWrap="wrap" alignContent="flex-start">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+                <Text>"D"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "AB\nCD\n\n\n\n");
 }
 
 /// align content center
 #[test]
 fn align_content_center() {
-    let output = render_debug(100, jsx! {
-        <Box width={2} height={6} flexWrap="wrap" alignContent="center">
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-            <Text>"D"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={2} height={6} flexWrap="wrap" alignContent="center">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+                <Text>"D"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\nAB\nCD\n\n");
 }
 
 /// align content flex-end
 #[test]
 fn align_content_flex_end() {
-    let output = render_debug(100, jsx! {
-        <Box width={2} height={6} flexWrap="wrap" alignContent="flex-end">
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-            <Text>"D"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={2} height={6} flexWrap="wrap" alignContent="flex-end">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+                <Text>"D"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\n\n\nAB\nCD");
 }
 
 /// align content space-between
 #[test]
 fn align_content_space_between() {
-    let output = render_debug(100, jsx! {
-        <Box width={2} height={6} flexWrap="wrap" alignContent="space-between">
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-            <Text>"D"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={2} height={6} flexWrap="wrap" alignContent="space-between">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+                <Text>"D"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "AB\n\n\n\n\nCD");
 }
 
 /// align content space-around
 #[test]
 fn align_content_space_around() {
-    let output = render_debug(100, jsx! {
-        <Box width={2} height={6} flexWrap="wrap" alignContent="space-around">
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-            <Text>"D"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={2} height={6} flexWrap="wrap" alignContent="space-around">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+                <Text>"D"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\nAB\n\n\nCD\n");
 }
 
 /// align content space-evenly
 #[test]
 fn align_content_space_evenly() {
-    let output = render_debug(100, jsx! {
-        <Box width={2} height={6} flexWrap="wrap" alignContent="space-evenly">
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-            <Text>"D"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={2} height={6} flexWrap="wrap" alignContent="space-evenly">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+                <Text>"D"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\nAB\n\nCD\n\n");
 }
 
 /// align content stretch
 #[test]
 fn align_content_stretch() {
-    let output = render_debug(100, jsx! {
-        <Box width={2} height={6} flexWrap="wrap" alignContent="stretch">
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-            <Text>"D"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={2} height={6} flexWrap="wrap" alignContent="stretch">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+                <Text>"D"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "AB\n\n\nCD\n\n");
 }
 
 /// align content defaults to flex-start
 #[test]
 fn align_content_defaults_to_flex_start() {
-    let output = render_debug(100, jsx! {
-        <Box width={2} height={6} flexWrap="wrap">
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-            <Text>"D"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={2} height={6} flexWrap="wrap">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+                <Text>"D"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "AB\nCD\n\n\n\n");
 }
 
 /// align content does not add extra spacing when there is no free cross-axis space
 #[test]
 fn align_content_does_not_add_extra_spacing_when_there_is_no_free_cross_axis_space() {
-    let output = render_debug(100, jsx! {
-        <Box width={2} height={2} flexWrap="wrap" alignContent="center">
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-            <Text>"D"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={2} height={2} flexWrap="wrap" alignContent="center">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+                <Text>"D"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "AB\nCD");
 }
 
@@ -207,13 +233,16 @@ fn clears_align_content_when_prop_is_omitted_on_rerender() {
 /// align content center - concurrent
 #[test]
 fn align_content_center_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box width={2} height={6} flexWrap="wrap" alignContent="center">
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-            <Text>"D"</Text>
-        </Box>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Box width={2} height={6} flexWrap="wrap" alignContent="center">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+                <Text>"D"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\nAB\nCD\n\n");
 }

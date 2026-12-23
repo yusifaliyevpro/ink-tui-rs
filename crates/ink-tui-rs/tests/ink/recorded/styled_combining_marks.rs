@@ -2,135 +2,164 @@
 
 use crate::support::*;
 
-
 /// combining mark ́ survives a nested Text style boundary
 #[test]
 fn combining_mark_survives_a_nested_text_style_boundary() {
-    let output = render_plain(jsx! {
-        <Box>
-            <Text>
-                "e"
-                <Text color="red">"\u{301}"</Text>
-            </Text>
-            <Text>"X"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box>
+                <Text>
+                    "e"
+                    <Text color="red">"\u{301}"</Text>
+                </Text>
+                <Text>"X"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "e\u{301}X");
 }
 
 /// combining mark ̈ survives a nested Text style boundary
 #[test]
 fn combining_mark_survives_a_nested_text_style_boundary_2() {
-    let output = render_plain(jsx! {
-        <Box>
-            <Text>
-                "e"
-                <Text color="red">"\u{308}"</Text>
-            </Text>
-            <Text>"X"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box>
+                <Text>
+                    "e"
+                    <Text color="red">"\u{308}"</Text>
+                </Text>
+                <Text>"X"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "e\u{308}X");
 }
 
 /// following text retains its color after a styled combining mark
 #[test]
 fn following_text_retains_its_color_after_a_styled_combining_mark() {
-    let output = render_plain(jsx! {
-        <Text>
-            "e"
-            <Text color="red">"\u{301}X"</Text>
-            "Y"
-        </Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text>
+                "e"
+                <Text color="red">"\u{301}X"</Text>
+                "Y"
+            </Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "e\u{301}\x1b[31mX\x1b[39mY");
 }
 
 /// a combining mark retains the style of its base character
 #[test]
 fn a_combining_mark_retains_the_style_of_its_base_character() {
-    let output = render_plain(jsx! {
-        <Text>
-            <Text color="blue">"e"</Text>
-            <Text color="red">"\u{301}X"</Text>
-        </Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text>
+                <Text color="blue">"e"</Text>
+                <Text color="red">"\u{301}X"</Text>
+            </Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "\x1b[34me\u{301}\x1b[31mX\x1b[39m");
-    let output = render_plain(jsx! {
-        <Text>
-            <Text color="blue">"e\u{301}"</Text>
-            <Text color="red">"X"</Text>
-        </Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text>
+                <Text color="blue">"e\u{301}"</Text>
+                <Text color="red">"X"</Text>
+            </Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "\x1b[34me\u{301}\x1b[31mX\x1b[39m");
 }
 
 /// multiple styled marks attach to one base cell
 #[test]
 fn multiple_styled_marks_attach_to_one_base_cell() {
-    let output = render_plain(jsx! {
-        <Box>
-            <Text>
-                "a"
-                <Text bold>"\u{301}"</Text>
-                <Text color="red">"\u{308}"</Text>
-            </Text>
-            <Text>"X"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box>
+                <Text>
+                    "a"
+                    <Text bold>"\u{301}"</Text>
+                    <Text color="red">"\u{308}"</Text>
+                </Text>
+                <Text>"X"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "a\u{301}\u{308}X");
 }
 
 /// newlines remain between a base and a following combining mark
 #[test]
 fn newlines_remain_between_a_base_and_a_following_combining_mark() {
-    let output = render_plain(jsx! {
-        <Text>
-            "e"
-            "\n"
-            <Text color="red">"\u{301}X"</Text>
-        </Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text>
+                "e"
+                "\n"
+                <Text color="red">"\u{301}X"</Text>
+            </Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "e\n\u{301}\x1b[31mX\x1b[39m");
 }
 
 /// wrapping keeps a styled accent on the preceding base character
 #[test]
 fn wrapping_keeps_a_styled_accent_on_the_preceding_base_character() {
-    let output = render_plain(jsx! {
-        <Box width={1}>
-            <Text>
-                "e"
-                <Text color="red">"\u{301}X"</Text>
-            </Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box width={1}>
+                <Text>
+                    "e"
+                    <Text color="red">"\u{301}X"</Text>
+                </Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "é\n\x1b[31mX\x1b[39m");
 }
 
 /// a styled variation selector keeps emoji presentation and width
 #[test]
 fn a_styled_variation_selector_keeps_emoji_presentation_and_width() {
-    let output = render_plain(jsx! {
-        <Box>
-            <Text>
-                "❤"
-                <Text color="red">"\u{fe0f}"</Text>
-            </Text>
-            <Text>"X"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box>
+                <Text>
+                    "❤"
+                    <Text color="red">"\u{fe0f}"</Text>
+                </Text>
+                <Text>"X"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "❤\u{fe0f}X");
 }
 
 /// a styled mark without a base character keeps its position and style
 #[test]
 fn a_styled_mark_without_a_base_character_keeps_its_position_and_style() {
-    let output = render_plain(jsx! {
-        <Text>
-            <Text color="red">"\u{301}X"</Text>
-            "Y"
-        </Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text>
+                <Text color="red">"\u{301}X"</Text>
+                "Y"
+            </Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "\u{301}\x1b[31mX\x1b[39mY");
 }

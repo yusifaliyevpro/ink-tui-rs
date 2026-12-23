@@ -148,10 +148,10 @@ impl Runtime {
                 self.unmount_effects(id, Phase::Layout, true);
             }
             Tag::Box | Tag::StyledText | Tag::Transform | Tag::Text => {
-                if fiber_flags & flags::REF != 0 {
-                    if let Some(current) = current {
-                        self.detach_ref(current);
-                    }
+                if fiber_flags & flags::REF != 0
+                    && let Some(current) = current
+                {
+                    self.detach_ref(current);
                 }
                 if let (true, Some(node)) = (fiber_flags & flags::UPDATE != 0, node) {
                     self.commit_node_update(commit, id, node);
@@ -356,13 +356,12 @@ impl Runtime {
         };
         if let (Some(Kind::ErrorBoundary { boundary, .. }), Some(error)) =
             (element.node().map(|node| &node.kind), error)
+            && let Some(on_error) = &boundary.on_error
         {
-            if let Some(on_error) = &boundary.on_error {
-                self.run_effect(id, || {
-                    on_error(error);
-                    Ok(())
-                });
-            }
+            self.run_effect(id, || {
+                on_error(error);
+                Ok(())
+            });
         }
     }
 
@@ -371,10 +370,10 @@ impl Runtime {
             let fibers = self.fibers.borrow();
             (fibers[id].memoized.clone(), fibers[id].node)
         };
-        if let (Some(Kind::Box { props, .. }), Some(node)) = (element.node().map(|node| &node.kind), node) {
-            if let Some(node_ref) = props.node_ref {
-                run(node_ref, node);
-            }
+        if let (Some(Kind::Box { props, .. }), Some(node)) = (element.node().map(|node| &node.kind), node)
+            && let Some(node_ref) = props.node_ref
+        {
+            run(node_ref, node);
         }
     }
 
@@ -400,10 +399,11 @@ impl Runtime {
     fn for_effects(&self, id: FiberId, phase: Phase, only_due: bool, run: impl Fn(&Effect) -> Result) {
         let hooks = Rc::clone(&self.fibers.borrow()[id].hooks);
         for hook in hooks.iter() {
-            if let Hook::Effect(effect) = hook {
-                if effect.phase == phase && (effect.is_due || !only_due) {
-                    self.run_effect(id, || run(effect));
-                }
+            if let Hook::Effect(effect) = hook
+                && effect.phase == phase
+                && (effect.is_due || !only_due)
+            {
+                self.run_effect(id, || run(effect));
             }
         }
     }

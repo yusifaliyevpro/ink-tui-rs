@@ -2,29 +2,34 @@
 
 use crate::support::*;
 
-
 /// display flex
 #[test]
 fn display_flex() {
-    let output = render_debug(100, jsx! {
-        <Box display="flex">
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box display="flex">
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "X");
 }
 
 /// display none
 #[test]
 fn display_none() {
-    let output = render_debug(100, jsx! {
-        <Box flexDirection="column">
-            <Box display="none">
-                <Text>"Kitty!"</Text>
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box flexDirection="column">
+                <Box display="none">
+                    <Text>"Kitty!"</Text>
+                </Box>
+                <Text>"Doggo"</Text>
             </Box>
-            <Text>"Doggo"</Text>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "Doggo");
 }
 
@@ -85,24 +90,30 @@ fn removing_display_flex_restores_the_default_layout() {
 /// display flex - concurrent
 #[test]
 fn display_flex_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box display="flex">
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Box display="flex">
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "X");
 }
 
 /// display none - concurrent
 #[test]
 fn display_none_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box flexDirection="column">
-            <Box display="none">
-                <Text>"Kitty!"</Text>
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Box flexDirection="column">
+                <Box display="none">
+                    <Text>"Kitty!"</Text>
+                </Box>
+                <Text>"Doggo"</Text>
             </Box>
-            <Text>"Doggo"</Text>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "Doggo");
 }

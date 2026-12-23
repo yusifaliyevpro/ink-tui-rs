@@ -54,7 +54,7 @@ fn suspend_terminal_restores_the_terminal_even_if_the_callback_throws() {
     assert!(instance.stdin.is_raw());
 
     let panicking = std::panic::AssertUnwindSafe(|| app.suspend_terminal(|| panic!("boom")));
-    assert!(std::panic::catch_unwind(|| panicking().map(|()| ())).is_err());
+    assert!(std::panic::catch_unwind(panicking).is_err());
     assert!(instance.stdin.is_raw());
 }
 

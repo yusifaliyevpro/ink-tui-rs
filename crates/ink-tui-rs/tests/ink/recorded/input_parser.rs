@@ -2,7 +2,6 @@
 
 use crate::internals::*;
 
-
 /// passes through plain text chunks
 #[test]
 fn passes_through_plain_text_chunks() {
@@ -23,7 +22,10 @@ fn keeps_plain_text_and_control_sequences_separate() {
 #[test]
 fn parses_multiple_standard_csi_keys_in_one_chunk() {
     let mut parser_2 = InputParser::default();
-    assert_eq!(parser_2.push("\x1b[A\x1b[B\x1b[C\x1b[D"), [key("\x1b[A"), key("\x1b[B"), key("\x1b[C"), key("\x1b[D")]);
+    assert_eq!(
+        parser_2.push("\x1b[A\x1b[B\x1b[C\x1b[D"),
+        [key("\x1b[A"), key("\x1b[B"), key("\x1b[C"), key("\x1b[D")]
+    );
 }
 
 /// parses CSI sequences with parameters
@@ -64,7 +66,10 @@ fn emits_rxvt_shift_delete_as_soon_as_its_final_byte_arrives() {
 #[test]
 fn parses_consecutive_rxvt_shifted_keys_including_meta() {
     let mut parser_11 = InputParser::default();
-    assert_eq!(parser_11.push("\x1b[3$\x1b\x1b[5$\x1b[A"), [key("\x1b[3$"), key("\x1b\x1b[5$"), key("\x1b[A")]);
+    assert_eq!(
+        parser_11.push("\x1b[3$\x1b\x1b[5$\x1b[A"),
+        [key("\x1b[3$"), key("\x1b\x1b[5$"), key("\x1b[A")]
+    );
 }
 
 /// preserves CSI intermediate bytes outside rxvt shifted keys
@@ -87,7 +92,10 @@ fn parses_kitty_protocol_sequence_as_one_key_event() {
 #[test]
 fn parses_ss3_sequences_as_one_key_event() {
     let mut parser_14 = InputParser::default();
-    assert_eq!(parser_14.push("\x1bOA\x1bOB\x1bOC\x1bOD"), [key("\x1bOA"), key("\x1bOB"), key("\x1bOC"), key("\x1bOD")]);
+    assert_eq!(
+        parser_14.push("\x1bOA\x1bOB\x1bOC\x1bOD"),
+        [key("\x1bOA"), key("\x1bOB"), key("\x1bOC"), key("\x1bOD")]
+    );
 }
 
 /// preserves modified SS3 keys and following text
@@ -159,7 +167,10 @@ fn preserves_legacy_esc_sequences_across_chunks() {
 #[test]
 fn parses_legacy_and_standard_csi_sequences_mixed_together() {
     let mut parser_25 = InputParser::default();
-    assert_eq!(parser_25.push("\x1b[[A\x1b[B\x1b[[6~\x1b[1;5D"), [key("\x1b[[A"), key("\x1b[B"), key("\x1b[[6~"), key("\x1b[1;5D")]);
+    assert_eq!(
+        parser_25.push("\x1b[[A\x1b[B\x1b[[6~\x1b[1;5D"),
+        [key("\x1b[[A"), key("\x1b[B"), key("\x1b[[6~"), key("\x1b[1;5D")]
+    );
 }
 
 /// holds incomplete CSI sequence until final byte arrives
@@ -238,7 +249,10 @@ fn treats_invalid_csi_continuation_as_escaped_code_point_plus_plain_text() {
 #[test]
 fn parses_mixed_text_and_many_key_events_in_one_read() {
     let mut parser_34 = InputParser::default();
-    assert_eq!(parser_34.push("start\x1b[A mid \x1bOH end\x1b[[5~"), [key("start"), key("\x1b[A"), key(" mid "), key("\x1bOH"), key(" end"), key("\x1b[[5~")]);
+    assert_eq!(
+        parser_34.push("start\x1b[A mid \x1bOH end\x1b[[5~"),
+        [key("start"), key("\x1b[A"), key(" mid "), key("\x1bOH"), key(" end"), key("\x1b[[5~")]
+    );
 }
 
 /// flushes pending SS3 prefix as literal input
@@ -335,7 +349,10 @@ fn splits_mixed_0x7_f_and_0x08_backspace_characters() {
 #[test]
 fn splits_mixed_printable_text_and_0x7_f_backspace_characters() {
     let mut parser_46 = InputParser::default();
-    assert_eq!(parser_46.push("abc\u{7f}\u{7f}\u{7f}"), [key("abc"), key("\u{7f}"), key("\u{7f}"), key("\u{7f}")]);
+    assert_eq!(
+        parser_46.push("abc\u{7f}\u{7f}\u{7f}"),
+        [key("abc"), key("\u{7f}"), key("\u{7f}"), key("\u{7f}")]
+    );
 }
 
 /// single 0x7F backspace character is preserved as individual event
@@ -445,14 +462,20 @@ fn paste_content_with_escape_sequences_is_delivered_verbatim() {
 #[test]
 fn emits_normal_events_before_and_after_bracketed_paste() {
     let mut parser_61 = InputParser::default();
-    assert_eq!(parser_61.push("before\x1b[200~pasted\x1b[201~after"), [key("before"), paste("pasted"), key("after")]);
+    assert_eq!(
+        parser_61.push("before\x1b[200~pasted\x1b[201~after"),
+        [key("before"), paste("pasted"), key("after")]
+    );
 }
 
 /// emits multiple paste events in one chunk
 #[test]
 fn emits_multiple_paste_events_in_one_chunk() {
     let mut parser_62 = InputParser::default();
-    assert_eq!(parser_62.push("\x1b[200~first\x1b[201~mid\x1b[200~second\x1b[201~"), [paste("first"), key("mid"), paste("second")]);
+    assert_eq!(
+        parser_62.push("\x1b[200~first\x1b[201~mid\x1b[200~second\x1b[201~"),
+        [paste("first"), key("mid"), paste("second")]
+    );
 }
 
 /// holds incomplete bracketed paste as pending

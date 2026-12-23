@@ -7,7 +7,7 @@ use std::rc::{Rc, Weak};
 use super::ink::{self, Ink};
 use crate::dom::Dom;
 use crate::error::{Error, Result};
-use crate::event_loop::next_turn;
+use crate::event_loop::{is_ending, next_turn};
 use crate::runtime::{Context, create_context, use_context};
 
 /// The tree that a component is rendered into.
@@ -161,7 +161,7 @@ impl TerminalSuspension {
 
 impl Drop for TerminalSuspension {
     fn drop(&mut self) {
-        if let Some(ink) = self.0.take() {
+        if let Some(ink) = self.0.take().filter(|_| !is_ending()) {
             ink.end_suspend();
         }
     }

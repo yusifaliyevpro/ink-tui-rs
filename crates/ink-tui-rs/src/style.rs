@@ -34,8 +34,10 @@ macro_rules! into_prop {
 }
 
 into_prop!(bool: bool => |value| value);
-into_prop!(f32: i8, i16, i32, i64, isize, u8, u16, u32, u64, usize, f32, f64 => |value| value as f32);
-into_prop!(Length: i8, i16, i32, i64, isize, u8, u16, u32, u64, usize, f32, f64 => |value| Length::Cells(value as f32));
+into_prop!(f32: f32 => |value| value);
+into_prop!(f32: i8, i16, i32, i64, isize, u8, u16, u32, u64, usize, f64 => |value| value as f32);
+into_prop!(Length: f32 => Length::Cells);
+into_prop!(Length: i8, i16, i32, i64, isize, u8, u16, u32, u64, usize, f64 => |value| Length::Cells(value as f32));
 into_prop!(Length: Length => |value| value);
 into_prop!(Length: &str => Length::parse);
 into_prop!(Length: String => |value: String| Length::parse(&value));

@@ -2,237 +2,305 @@
 
 use crate::support::*;
 
-
 /// text
 #[test]
 fn text() {
-    let output = render_debug(100, jsx! {
-        <Text>"Hello World"</Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text>"Hello World"</Text>
+        },
+    );
     assert_eq!(output, "Hello World");
 }
 
 /// text with variable
 #[test]
 fn text_with_variable() {
-    let output = render_debug(100, jsx! {
-        <Text>
-            "Count: "
-            {1}
-        </Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text>
+                "Count: "
+                {1}
+            </Text>
+        },
+    );
     assert_eq!(output, "Count: 1");
 }
 
 /// multiple text nodes
 #[test]
 fn multiple_text_nodes() {
-    let output = render_debug(100, jsx! {
-        <Text>
-            "Hello"
-            " World"
-        </Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text>
+                "Hello"
+                " World"
+            </Text>
+        },
+    );
     assert_eq!(output, "Hello World");
 }
 
 /// text with component
 #[test]
 fn text_with_component() {
-    let output = render_debug(100, jsx! {
-        <Text>
-            "Hello "
-            <Text>"World"</Text>
-        </Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text>
+                "Hello "
+                <Text>"World"</Text>
+            </Text>
+        },
+    );
     assert_eq!(output, "Hello World");
 }
 
 /// text with fragment
 #[test]
 fn text_with_fragment() {
-    let output = render_debug(100, jsx! {
-        <Text>
-            "Hello "
-            <>"World"</>
-            " "
-        </Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text>
+                "Hello "
+                <>"World"</>
+                " "
+            </Text>
+        },
+    );
     assert_eq!(output, "Hello World");
 }
 
 /// wrap text
 #[test]
 fn wrap_text() {
-    let output = render_debug(100, jsx! {
-        <Box width={7}>
-            <Text wrap="wrap">"Hello World"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={7}>
+                <Text wrap="wrap">"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Hello\nWorld");
 }
 
 /// don’t wrap text if there is enough space
 #[test]
 fn don_t_wrap_text_if_there_is_enough_space() {
-    let output = render_debug(100, jsx! {
-        <Box width={20}>
-            <Text wrap="wrap">"Hello World"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={20}>
+                <Text wrap="wrap">"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Hello World");
 }
 
 /// hard wrap text
 #[test]
 fn hard_wrap_text() {
-    let output = render_debug(100, jsx! {
-        <Box width={7}>
-            <Text wrap="hard">"Hello World"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={7}>
+                <Text wrap="hard">"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Hello W\norld");
 }
 
 /// hard wrap with long word
 #[test]
 fn hard_wrap_with_long_word() {
-    let output = render_debug(100, jsx! {
-        <Box width={5}>
-            <Text wrap="hard">"aaaaaaaaaa"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={5}>
+                <Text wrap="hard">"aaaaaaaaaa"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "aaaaa\naaaaa");
 }
 
 /// don’t hard wrap text if there is enough space
 #[test]
 fn don_t_hard_wrap_text_if_there_is_enough_space() {
-    let output = render_debug(100, jsx! {
-        <Box width={20}>
-            <Text wrap="hard">"Hello World"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={20}>
+                <Text wrap="hard">"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Hello World");
 }
 
 /// truncate text in the end
 #[test]
 fn truncate_text_in_the_end() {
-    let output = render_debug(100, jsx! {
-        <Box width={7}>
-            <Text wrap="truncate">"Hello World"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={7}>
+                <Text wrap="truncate">"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Hello …");
 }
 
 /// truncate text in the middle
 #[test]
 fn truncate_text_in_the_middle() {
-    let output = render_debug(100, jsx! {
-        <Box width={7}>
-            <Text wrap="truncate-middle">"Hello World"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={7}>
+                <Text wrap="truncate-middle">"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Hel…rld");
 }
 
 /// truncate text in the beginning
 #[test]
 fn truncate_text_in_the_beginning() {
-    let output = render_debug(100, jsx! {
-        <Box width={7}>
-            <Text wrap="truncate-start">"Hello World"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={7}>
+                <Text wrap="truncate-start">"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "… World");
 }
 
 /// do not wrap text with BEL-terminated OSC hyperlinks
 #[test]
 fn do_not_wrap_text_with_bel_terminated_osc_hyperlinks() {
-    let output = render_debug(100, jsx! {
-        <Box width={20}>
-            <Text wrap="wrap">"\x1b]8;;https://example.com\u{7}Click here\x1b]8;;\u{7}"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={20}>
+                <Text wrap="wrap">"\x1b]8;;https://example.com\u{7}Click here\x1b]8;;\u{7}"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\x1b]8;;https://example.com\u{7}Click here\x1b]8;;\u{7}");
 }
 
 /// do not wrap text with ST-terminated OSC hyperlinks
 #[test]
 fn do_not_wrap_text_with_st_terminated_osc_hyperlinks() {
-    let output = render_debug(100, jsx! {
-        <Box width={20}>
-            <Text wrap="wrap">"\x1b]8;;https://example.com\x1b\\Click here\x1b]8;;\x1b\\"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={20}>
+                <Text wrap="wrap">"\x1b]8;;https://example.com\x1b\\Click here\x1b]8;;\x1b\\"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\x1b]8;;https://example.com\x1b\\Click here\x1b]8;;\x1b\\");
 }
 
 /// do not wrap text with non-hyperlink OSC sequences
 #[test]
 fn do_not_wrap_text_with_non_hyperlink_osc_sequences() {
-    let output = render_debug(100, jsx! {
-        <Box width={20}>
-            <Text wrap="wrap">"\x1b]0;My Title\u{7}Some text"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={20}>
+                <Text wrap="wrap">"\x1b]0;My Title\u{7}Some text"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Some text");
 }
 
 /// hard-wrap single-word BEL-terminated OSC hyperlink
 #[test]
 fn hard_wrap_single_word_bel_terminated_osc_hyperlink() {
-    let output = render_debug(100, jsx! {
-        <Box width={5}>
-            <Text wrap="wrap">"\x1b]8;;https://example.com\u{7}abcdefghij\x1b]8;;\u{7}"</Text>
-        </Box>
-    });
-    assert_eq!(output, "\x1b]8;;https://example.com\u{7}abcde\x1b]8;;\u{7}\n\x1b]8;;https://example.com\u{7}fghij\x1b]8;;\u{7}");
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={5}>
+                <Text wrap="wrap">"\x1b]8;;https://example.com\u{7}abcdefghij\x1b]8;;\u{7}"</Text>
+            </Box>
+        },
+    );
+    assert_eq!(
+        output,
+        "\x1b]8;;https://example.com\u{7}abcde\x1b]8;;\u{7}\n\x1b]8;;https://example.com\u{7}fghij\x1b]8;;\u{7}"
+    );
 }
 
 /// hard-wrap single-word ST-terminated OSC hyperlink
 #[test]
 fn hard_wrap_single_word_st_terminated_osc_hyperlink() {
-    let output = render_debug(100, jsx! {
-        <Box width={5}>
-            <Text wrap="wrap">"\x1b]8;;https://example.com\x1b\\abcdefghij\x1b]8;;\x1b\\"</Text>
-        </Box>
-    });
-    assert_eq!(output, "\x1b]8;;https://example.com\x1b\\abcde\x1b]8;;\x1b\\\n\x1b]8;;https://example.com\u{7}fghij\x1b]8;;\u{7}");
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={5}>
+                <Text wrap="wrap">"\x1b]8;;https://example.com\x1b\\abcdefghij\x1b]8;;\x1b\\"</Text>
+            </Box>
+        },
+    );
+    assert_eq!(
+        output,
+        "\x1b]8;;https://example.com\x1b\\abcde\x1b]8;;\x1b\\\n\x1b]8;;https://example.com\u{7}fghij\x1b]8;;\u{7}"
+    );
 }
 
 /// ignore empty text node
 #[test]
 fn ignore_empty_text_node() {
-    let output = render_debug(100, jsx! {
-        <Box flexDirection="column">
-            <Box>
-                <Text>"Hello World"</Text>
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box flexDirection="column">
+                <Box>
+                    <Text>"Hello World"</Text>
+                </Box>
+                <Text>""</Text>
             </Box>
-            <Text>""</Text>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "Hello World");
 }
 
 /// render a single empty text node
 #[test]
 fn render_a_single_empty_text_node() {
-    let output = render_debug(100, jsx! {
-        <Text>""</Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text>""</Text>
+        },
+    );
     assert_eq!(output, "");
 }
 
 /// number
 #[test]
 fn number() {
-    let output = render_debug(100, jsx! {
-        <Text>{1}</Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text>{1}</Text>
+        },
+    );
     assert_eq!(output, "1");
 }
 
@@ -258,37 +326,43 @@ fn remeasure_text_dimensions_on_text_change() {
 /// fragment
 #[test]
 fn fragment() {
-    let output = render_debug(100, jsx! {
-        <>
-            <Text>"Hello World"</Text>
-        </>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <>
+                <Text>"Hello World"</Text>
+            </>
+        },
+    );
     assert_eq!(output, "Hello World");
 }
 
 /// static output
 #[test]
 fn static_output() {
-    let output = render_debug(100, jsx! {
-        <Box>
-            <Static style={{ paddingBottom: 1 }} items={vec![
-                    jsx! {
-                        <Text key="A">"A"</Text>
-                    },
-jsx! {
-                        <Text key="B">"B"</Text>
-                    },
-jsx! {
-                        <Text key="C">"C"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Box marginTop={1}>
-                <Text>"X"</Text>
-            </Box>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+                <Box>
+                    <Static style={{ paddingBottom: 1 }} items={vec![
+                            jsx! {
+                                <Text key="A">"A"</Text>
+                            },
+        jsx! {
+                                <Text key="B">"B"</Text>
+                            },
+        jsx! {
+                                <Text key="C">"C"</Text>
+                            },
+                        ] as Vec<Element>}>
+                        {|item: Element, _| item}
+                    </Static>
+                    <Box marginTop={1}>
+                        <Text>"X"</Text>
+                    </Box>
+                </Box>
+            },
+    );
     assert_eq!(output, "A\nB\nC\n\n\nX");
 }
 
@@ -323,20 +397,20 @@ fn static_padding_is_not_emitted_again_when_there_are_no_new_items() {
     });
     app.expect(["\n A\n\nReady"]);
     app.render(jsx! {
-        <>
-            <Static style={{ padding: 1 }} items={vec![
-                    jsx! {
-                        <Text key="A">"A"</Text>
-                    },
-jsx! {
-                        <Text key="B">"B"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"Done"</Text>
-        </>
-    });
+            <>
+                <Static style={{ padding: 1 }} items={vec![
+                        jsx! {
+                            <Text key="A">"A"</Text>
+                        },
+    jsx! {
+                            <Text key="B">"B"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"Done"</Text>
+            </>
+        });
     app.expect(["\n A\n\n\n B\n\nDone", "\n A\n\n\n B\n\nDone"]);
     app.expect([] as [&str; 0]);
     app.unmount();
@@ -358,17 +432,17 @@ fn skip_previous_output_when_rendering_new_static_output() {
     });
     app.expect(["A\n", "A\n"]);
     app.render(jsx! {
-        <Static items={vec![
-                jsx! {
-                    <Text key="A">"A"</Text>
-                },
-jsx! {
-                    <Text key="B">"B"</Text>
-                },
-            ] as Vec<Element>}>
-            {|item: Element, _| item}
-        </Static>
-    });
+            <Static items={vec![
+                    jsx! {
+                        <Text key="A">"A"</Text>
+                    },
+    jsx! {
+                        <Text key="B">"B"</Text>
+                    },
+                ] as Vec<Element>}>
+                {|item: Element, _| item}
+            </Static>
+        });
     app.expect(["A\nB\n", "A\nB\n"]);
     app.expect([] as [&str; 0]);
 }
@@ -378,20 +452,20 @@ jsx! {
 fn static_output_stops_accumulating_after_static_unmounts_904() {
     let app = Session::new(100, 24, true, RenderOptions { debug: true, ..RenderOptions::default() });
     app.render(jsx! {
-        <Box>
-            <Static items={vec![
-                    jsx! {
-                        <Text key="A">"A"</Text>
-                    },
-jsx! {
-                        <Text key="B">"B"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"Dynamic"</Text>
-        </Box>
-    });
+            <Box>
+                <Static items={vec![
+                        jsx! {
+                            <Text key="A">"A"</Text>
+                        },
+    jsx! {
+                            <Text key="B">"B"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"Dynamic"</Text>
+            </Box>
+        });
     app.expect(["A\nB\nDynamic", "A\nB\nDynamic"]);
     app.render(jsx! {
         <Box>
@@ -467,20 +541,20 @@ jsx! {
 fn full_static_output_is_reset_when_static_unmounts_so_stale_items_are_not_replayed() {
     let app = Session::new(100, 24, true, RenderOptions { debug: true, ..RenderOptions::default() });
     app.render(jsx! {
-        <Box>
-            <Static items={vec![
-                    jsx! {
-                        <Text key="HISTORY-A">"HISTORY-A"</Text>
-                    },
-jsx! {
-                        <Text key="HISTORY-B">"HISTORY-B"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"d1"</Text>
-        </Box>
-    });
+            <Box>
+                <Static items={vec![
+                        jsx! {
+                            <Text key="HISTORY-A">"HISTORY-A"</Text>
+                        },
+    jsx! {
+                            <Text key="HISTORY-B">"HISTORY-B"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"d1"</Text>
+            </Box>
+        });
     app.expect(["HISTORY-A\nHISTORY-B\nd1", "HISTORY-A\nHISTORY-B\nd1"]);
     app.render(jsx! {
         <Box>
@@ -556,7 +630,12 @@ fn removing_a_static_ancestor_that_is_a_direct_child_of_the_root_does_not_crash(
 /// unmounting a <Static> ancestor in screen-reader mode does not replay stale output
 #[test]
 fn unmounting_a_static_ancestor_in_screen_reader_mode_does_not_replay_stale_output() {
-    let app = Session::new(100, 24, true, RenderOptions { debug: true, is_screen_reader_enabled: Some(true), ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { debug: true, is_screen_reader_enabled: Some(true), ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box>
             <Box>
@@ -584,7 +663,12 @@ fn unmounting_a_static_ancestor_in_screen_reader_mode_does_not_replay_stale_outp
 /// unmounting a <Static> ancestor in concurrent mode does not crash
 #[test]
 fn unmounting_a_static_ancestor_in_concurrent_mode_does_not_crash() {
-    let app = Session::new(100, 24, true, RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box>
             <Box>
@@ -618,36 +702,36 @@ fn unmounting_a_static_ancestor_in_concurrent_mode_does_not_crash() {
 fn remounting_static_via_key_change_emits_the_new_items_nested_under_box() {
     let app = Session::new(100, 24, true, RenderOptions { debug: true, ..RenderOptions::default() });
     app.render(jsx! {
-        <Box>
-            <Static key="1" items={vec![
-                    jsx! {
-                        <Text key="old-A">"old-A"</Text>
-                    },
-jsx! {
-                        <Text key="old-B">"old-B"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"dynamic"</Text>
-        </Box>
-    });
+            <Box>
+                <Static key="1" items={vec![
+                        jsx! {
+                            <Text key="old-A">"old-A"</Text>
+                        },
+    jsx! {
+                            <Text key="old-B">"old-B"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"dynamic"</Text>
+            </Box>
+        });
     app.expect(["old-A\nold-B\ndynamic", "old-A\nold-B\ndynamic"]);
     app.render(jsx! {
-        <Box>
-            <Static key="2" items={vec![
-                    jsx! {
-                        <Text key="new-C">"new-C"</Text>
-                    },
-jsx! {
-                        <Text key="new-D">"new-D"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"dynamic"</Text>
-        </Box>
-    });
+            <Box>
+                <Static key="2" items={vec![
+                        jsx! {
+                            <Text key="new-C">"new-C"</Text>
+                        },
+    jsx! {
+                            <Text key="new-D">"new-D"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"dynamic"</Text>
+            </Box>
+        });
     app.expect(["new-C\nnew-D\ndynamic", "new-C\nnew-D\ndynamic"]);
     app.expect([] as [&str; 0]);
 }
@@ -657,30 +741,30 @@ jsx! {
 fn remounting_static_via_key_change_emits_the_new_items_root_level_remove_child_from_container() {
     let app = Session::new(100, 24, true, RenderOptions { debug: true, ..RenderOptions::default() });
     app.render(jsx! {
-        <Static key="1" items={vec![
-                jsx! {
-                    <Text key="old-A">"old-A"</Text>
-                },
-jsx! {
-                    <Text key="old-B">"old-B"</Text>
-                },
-            ] as Vec<Element>}>
-            {|item: Element, _| item}
-        </Static>
-    });
+            <Static key="1" items={vec![
+                    jsx! {
+                        <Text key="old-A">"old-A"</Text>
+                    },
+    jsx! {
+                        <Text key="old-B">"old-B"</Text>
+                    },
+                ] as Vec<Element>}>
+                {|item: Element, _| item}
+            </Static>
+        });
     app.expect(["old-A\nold-B\n", "old-A\nold-B\n"]);
     app.render(jsx! {
-        <Static key="2" items={vec![
-                jsx! {
-                    <Text key="new-C">"new-C"</Text>
-                },
-jsx! {
-                    <Text key="new-D">"new-D"</Text>
-                },
-            ] as Vec<Element>}>
-            {|item: Element, _| item}
-        </Static>
-    });
+            <Static key="2" items={vec![
+                    jsx! {
+                        <Text key="new-C">"new-C"</Text>
+                    },
+    jsx! {
+                        <Text key="new-D">"new-D"</Text>
+                    },
+                ] as Vec<Element>}>
+                {|item: Element, _| item}
+            </Static>
+        });
     app.expect(["new-C\nnew-D\n", "new-C\nnew-D\n"]);
     app.expect([] as [&str; 0]);
 }
@@ -706,17 +790,17 @@ fn render_only_new_items_in_static_output_on_final_render() {
     });
     app.expect(["A\n", "A\n"]);
     app.render(jsx! {
-        <Static items={vec![
-                jsx! {
-                    <Text key="A">"A"</Text>
-                },
-jsx! {
-                    <Text key="B">"B"</Text>
-                },
-            ] as Vec<Element>}>
-            {|item: Element, _| item}
-        </Static>
-    });
+            <Static items={vec![
+                    jsx! {
+                        <Text key="A">"A"</Text>
+                    },
+    jsx! {
+                        <Text key="B">"B"</Text>
+                    },
+                ] as Vec<Element>}>
+                {|item: Element, _| item}
+            </Static>
+        });
     app.expect(["A\nB\n", "A\nB\n"]);
     app.unmount();
     app.expect(["A\nB\n", "\x1b[?25h"]);
@@ -726,9 +810,12 @@ jsx! {
 /// ensure wrap-ansi doesn’t trim leading whitespace
 #[test]
 fn ensure_wrap_ansi_doesn_t_trim_leading_whitespace() {
-    let output = render_debug(100, jsx! {
-        <Text color="red">" ERROR "</Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text color="red">" ERROR "</Text>
+        },
+    );
     assert_eq!(output, "\x1b[31m ERROR \x1b[39m");
 }
 
@@ -752,7 +839,12 @@ fn replace_child_node_with_text() {
 /// alternate screen - enters on mount and exits on unmount
 #[test]
 fn alternate_screen_enters_on_mount_and_exits_on_unmount() {
-    let app = Session::new(100, 24, true, RenderOptions { alternate_screen: true, interactive: Some(true), ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { alternate_screen: true, interactive: Some(true), ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Text>"Hello"</Text>
     });
@@ -765,7 +857,12 @@ fn alternate_screen_enters_on_mount_and_exits_on_unmount() {
 /// alternate screen - cleanup() exits the alternate screen
 #[test]
 fn alternate_screen_cleanup_exits_the_alternate_screen() {
-    let app = Session::new(100, 24, true, RenderOptions { alternate_screen: true, interactive: Some(true), ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { alternate_screen: true, interactive: Some(true), ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Text>"Hello"</Text>
     });
@@ -778,7 +875,12 @@ fn alternate_screen_cleanup_exits_the_alternate_screen() {
 /// alternate screen - debug concurrent teardown restores the cursor before the first commit
 #[test]
 fn alternate_screen_debug_concurrent_teardown_restores_the_cursor_before_the_first_commit() {
-    let app = Session::new(100, 24, true, RenderOptions { alternate_screen: true, concurrent: true, debug: true, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { alternate_screen: true, concurrent: true, debug: true, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Text>"Hello"</Text>
     });
@@ -791,7 +893,12 @@ fn alternate_screen_debug_concurrent_teardown_restores_the_cursor_before_the_fir
 /// alternate screen - ignored when non-interactive
 #[test]
 fn alternate_screen_ignored_when_non_interactive() {
-    let app = Session::new(100, 24, true, RenderOptions { alternate_screen: true, interactive: Some(false), ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { alternate_screen: true, interactive: Some(false), ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Text>"Hello"</Text>
     });
@@ -804,7 +911,8 @@ fn alternate_screen_ignored_when_non_interactive() {
 /// alternate screen - disabled by default
 #[test]
 fn alternate_screen_disabled_by_default() {
-    let app = Session::new(100, 24, true, RenderOptions { interactive: Some(true), ..RenderOptions::default() });
+    let app =
+        Session::new(100, 24, true, RenderOptions { interactive: Some(true), ..RenderOptions::default() });
     app.render(jsx! {
         <Text>"Hello"</Text>
     });
@@ -817,7 +925,12 @@ fn alternate_screen_disabled_by_default() {
 /// alternate screen - content is rendered between enter and exit
 #[test]
 fn alternate_screen_content_is_rendered_between_enter_and_exit() {
-    let app = Session::new(100, 24, true, RenderOptions { alternate_screen: true, interactive: Some(true), ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { alternate_screen: true, interactive: Some(true), ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Text>"Hello"</Text>
     });
@@ -830,7 +943,8 @@ fn alternate_screen_content_is_rendered_between_enter_and_exit() {
 /// alternate screen - ignored when isTTY is false
 #[test]
 fn alternate_screen_ignored_when_is_tty_is_false() {
-    let app = Session::new(100, 24, false, RenderOptions { alternate_screen: true, ..RenderOptions::default() });
+    let app =
+        Session::new(100, 24, false, RenderOptions { alternate_screen: true, ..RenderOptions::default() });
     app.render(jsx! {
         <Text>"Hello"</Text>
     });
@@ -843,7 +957,12 @@ fn alternate_screen_ignored_when_is_tty_is_false() {
 /// alternate screen - ignored when isTTY is false even if interactive is true
 #[test]
 fn alternate_screen_ignored_when_is_tty_is_false_even_if_interactive_is_true() {
-    let app = Session::new(100, 24, false, RenderOptions { alternate_screen: true, interactive: Some(true), ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        false,
+        RenderOptions { alternate_screen: true, interactive: Some(true), ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Text>"Hello"</Text>
     });
@@ -875,137 +994,172 @@ fn reset_prop_when_it_s_removed_from_the_element() {
 /// newline
 #[test]
 fn newline() {
-    let output = render_debug(100, jsx! {
-        <Text>
-            "Hello"
-            <Newline />
-            "World"
-        </Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text>
+                "Hello"
+                <Newline />
+                "World"
+            </Text>
+        },
+    );
     assert_eq!(output, "Hello\nWorld");
 }
 
 /// multiple newlines
 #[test]
 fn multiple_newlines() {
-    let output = render_debug(100, jsx! {
-        <Text>
-            "Hello"
-            <Newline count={2} />
-            "World"
-        </Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text>
+                "Hello"
+                <Newline count={2} />
+                "World"
+            </Text>
+        },
+    );
     assert_eq!(output, "Hello\n\nWorld");
 }
 
 /// horizontal spacer
 #[test]
 fn horizontal_spacer() {
-    let output = render_debug(100, jsx! {
-        <Box width={20}>
-            <Text>"Left"</Text>
-            <Spacer />
-            <Text>"Right"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={20}>
+                <Text>"Left"</Text>
+                <Spacer />
+                <Text>"Right"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Left           Right");
 }
 
 /// vertical spacer
 #[test]
 fn vertical_spacer() {
-    let output = render_debug(100, jsx! {
-        <Box flexDirection="column" height={6}>
-            <Text>"Top"</Text>
-            <Spacer />
-            <Text>"Bottom"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box flexDirection="column" height={6}>
+                <Text>"Top"</Text>
+                <Spacer />
+                <Text>"Bottom"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Top\n\n\n\n\nBottom");
 }
 
 /// link ansi escapes are closed properly
 #[test]
 fn link_ansi_escapes_are_closed_properly() {
-    let output = render_debug(100, jsx! {
-        <Text>"\x1b]8;;https://example.com\u{7}Example\x1b]8;;\u{7}"</Text>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Text>"\x1b]8;;https://example.com\u{7}Example\x1b]8;;\u{7}"</Text>
+        },
+    );
     assert_eq!(output, "\x1b]8;;https://example.com\u{7}Example\x1b]8;;\u{7}");
 }
 
 /// text - concurrent
 #[test]
 fn text_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Text>"Hello World"</Text>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Text>"Hello World"</Text>
+        },
+    );
     assert_eq!(output, "Hello World");
 }
 
 /// multiple text nodes - concurrent
 #[test]
 fn multiple_text_nodes_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Text>
-            "Hello"
-            " World"
-        </Text>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Text>
+                "Hello"
+                " World"
+            </Text>
+        },
+    );
     assert_eq!(output, "Hello World");
 }
 
 /// wrap text - concurrent
 #[test]
 fn wrap_text_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box width={7}>
-            <Text wrap="wrap">"Hello World"</Text>
-        </Box>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Box width={7}>
+                <Text wrap="wrap">"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Hello\nWorld");
 }
 
 /// truncate text in the end - concurrent
 #[test]
 fn truncate_text_in_the_end_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box width={7}>
-            <Text wrap="truncate">"Hello World"</Text>
-        </Box>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Box width={7}>
+                <Text wrap="truncate">"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Hello …");
 }
 
 /// static output - concurrent
 #[test]
 fn static_output_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box>
-            <Static style={{ paddingBottom: 1 }} items={vec![
-                    jsx! {
-                        <Text key="A">"A"</Text>
-                    },
-jsx! {
-                        <Text key="B">"B"</Text>
-                    },
-jsx! {
-                        <Text key="C">"C"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Box marginTop={1}>
-                <Text>"X"</Text>
-            </Box>
-        </Box>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+                <Box>
+                    <Static style={{ paddingBottom: 1 }} items={vec![
+                            jsx! {
+                                <Text key="A">"A"</Text>
+                            },
+        jsx! {
+                                <Text key="B">"B"</Text>
+                            },
+        jsx! {
+                                <Text key="C">"C"</Text>
+                            },
+                        ] as Vec<Element>}>
+                        {|item: Element, _| item}
+                    </Static>
+                    <Box marginTop={1}>
+                        <Text>"X"</Text>
+                    </Box>
+                </Box>
+            },
+    );
     assert_eq!(output, "A\nB\nC\n\n\nX");
 }
 
 /// remeasure text dimensions on text change - concurrent
 #[test]
 fn remeasure_text_dimensions_on_text_change_concurrent() {
-    let app = Session::new(100, 24, true, RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box>
             <Text>"Hello"</Text>
@@ -1026,38 +1180,47 @@ fn remeasure_text_dimensions_on_text_change_concurrent() {
 /// newline - concurrent
 #[test]
 fn newline_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Text>
-            "Hello"
-            <Newline />
-            "World"
-        </Text>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Text>
+                "Hello"
+                <Newline />
+                "World"
+            </Text>
+        },
+    );
     assert_eq!(output, "Hello\nWorld");
 }
 
 /// horizontal spacer - concurrent
 #[test]
 fn horizontal_spacer_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box width={20}>
-            <Text>"Left"</Text>
-            <Spacer />
-            <Text>"Right"</Text>
-        </Box>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Box width={20}>
+                <Text>"Left"</Text>
+                <Spacer />
+                <Text>"Right"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Left           Right");
 }
 
 /// vertical spacer - concurrent
 #[test]
 fn vertical_spacer_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box flexDirection="column" height={6}>
-            <Text>"Top"</Text>
-            <Spacer />
-            <Text>"Bottom"</Text>
-        </Box>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Box flexDirection="column" height={6}>
+                <Text>"Top"</Text>
+                <Spacer />
+                <Text>"Bottom"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "Top\n\n\n\n\nBottom");
 }

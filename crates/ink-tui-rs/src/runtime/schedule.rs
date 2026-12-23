@@ -172,7 +172,7 @@ impl Runtime {
         let has_expired = lanes
             .iter()
             .any(|(index, _)| root.pending_since[index].get().is_some_and(|since| now - since >= EXPIRATION));
-        let deadline = (!is_sync && !lanes.intersects(Lanes::URGENT) && !has_expired).then(|| now + SLICE);
+        let deadline = (!is_sync && !lanes.intersects(Lanes::URGENT) && !has_expired).then_some(now + SLICE);
 
         match self.render(root, lanes, deadline) {
             Status::InProgress => {}

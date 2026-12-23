@@ -2,11 +2,15 @@
 
 use crate::support::*;
 
-
 /// runtime Static preserves 0 blank rows in debug output
 #[test]
 fn runtime_static_preserves_0_blank_rows_in_debug_output() {
-    let app = Session::new(100, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <>
             <Static items={vec![
@@ -30,7 +34,12 @@ fn runtime_static_preserves_0_blank_rows_in_debug_output() {
 /// runtime Static preserves 0 blank rows in non-interactive output
 #[test]
 fn runtime_static_preserves_0_blank_rows_in_non_interactive_output() {
-    let app = Session::new(100, 24, false, RenderOptions { interactive: Some(false), patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        false,
+        RenderOptions { interactive: Some(false), patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <>
             <Static items={vec![
@@ -56,7 +65,12 @@ fn runtime_static_preserves_0_blank_rows_in_non_interactive_output() {
 /// runtime Static preserves 1 blank rows in debug output
 #[test]
 fn runtime_static_preserves_1_blank_rows_in_debug_output() {
-    let app = Session::new(100, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <>
             <Static items={vec![
@@ -80,7 +94,12 @@ fn runtime_static_preserves_1_blank_rows_in_debug_output() {
 /// runtime Static preserves 1 blank rows in non-interactive output
 #[test]
 fn runtime_static_preserves_1_blank_rows_in_non_interactive_output() {
-    let app = Session::new(100, 24, false, RenderOptions { interactive: Some(false), patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        false,
+        RenderOptions { interactive: Some(false), patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <>
             <Static items={vec![
@@ -106,7 +125,12 @@ fn runtime_static_preserves_1_blank_rows_in_non_interactive_output() {
 /// runtime Static preserves 2 blank rows in debug output
 #[test]
 fn runtime_static_preserves_2_blank_rows_in_debug_output() {
-    let app = Session::new(100, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <>
             <Static items={vec![
@@ -130,7 +154,12 @@ fn runtime_static_preserves_2_blank_rows_in_debug_output() {
 /// runtime Static preserves 2 blank rows in non-interactive output
 #[test]
 fn runtime_static_preserves_2_blank_rows_in_non_interactive_output() {
-    let app = Session::new(100, 24, false, RenderOptions { interactive: Some(false), patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        24,
+        false,
+        RenderOptions { interactive: Some(false), patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <>
             <Static items={vec![
@@ -156,7 +185,17 @@ fn runtime_static_preserves_2_blank_rows_in_non_interactive_output() {
 /// a blank Static append survives a later live update (incremental: false)
 #[test]
 fn a_blank_static_append_survives_a_later_live_update_incremental_false() {
-    let app = Session::new(100, 8, true, RenderOptions { interactive: Some(true), incremental_rendering: false, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        8,
+        true,
+        RenderOptions {
+            interactive: Some(true),
+            incremental_rendering: false,
+            patch_console: false,
+            ..RenderOptions::default()
+        },
+    );
     app.render(jsx! {
         <>
             <Static items={vec![
@@ -173,62 +212,62 @@ fn a_blank_static_append_survives_a_later_live_update_incremental_false() {
     app.flush();
     app.expect([] as [&str; 0]);
     app.render(jsx! {
-        <>
-            <Static items={vec![
-                    jsx! {
-                        <Text key="first">"first"</Text>
-                    },
-jsx! {
-                        <Box key="blank" height={1} />
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"live"</Text>
-        </>
-    });
+            <>
+                <Static items={vec![
+                        jsx! {
+                            <Text key="first">"first"</Text>
+                        },
+    jsx! {
+                            <Box key="blank" height={1} />
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"live"</Text>
+            </>
+        });
     app.expect(["\x1b[?2026h", "\x1b[2K\x1b[1A\x1b[2K\x1b[G", "\n", "live\n", "\x1b[?2026l"]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.render(jsx! {
-        <>
-            <Static items={vec![
-                    jsx! {
-                        <Text key="first">"first"</Text>
-                    },
-jsx! {
-                        <Box key="blank" height={1} />
-                    },
-jsx! {
-                        <Text key="last">"last"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"live"</Text>
-        </>
-    });
+            <>
+                <Static items={vec![
+                        jsx! {
+                            <Text key="first">"first"</Text>
+                        },
+    jsx! {
+                            <Box key="blank" height={1} />
+                        },
+    jsx! {
+                            <Text key="last">"last"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"live"</Text>
+            </>
+        });
     app.expect(["\x1b[?2026h", "\x1b[2K\x1b[1A\x1b[2K\x1b[G", "last\n", "live\n", "\x1b[?2026l"]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.render(jsx! {
-        <>
-            <Static items={vec![
-                    jsx! {
-                        <Text key="first">"first"</Text>
-                    },
-jsx! {
-                        <Box key="blank" height={1} />
-                    },
-jsx! {
-                        <Text key="last">"last"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"updated"</Text>
-        </>
-    });
+            <>
+                <Static items={vec![
+                        jsx! {
+                            <Text key="first">"first"</Text>
+                        },
+    jsx! {
+                            <Box key="blank" height={1} />
+                        },
+    jsx! {
+                            <Text key="last">"last"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"updated"</Text>
+            </>
+        });
     app.expect(["\x1b[?2026h", "\x1b[2K\x1b[1A\x1b[2K\x1b[Gupdated\n", "\x1b[?2026l"]);
     app.flush();
     app.expect([] as [&str; 0]);
@@ -241,7 +280,17 @@ jsx! {
 /// a blank Static append survives a later live update (incremental: true)
 #[test]
 fn a_blank_static_append_survives_a_later_live_update_incremental_true() {
-    let app = Session::new(100, 8, true, RenderOptions { interactive: Some(true), incremental_rendering: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        8,
+        true,
+        RenderOptions {
+            interactive: Some(true),
+            incremental_rendering: true,
+            patch_console: false,
+            ..RenderOptions::default()
+        },
+    );
     app.render(jsx! {
         <>
             <Static items={vec![
@@ -258,62 +307,62 @@ fn a_blank_static_append_survives_a_later_live_update_incremental_true() {
     app.flush();
     app.expect([] as [&str; 0]);
     app.render(jsx! {
-        <>
-            <Static items={vec![
-                    jsx! {
-                        <Text key="first">"first"</Text>
-                    },
-jsx! {
-                        <Box key="blank" height={1} />
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"live"</Text>
-        </>
-    });
+            <>
+                <Static items={vec![
+                        jsx! {
+                            <Text key="first">"first"</Text>
+                        },
+    jsx! {
+                            <Box key="blank" height={1} />
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"live"</Text>
+            </>
+        });
     app.expect(["\x1b[?2026h", "\x1b[2K\x1b[1A\x1b[2K\x1b[G", "\n", "live\n", "\x1b[?2026l"]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.render(jsx! {
-        <>
-            <Static items={vec![
-                    jsx! {
-                        <Text key="first">"first"</Text>
-                    },
-jsx! {
-                        <Box key="blank" height={1} />
-                    },
-jsx! {
-                        <Text key="last">"last"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"live"</Text>
-        </>
-    });
+            <>
+                <Static items={vec![
+                        jsx! {
+                            <Text key="first">"first"</Text>
+                        },
+    jsx! {
+                            <Box key="blank" height={1} />
+                        },
+    jsx! {
+                            <Text key="last">"last"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"live"</Text>
+            </>
+        });
     app.expect(["\x1b[?2026h", "\x1b[2K\x1b[1A\x1b[2K\x1b[G", "last\n", "live\n", "\x1b[?2026l"]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.render(jsx! {
-        <>
-            <Static items={vec![
-                    jsx! {
-                        <Text key="first">"first"</Text>
-                    },
-jsx! {
-                        <Box key="blank" height={1} />
-                    },
-jsx! {
-                        <Text key="last">"last"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"updated"</Text>
-        </>
-    });
+            <>
+                <Static items={vec![
+                        jsx! {
+                            <Text key="first">"first"</Text>
+                        },
+    jsx! {
+                            <Box key="blank" height={1} />
+                        },
+    jsx! {
+                            <Text key="last">"last"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+                <Text>"updated"</Text>
+            </>
+        });
     app.expect(["\x1b[?2026h", "\x1b[1A\x1b[1G\x1b[Kupdated\n", "\x1b[?2026l"]);
     app.flush();
     app.expect([] as [&str; 0]);

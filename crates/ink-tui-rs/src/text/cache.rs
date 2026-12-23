@@ -85,3 +85,20 @@ impl<K: Hash + Eq, V: Clone> LruCache<K, V> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn forgets_what_was_not_used_for_a_while() {
+        let mut cache: LruCache<usize, usize> = LruCache::new(10);
+        for key in 0..100 {
+            cache.insert(key, key * 2);
+            assert_eq!(cache.get(&0), Some(0), "used all the time");
+        }
+        assert_eq!(cache.get(&99), Some(198));
+        assert_eq!(cache.get(&50), None);
+        assert!(cache.young.len() + cache.old.len() <= 20);
+    }
+}

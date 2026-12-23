@@ -2,7 +2,6 @@
 
 use crate::internals::*;
 
-
 /// measure single word
 #[test]
 fn measure_single_word() {

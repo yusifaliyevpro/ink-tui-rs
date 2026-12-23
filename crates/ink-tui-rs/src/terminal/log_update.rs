@@ -104,7 +104,7 @@ impl LogUpdate {
             } else {
                 let mut out = return_to_bottom_prefix(was_shown, state.line_count, previous);
                 if self.options.is_incremental && text != "\n" && !state.output.is_empty() {
-                    let columns_for_diff = Some(columns).filter(|_| columns == previous_columns);
+                    let columns_for_diff = (columns == previous_columns).then_some(columns);
                     push_changes(&mut out, &state.output, text, columns_for_diff);
                 } else {
                     out += &erase_lines(state.line_count);

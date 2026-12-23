@@ -68,7 +68,7 @@ fn borders_can_be_custom_objects() {
 
 #[test]
 fn conditions_loops_and_matches_are_children() {
-    let items = vec!["a", "b", "c"];
+    let items: Vec<&str> = "a b c".split(' ').collect();
     let selected: Option<&str> = Some("b");
     let element = jsx! {
         <Box flexDirection="column">

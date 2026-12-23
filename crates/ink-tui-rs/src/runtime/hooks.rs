@@ -539,10 +539,10 @@ pub fn use_ref<T: 'static>(initial: T) -> Ref<T> {
 /// Cache the result of a calculation until `deps` change.
 pub fn use_memo<T: Clone + 'static, D: PartialEq + 'static>(calculate: impl FnOnce() -> T, deps: D) -> T {
     let hook = runtime().use_hook(|slot| {
-        if let Some(Hook::Memo { value, deps: previous }) = &slot.previous {
-            if previous.downcast_ref::<D>() == Some(&deps) {
-                return Hook::Memo { value: Rc::clone(value), deps: Rc::clone(previous) };
-            }
+        if let Some(Hook::Memo { value, deps: previous }) = &slot.previous
+            && previous.downcast_ref::<D>() == Some(&deps)
+        {
+            return Hook::Memo { value: Rc::clone(value), deps: Rc::clone(previous) };
         }
         Hook::Memo { value: Rc::new(calculate()), deps: Rc::new(deps) }
     });

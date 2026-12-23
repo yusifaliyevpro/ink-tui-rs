@@ -2,362 +2,454 @@
 
 use crate::support::*;
 
-
 /// render simple text
 #[test]
 fn render_simple_text() {
-    let output = render_plain(jsx! {
-        <Text>"Hello World"</Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text>"Hello World"</Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Hello World");
 }
 
 /// skip Static content inside a hidden ancestor
 #[test]
 fn skip_static_content_inside_a_hidden_ancestor() {
-    let output = render_plain(jsx! {
-        <>
-            <Box display="none">
-                <Static items={vec![
-                        jsx! {
-                            <Box key="Hidden" borderStyle="single">
-                                <Text>"Hidden"</Text>
-                            </Box>
-                        },
-                    ] as Vec<Element>}>
-                    {|item: Element, _| item}
-                </Static>
-            </Box>
-            <Text>"Visible"</Text>
-        </>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <>
+                <Box display="none">
+                    <Static items={vec![
+                            jsx! {
+                                <Box key="Hidden" borderStyle="single">
+                                    <Text>"Hidden"</Text>
+                                </Box>
+                            },
+                        ] as Vec<Element>}>
+                        {|item: Element, _| item}
+                    </Static>
+                </Box>
+                <Text>"Visible"</Text>
+            </>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Visible");
 }
 
 /// render text with variable
 #[test]
 fn render_text_with_variable() {
-    let output = render_plain(jsx! {
-        <Text>
-            "Count: "
-            {42}
-        </Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text>
+                "Count: "
+                {42}
+            </Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Count: 42");
 }
 
 /// render nested text components
 #[test]
 fn render_nested_text_components() {
-    let output = render_plain(jsx! {
-        <Text>
-            "Hello "
-            <Text>"World"</Text>
-        </Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text>
+                "Hello "
+                <Text>"World"</Text>
+            </Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Hello World");
 }
 
 /// render empty fragment
 #[test]
 fn render_empty_fragment() {
-    let output = render_plain(jsx! {
-        <></>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <></>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "");
 }
 
 /// render null children
 #[test]
 fn render_null_children() {
-    let output = render_plain(jsx! {
-        <Text />
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text />
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "");
 }
 
 /// render box with padding
 #[test]
 fn render_box_with_padding() {
-    let output = render_plain(jsx! {
-        <Box paddingLeft={2}>
-            <Text>"Padded"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box paddingLeft={2}>
+                <Text>"Padded"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "  Padded");
 }
 
 /// render box with flex direction row
 #[test]
 fn render_box_with_flex_direction_row() {
-    let output = render_plain(jsx! {
-        <Box>
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-            <Text>"C"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box>
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+                <Text>"C"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "ABC");
 }
 
 /// render box with flex direction column
 #[test]
 fn render_box_with_flex_direction_column() {
-    let output = render_plain(jsx! {
-        <Box flexDirection="column">
-            <Text>"Line 1"</Text>
-            <Text>"Line 2"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box flexDirection="column">
+                <Text>"Line 1"</Text>
+                <Text>"Line 2"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Line 1\nLine 2");
 }
 
 /// render margin
 #[test]
 fn render_margin() {
-    let output = render_plain(jsx! {
-        <Box marginLeft={2}>
-            <Text>"Margined"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box marginLeft={2}>
+                <Text>"Margined"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "  Margined");
 }
 
 /// render gap between items
 #[test]
 fn render_gap_between_items() {
-    let output = render_plain(jsx! {
-        <Box gap={1}>
-            <Text>"A"</Text>
-            <Text>"B"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box gap={1}>
+                <Text>"A"</Text>
+                <Text>"B"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "A B");
 }
 
 /// render box with fixed width and height
 #[test]
 fn render_box_with_fixed_width_and_height() {
-    let output = render_plain(jsx! {
-        <Box width={10} height={3}>
-            <Text>"Hi"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box width={10} height={3}>
+                <Text>"Hi"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Hi\n\n");
 }
 
 /// render spacer pushes content apart
 #[test]
 fn render_spacer_pushes_content_apart() {
-    let output = render_plain(jsx! {
-        <Box width={20}>
-            <Text>"Left"</Text>
-            <Spacer />
-            <Text>"Right"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box width={20}>
+                <Text>"Left"</Text>
+                <Spacer />
+                <Text>"Right"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Left           Right");
 }
 
 /// render newline inserts blank line
 #[test]
 fn render_newline_inserts_blank_line() {
-    let output = render_plain(jsx! {
-        <Box flexDirection="column">
-            <Text>"Above"</Text>
-            <Newline />
-            <Text>"Below"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box flexDirection="column">
+                <Text>"Above"</Text>
+                <Newline />
+                <Text>"Below"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Above\n\n\nBelow");
 }
 
 /// render box with border
 #[test]
 fn render_box_with_border() {
-    let output = render_plain(jsx! {
-        <Box borderStyle="single" width={20}>
-            <Text>"Bordered"</Text>
-        </Box>
-    }, 20);
+    let output = render_plain(
+        jsx! {
+            <Box borderStyle="single" width={20}>
+                <Text>"Bordered"</Text>
+            </Box>
+        },
+        20,
+    );
     assert_eq!(output.unwrap(), "┌──────────────────┐\n│Bordered          │\n└──────────────────┘");
 }
 
 /// render colored text
 #[test]
 fn render_colored_text() {
-    let output = render_plain(jsx! {
-        <Text color="green">"Green"</Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text color="green">"Green"</Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "\x1b[32mGreen\x1b[39m");
 }
 
 /// render bold text
 #[test]
 fn render_bold_text() {
-    let output = render_plain(jsx! {
-        <Text bold>"Bold"</Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text bold>"Bold"</Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "\x1b[1mBold\x1b[22m");
 }
 
 /// render text with wrap
 #[test]
 fn render_text_with_wrap() {
-    let output = render_plain(jsx! {
-        <Box width={7}>
-            <Text wrap="wrap">"Hello World"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box width={7}>
+                <Text wrap="wrap">"Hello World"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Hello\nWorld");
 }
 
 /// render text with truncate
 #[test]
 fn render_text_with_truncate() {
-    let output = render_plain(jsx! {
-        <Box width={7}>
-            <Text wrap="truncate">"Hello World"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Box width={7}>
+                <Text wrap="truncate">"Hello World"</Text>
+            </Box>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Hello …");
 }
 
 /// default columns is 80
 #[test]
 fn default_columns_is_80() {
-    let output = render_plain(jsx! {
-        <Text>"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"</Text>
-    }, 80);
-    assert_eq!(output.unwrap(), "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAA");
+    let output = render_plain(
+        jsx! {
+            <Text>"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"</Text>
+        },
+        80,
+    );
+    assert_eq!(
+        output.unwrap(),
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAA"
+    );
 }
 
 /// custom columns option
 #[test]
 fn custom_columns_option() {
-    let output = render_plain(jsx! {
-        <Text>"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"</Text>
-    }, 30);
+    let output = render_plain(
+        jsx! {
+            <Text>"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"</Text>
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAA");
 }
 
 /// render Static component with items
 #[test]
 fn render_static_component_with_items() {
-    let output = render_plain(jsx! {
-        <Box flexDirection="column">
-            <Static items={vec![
-                    jsx! {
-                        <Text key="A">"A"</Text>
-                    },
-jsx! {
-                        <Text key="B">"B"</Text>
-                    },
-jsx! {
-                        <Text key="C">"C"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"Dynamic"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+                <Box flexDirection="column">
+                    <Static items={vec![
+                            jsx! {
+                                <Text key="A">"A"</Text>
+                            },
+        jsx! {
+                                <Text key="B">"B"</Text>
+                            },
+        jsx! {
+                                <Text key="C">"C"</Text>
+                            },
+                        ] as Vec<Element>}>
+                        {|item: Element, _| item}
+                    </Static>
+                    <Text>"Dynamic"</Text>
+                </Box>
+            },
+        80,
+    );
     assert_eq!(output.unwrap(), "A\nB\nC\nDynamic");
 }
 
 /// Static preserves its margins and all items
 #[test]
 fn static_preserves_its_margins_and_all_items() {
-    let output = render_plain(jsx! {
-        <Static style={{ marginTop: 1, marginBottom: 1, marginLeft: 2 }} items={vec![
-                jsx! {
-                    <Text key="A">"A"</Text>
-                },
-jsx! {
-                    <Text key="B">"B"</Text>
-                },
-            ] as Vec<Element>}>
-            {|item: Element, _| item}
-        </Static>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+                <Static style={{ marginTop: 1, marginBottom: 1, marginLeft: 2 }} items={vec![
+                        jsx! {
+                            <Text key="A">"A"</Text>
+                        },
+        jsx! {
+                            <Text key="B">"B"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+            },
+        80,
+    );
     assert_eq!(output.unwrap(), "\n  A\n  B\n");
 }
 
 /// render static-only output has no trailing newline
 #[test]
 fn render_static_only_output_has_no_trailing_newline() {
-    let output = render_plain(jsx! {
-        <Static items={vec![
-                jsx! {
-                    <Text key="A">"A"</Text>
-                },
-jsx! {
-                    <Text key="B">"B"</Text>
-                },
-            ] as Vec<Element>}>
-            {|item: Element, _| item}
-        </Static>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+                <Static items={vec![
+                        jsx! {
+                            <Text key="A">"A"</Text>
+                        },
+        jsx! {
+                            <Text key="B">"B"</Text>
+                        },
+                    ] as Vec<Element>}>
+                    {|item: Element, _| item}
+                </Static>
+            },
+        80,
+    );
     assert_eq!(output.unwrap(), "A\nB");
 }
 
 /// render static + dynamic output has exactly one newline between parts
 #[test]
 fn render_static_dynamic_output_has_exactly_one_newline_between_parts() {
-    let output = render_plain(jsx! {
-        <Box flexDirection="column">
-            <Static items={vec![
-                    jsx! {
-                        <Text key="A">"A"</Text>
-                    },
-jsx! {
-                        <Text key="B">"B"</Text>
-                    },
-                ] as Vec<Element>}>
-                {|item: Element, _| item}
-            </Static>
-            <Text>"Dynamic"</Text>
-        </Box>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+                <Box flexDirection="column">
+                    <Static items={vec![
+                            jsx! {
+                                <Text key="A">"A"</Text>
+                            },
+        jsx! {
+                                <Text key="B">"B"</Text>
+                            },
+                        ] as Vec<Element>}>
+                        {|item: Element, _| item}
+                    </Static>
+                    <Text>"Dynamic"</Text>
+                </Box>
+            },
+        80,
+    );
     assert_eq!(output.unwrap(), "A\nB\nDynamic");
 }
 
 /// text outside Text component throws
 #[test]
 fn text_outside_text_component_throws() {
-    let output = render_plain(jsx! {
-        <Box>"raw text"</Box>
-    }, 80);
-    assert_eq!(output.unwrap_err().to_string(), "Text string \"raw text\" must be rendered inside <Text> component");
+    let output = render_plain(
+        jsx! {
+            <Box>"raw text"</Box>
+        },
+        80,
+    );
+    assert_eq!(
+        output.unwrap_err().to_string(),
+        "Text string \"raw text\" must be rendered inside <Text> component"
+    );
 }
 
 /// can be called multiple times independently
 #[test]
 fn can_be_called_multiple_times_independently() {
-    let output = render_plain(jsx! {
-        <Text>"First"</Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text>"First"</Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "First");
-    let output = render_plain(jsx! {
-        <Text>"Second"</Text>
-    }, 80);
+    let output = render_plain(
+        jsx! {
+            <Text>"Second"</Text>
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), "Second");
 }
 
 /// render deeply nested component tree
 #[test]
 fn render_deeply_nested_component_tree() {
-    let output = render_plain(jsx! {
-        <Box flexDirection="column">
-            <Box paddingLeft={1}>
-                <Box>
-                    <Text bold>
-                        "Nested "
-                        <Text color="green">"deep"</Text>
-                    </Text>
+    let output = render_plain(
+        jsx! {
+            <Box flexDirection="column">
+                <Box paddingLeft={1}>
+                    <Box>
+                        <Text bold>
+                            "Nested "
+                            <Text color="green">"deep"</Text>
+                        </Text>
+                    </Box>
                 </Box>
             </Box>
-        </Box>
-    }, 80);
+        },
+        80,
+    );
     assert_eq!(output.unwrap(), " \x1b[1mNested \x1b[32mdeep\x1b[39m\x1b[22m");
 }

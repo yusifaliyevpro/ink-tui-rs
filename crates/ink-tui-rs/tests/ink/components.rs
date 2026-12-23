@@ -340,7 +340,7 @@ fn counts_without_redrawing(stdout: Rc<TestStdout>, interactive: Option<bool>) {
     wait(200);
     app.unmount();
     app.wait_until_exit().unwrap();
-    assert_eq!(app.stdout.output(), if app.stdout.is_tty() { "Count: 3\n" } else { "Count: 3\n" });
+    assert_eq!(app.stdout.output(), "Count: 3\n");
 }
 
 #[test]

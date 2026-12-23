@@ -2,29 +2,34 @@
 
 use crate::support::*;
 
-
 /// padding
 #[test]
 fn padding() {
-    let output = render_debug(100, jsx! {
-        <Box padding={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box padding={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\n  X\n\n");
 }
 
 /// padding X
 #[test]
 fn padding_x() {
-    let output = render_debug(100, jsx! {
-        <Box>
-            <Box paddingX={2}>
-                <Text>"X"</Text>
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box>
+                <Box paddingX={2}>
+                    <Text>"X"</Text>
+                </Box>
+                <Text>"Y"</Text>
             </Box>
-            <Text>"Y"</Text>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "  X  Y");
 }
 
@@ -88,149 +93,188 @@ fn removing_padding_x_restores_padding_on_rerender() {
 /// padding Y
 #[test]
 fn padding_y() {
-    let output = render_debug(100, jsx! {
-        <Box paddingY={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box paddingY={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\nX\n\n");
 }
 
 /// padding top
 #[test]
 fn padding_top() {
-    let output = render_debug(100, jsx! {
-        <Box paddingTop={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box paddingTop={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\nX");
 }
 
 /// padding bottom
 #[test]
 fn padding_bottom() {
-    let output = render_debug(100, jsx! {
-        <Box paddingBottom={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box paddingBottom={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "X\n\n");
 }
 
 /// padding left
 #[test]
 fn padding_left() {
-    let output = render_debug(100, jsx! {
-        <Box paddingLeft={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box paddingLeft={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "  X");
 }
 
 /// padding right
 #[test]
 fn padding_right() {
-    let output = render_debug(100, jsx! {
-        <Box>
-            <Box paddingRight={2}>
-                <Text>"X"</Text>
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box>
+                <Box paddingRight={2}>
+                    <Text>"X"</Text>
+                </Box>
+                <Text>"Y"</Text>
             </Box>
-            <Text>"Y"</Text>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "X  Y");
 }
 
 /// nested padding
 #[test]
 fn nested_padding() {
-    let output = render_debug(100, jsx! {
-        <Box padding={2}>
+    let output = render_debug(
+        100,
+        jsx! {
             <Box padding={2}>
-                <Text>"X"</Text>
+                <Box padding={2}>
+                    <Text>"X"</Text>
+                </Box>
             </Box>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "\n\n\n\n    X\n\n\n\n");
 }
 
 /// padding with multiline string
 #[test]
 fn padding_with_multiline_string() {
-    let output = render_debug(100, jsx! {
-        <Box padding={2}>
-            <Text>"A\nB"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box padding={2}>
+                <Text>"A\nB"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\n  A\n  B\n\n");
 }
 
 /// apply padding to text with newlines
 #[test]
 fn apply_padding_to_text_with_newlines() {
-    let output = render_debug(100, jsx! {
-        <Box padding={1}>
-            <Text>
-                "Hello"
-                "\n"
-                "World"
-            </Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box padding={1}>
+                <Text>
+                    "Hello"
+                    "\n"
+                    "World"
+                </Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n Hello\n World\n");
 }
 
 /// apply padding to wrapped text
 #[test]
 fn apply_padding_to_wrapped_text() {
-    let output = render_debug(100, jsx! {
-        <Box padding={1} width={5}>
-            <Text>"Hello World"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box padding={1} width={5}>
+                <Text>"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n Hel\n lo\n Wor\n ld\n");
 }
 
 /// text wrapping respects paddingX with flexGrow
 #[test]
 fn text_wrapping_respects_padding_x_with_flex_grow() {
-    let output = render_debug(100, jsx! {
-        <Box width={40} borderStyle="round">
-            <Box paddingX={2}>
-                <Box marginLeft={2}>
-                    <Text>"•"</Text>
-                    <Box flexGrow={1} marginLeft={1}>
-                        <Text>"Lorem ipsum dolor sit amet, consectetur adipiscing elit"</Text>
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box width={40} borderStyle="round">
+                <Box paddingX={2}>
+                    <Box marginLeft={2}>
+                        <Text>"•"</Text>
+                        <Box flexGrow={1} marginLeft={1}>
+                            <Text>"Lorem ipsum dolor sit amet, consectetur adipiscing elit"</Text>
+                        </Box>
                     </Box>
                 </Box>
             </Box>
-        </Box>
-    });
-    assert_eq!(output, "╭──────────────────────────────────────╮\n│    • Lorem ipsum dolor sit amet,     │\n│      consectetur adipiscing elit     │\n╰──────────────────────────────────────╯");
+        },
+    );
+    assert_eq!(
+        output,
+        "╭──────────────────────────────────────╮\n│    • Lorem ipsum dolor sit amet,     │\n│      consectetur adipiscing elit     │\n╰──────────────────────────────────────╯"
+    );
 }
 
 /// padding - concurrent
 #[test]
 fn padding_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box padding={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Box padding={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\n  X\n\n");
 }
 
 /// nested padding - concurrent
 #[test]
 fn nested_padding_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box padding={2}>
+    let output = render_concurrent(
+        100,
+        jsx! {
             <Box padding={2}>
-                <Text>"X"</Text>
+                <Box padding={2}>
+                    <Text>"X"</Text>
+                </Box>
             </Box>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "\n\n\n\n    X\n\n\n\n");
 }

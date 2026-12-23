@@ -2,29 +2,34 @@
 
 use crate::support::*;
 
-
 /// margin
 #[test]
 fn margin() {
-    let output = render_debug(100, jsx! {
-        <Box margin={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box margin={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\n  X\n\n");
 }
 
 /// margin X
 #[test]
 fn margin_x() {
-    let output = render_debug(100, jsx! {
-        <Box>
-            <Box marginX={2}>
-                <Text>"X"</Text>
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box>
+                <Box marginX={2}>
+                    <Text>"X"</Text>
+                </Box>
+                <Text>"Y"</Text>
             </Box>
-            <Text>"Y"</Text>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "  X  Y");
 }
 
@@ -67,144 +72,180 @@ fn removing_margin_left_restores_margin_x_on_rerender() {
 /// margin Y
 #[test]
 fn margin_y() {
-    let output = render_debug(100, jsx! {
-        <Box marginY={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box marginY={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\nX\n\n");
 }
 
 /// margin top
 #[test]
 fn margin_top() {
-    let output = render_debug(100, jsx! {
-        <Box marginTop={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box marginTop={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\nX");
 }
 
 /// margin bottom
 #[test]
 fn margin_bottom() {
-    let output = render_debug(100, jsx! {
-        <Box marginBottom={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box marginBottom={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "X\n\n");
 }
 
 /// margin left
 #[test]
 fn margin_left() {
-    let output = render_debug(100, jsx! {
-        <Box marginLeft={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box marginLeft={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "  X");
 }
 
 /// margin right
 #[test]
 fn margin_right() {
-    let output = render_debug(100, jsx! {
-        <Box>
-            <Box marginRight={2}>
-                <Text>"X"</Text>
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box>
+                <Box marginRight={2}>
+                    <Text>"X"</Text>
+                </Box>
+                <Text>"Y"</Text>
             </Box>
-            <Text>"Y"</Text>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "X  Y");
 }
 
 /// nested margin
 #[test]
 fn nested_margin() {
-    let output = render_debug(100, jsx! {
-        <Box margin={2}>
+    let output = render_debug(
+        100,
+        jsx! {
             <Box margin={2}>
-                <Text>"X"</Text>
+                <Box margin={2}>
+                    <Text>"X"</Text>
+                </Box>
             </Box>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "\n\n\n\n    X\n\n\n\n");
 }
 
 /// margin with multiline string
 #[test]
 fn margin_with_multiline_string() {
-    let output = render_debug(100, jsx! {
-        <Box margin={2}>
-            <Text>"A\nB"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box margin={2}>
+                <Text>"A\nB"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\n  A\n  B\n\n");
 }
 
 /// apply margin to text with newlines
 #[test]
 fn apply_margin_to_text_with_newlines() {
-    let output = render_debug(100, jsx! {
-        <Box margin={1}>
-            <Text>
-                "Hello"
-                "\n"
-                "World"
-            </Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box margin={1}>
+                <Text>
+                    "Hello"
+                    "\n"
+                    "World"
+                </Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n Hello\n World\n");
 }
 
 /// apply margin to wrapped text
 #[test]
 fn apply_margin_to_wrapped_text() {
-    let output = render_debug(100, jsx! {
-        <Box margin={1} width={6}>
-            <Text>"Hello World"</Text>
-        </Box>
-    });
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box margin={1} width={6}>
+                <Text>"Hello World"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n Hello\n World\n");
 }
 
 /// negative margin top with multiline string
 #[test]
 fn negative_margin_top_with_multiline_string() {
-    let output = render_debug(100, jsx! {
-        <Box flexDirection="column">
-            <Box marginTop={-1} flexDirection="column">
-                <Text>"Line 1\nLine 2\nLine 3"</Text>
+    let output = render_debug(
+        100,
+        jsx! {
+            <Box flexDirection="column">
+                <Box marginTop={-1} flexDirection="column">
+                    <Text>"Line 1\nLine 2\nLine 3"</Text>
+                </Box>
             </Box>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "Line 2\nLine 3");
 }
 
 /// margin - concurrent
 #[test]
 fn margin_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box margin={2}>
-            <Text>"X"</Text>
-        </Box>
-    });
+    let output = render_concurrent(
+        100,
+        jsx! {
+            <Box margin={2}>
+                <Text>"X"</Text>
+            </Box>
+        },
+    );
     assert_eq!(output, "\n\n  X\n\n");
 }
 
 /// nested margin - concurrent
 #[test]
 fn nested_margin_concurrent() {
-    let output = render_concurrent(100, jsx! {
-        <Box margin={2}>
+    let output = render_concurrent(
+        100,
+        jsx! {
             <Box margin={2}>
-                <Text>"X"</Text>
+                <Box margin={2}>
+                    <Text>"X"</Text>
+                </Box>
             </Box>
-        </Box>
-    });
+        },
+    );
     assert_eq!(output, "\n\n\n\n    X\n\n\n\n");
 }

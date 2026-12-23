@@ -2,62 +2,77 @@
 
 use crate::internals::*;
 
-
 /// skips an unchanged left region
 #[test]
 fn skips_an_unchanged_left_region() {
-    assert_eq!(line_update("UNCHANGED LEFT      Counter: 0", "UNCHANGED LEFT      Counter: 1", Some(60)), "\x1b[30G\x1b[K1");
+    assert_eq!(
+        line_update("UNCHANGED LEFT      Counter: 0", "UNCHANGED LEFT      Counter: 1", Some(60)),
+        "\x1b[30G\x1b[K1"
+    );
 }
 
 /// replays nested styles and extended colors at the changed column
 #[test]
 fn replays_nested_styles_and_extended_colors_at_the_changed_column() {
-    assert_eq!(line_update("\x1b[1m\x1b[38;2;10;20;30munchanged \x1b[22m\x1b[48;5;100mleft 0\x1b[49m\x1b[39m", "\x1b[1m\x1b[38;2;10;20;30munchanged \x1b[22m\x1b[48;5;100mleft 1\x1b[49m\x1b[39m", Some(80)), "\x1b[16G\x1b[K\x1b[1m\x1b[38;2;10;20;30m\x1b[22m\x1b[48;5;100m1\x1b[49m\x1b[39m");
+    assert_eq!(
+        line_update(
+            "\x1b[1m\x1b[38;2;10;20;30munchanged \x1b[22m\x1b[48;5;100mleft 0\x1b[49m\x1b[39m",
+            "\x1b[1m\x1b[38;2;10;20;30munchanged \x1b[22m\x1b[48;5;100mleft 1\x1b[49m\x1b[39m",
+            Some(80)
+        ),
+        "\x1b[16G\x1b[K\x1b[1m\x1b[38;2;10;20;30m\x1b[22m\x1b[48;5;100m1\x1b[49m\x1b[39m"
+    );
 }
 
 /// style-only changes repaint the affected text
 #[test]
 fn style_only_changes_repaint_the_affected_text() {
-    assert_eq!(line_update("unchanged \x1b[31mword\x1b[39m", "unchanged \x1b[32mword\x1b[39m", Some(80)), "\x1b[11G\x1b[K\x1b[32mword\x1b[39m");
+    assert_eq!(
+        line_update("unchanged \x1b[31mword\x1b[39m", "unchanged \x1b[32mword\x1b[39m", Some(80)),
+        "\x1b[11G\x1b[K\x1b[32mword\x1b[39m"
+    );
 }
 
 /// does not confuse different parameters inside an SGR sequence
 #[test]
 fn does_not_confuse_different_parameters_inside_an_sgr_sequence() {
-    assert_eq!(line_update("unchanged \x1b[38;2;10;20;30mword", "unchanged \x1b[38;2;10;20;31mword", Some(80)), "\x1b[11G\x1b[K\x1b[38;2;10;20;31mword");
+    assert_eq!(
+        line_update("unchanged \x1b[38;2;10;20;30mword", "unchanged \x1b[38;2;10;20;31mword", Some(80)),
+        "\x1b[11G\x1b[K\x1b[38;2;10;20;31mword"
+    );
 }
 
-/// measures unchanged graphemes in terminal cells: 界面 
+/// measures unchanged graphemes in terminal cells: 界面
 #[test]
 fn measures_unchanged_graphemes_in_terminal_cells() {
     assert_eq!(line_update("界面 old", "界面 new", Some(80)), "\x1b[6G\x1b[Knew");
 }
 
-/// measures unchanged graphemes in terminal cells: 👩‍💻 
+/// measures unchanged graphemes in terminal cells: 👩‍💻
 #[test]
 fn measures_unchanged_graphemes_in_terminal_cells_2() {
     assert_eq!(line_update("👩\u{200d}💻 old", "👩\u{200d}💻 new", Some(80)), "\x1b[4G\x1b[Knew");
 }
 
-/// measures unchanged graphemes in terminal cells: 🇨🇳 
+/// measures unchanged graphemes in terminal cells: 🇨🇳
 #[test]
 fn measures_unchanged_graphemes_in_terminal_cells_3() {
     assert_eq!(line_update("🇨🇳 old", "🇨🇳 new", Some(80)), "\x1b[4G\x1b[Knew");
 }
 
-/// measures unchanged graphemes in terminal cells: 👍🏽 
+/// measures unchanged graphemes in terminal cells: 👍🏽
 #[test]
 fn measures_unchanged_graphemes_in_terminal_cells_4() {
     assert_eq!(line_update("👍🏽 old", "👍🏽 new", Some(80)), "\x1b[4G\x1b[Knew");
 }
 
-/// measures unchanged graphemes in terminal cells: é 
+/// measures unchanged graphemes in terminal cells: é
 #[test]
 fn measures_unchanged_graphemes_in_terminal_cells_e() {
     assert_eq!(line_update("e\u{301} old", "e\u{301} new", Some(80)), "\x1b[3G\x1b[Knew");
 }
 
-/// measures unchanged graphemes in terminal cells: 1️⃣ 
+/// measures unchanged graphemes in terminal cells: 1️⃣
 #[test]
 fn measures_unchanged_graphemes_in_terminal_cells_1() {
     assert_eq!(line_update("1\u{fe0f}\u{20e3} old", "1\u{fe0f}\u{20e3} new", Some(80)), "\x1b[4G\x1b[Knew");
@@ -78,7 +93,10 @@ fn repaints_a_changed_grapheme_as_a_whole_e_e_2() {
 /// repaints a changed grapheme as a whole: 👩‍💻 -> 👩‍🔬
 #[test]
 fn repaints_a_changed_grapheme_as_a_whole() {
-    assert_eq!(line_update("unchanged 👩\u{200d}💻", "unchanged 👩\u{200d}🔬", Some(80)), "\x1b[11G\x1b[K👩\u{200d}🔬");
+    assert_eq!(
+        line_update("unchanged 👩\u{200d}💻", "unchanged 👩\u{200d}🔬", Some(80)),
+        "\x1b[11G\x1b[K👩\u{200d}🔬"
+    );
 }
 
 /// repaints a changed grapheme as a whole: 👍🏽 -> 👍🏻
@@ -96,13 +114,19 @@ fn repaints_a_changed_grapheme_as_a_whole_3() {
 /// keeps a grapheme intact when SGR occurs inside it
 #[test]
 fn keeps_a_grapheme_intact_when_sgr_occurs_inside_it() {
-    assert_eq!(line_update("unchanged e\x1b[31m\u{301}", "unchanged e\x1b[32m\u{301}", Some(80)), "\x1b[11G\x1b[Ke\x1b[32m\u{301}");
+    assert_eq!(
+        line_update("unchanged e\x1b[31m\u{301}", "unchanged e\x1b[32m\u{301}", Some(80)),
+        "\x1b[11G\x1b[Ke\x1b[32m\u{301}"
+    );
 }
 
 /// retains trailing resets when shortening a styled line
 #[test]
 fn retains_trailing_resets_when_shortening_a_styled_line() {
-    assert_eq!(line_update("\x1b[31munchanged longer\x1b[39m", "\x1b[31munchanged\x1b[39m", Some(80)), "\x1b[10G\x1b[K\x1b[31m\x1b[39m");
+    assert_eq!(
+        line_update("\x1b[31munchanged longer\x1b[39m", "\x1b[31munchanged\x1b[39m", Some(80)),
+        "\x1b[10G\x1b[K\x1b[31m\x1b[39m"
+    );
 }
 
 /// falls back for unsupported control "\t"
@@ -122,43 +146,74 @@ fn falls_back_for_unsupported_control_r() {
 /// falls back for unsupported control "\b"
 #[test]
 fn falls_back_for_unsupported_control_b() {
-    assert_eq!(line_update("unchanged \u{8}old", "unchanged \u{8}new", Some(80)), "\x1b[1G\x1b[Kunchanged \u{8}new");
+    assert_eq!(
+        line_update("unchanged \u{8}old", "unchanged \u{8}new", Some(80)),
+        "\x1b[1G\x1b[Kunchanged \u{8}new"
+    );
     assert_eq!(line_update("unchanged \u{8}old", "unchanged new", Some(80)), "\x1b[1G\x1b[Kunchanged new");
 }
 
 /// falls back for unsupported control "\u0007"
 #[test]
 fn falls_back_for_unsupported_control_u0007() {
-    assert_eq!(line_update("unchanged \u{7}old", "unchanged \u{7}new", Some(80)), "\x1b[1G\x1b[Kunchanged \u{7}new");
+    assert_eq!(
+        line_update("unchanged \u{7}old", "unchanged \u{7}new", Some(80)),
+        "\x1b[1G\x1b[Kunchanged \u{7}new"
+    );
     assert_eq!(line_update("unchanged \u{7}old", "unchanged new", Some(80)), "\x1b[1G\x1b[Kunchanged new");
 }
 
 /// falls back for unsupported control "\u001b[2C"
 #[test]
 fn falls_back_for_unsupported_control_u001b_2_c() {
-    assert_eq!(line_update("unchanged \x1b[2Cold", "unchanged \x1b[2Cnew", Some(80)), "\x1b[1G\x1b[Kunchanged \x1b[2Cnew");
+    assert_eq!(
+        line_update("unchanged \x1b[2Cold", "unchanged \x1b[2Cnew", Some(80)),
+        "\x1b[1G\x1b[Kunchanged \x1b[2Cnew"
+    );
     assert_eq!(line_update("unchanged \x1b[2Cold", "unchanged new", Some(80)), "\x1b[1G\x1b[Kunchanged new");
 }
 
 /// falls back for unsupported control "\u001b]8;;https://example.com\u0007"
 #[test]
 fn falls_back_for_unsupported_control_u001b_8_https_example_com_u0007() {
-    assert_eq!(line_update("unchanged \x1b]8;;https://example.com\u{7}old", "unchanged \x1b]8;;https://example.com\u{7}new", Some(80)), "\x1b[1G\x1b[Kunchanged \x1b]8;;https://example.com\u{7}new");
-    assert_eq!(line_update("unchanged \x1b]8;;https://example.com\u{7}old", "unchanged new", Some(80)), "\x1b[1G\x1b[Kunchanged new");
+    assert_eq!(
+        line_update(
+            "unchanged \x1b]8;;https://example.com\u{7}old",
+            "unchanged \x1b]8;;https://example.com\u{7}new",
+            Some(80)
+        ),
+        "\x1b[1G\x1b[Kunchanged \x1b]8;;https://example.com\u{7}new"
+    );
+    assert_eq!(
+        line_update("unchanged \x1b]8;;https://example.com\u{7}old", "unchanged new", Some(80)),
+        "\x1b[1G\x1b[Kunchanged new"
+    );
 }
 
 /// falls back for unsupported control "\u001bPdata\u001b\\"
 #[test]
 fn falls_back_for_unsupported_control_u001b_pdata_u001b() {
-    assert_eq!(line_update("unchanged \x1bPdata\x1b\\old", "unchanged \x1bPdata\x1b\\new", Some(80)), "\x1b[1G\x1b[Kunchanged \x1bPdata\x1b\\new");
-    assert_eq!(line_update("unchanged \x1bPdata\x1b\\old", "unchanged new", Some(80)), "\x1b[1G\x1b[Kunchanged new");
+    assert_eq!(
+        line_update("unchanged \x1bPdata\x1b\\old", "unchanged \x1bPdata\x1b\\new", Some(80)),
+        "\x1b[1G\x1b[Kunchanged \x1bPdata\x1b\\new"
+    );
+    assert_eq!(
+        line_update("unchanged \x1bPdata\x1b\\old", "unchanged new", Some(80)),
+        "\x1b[1G\x1b[Kunchanged new"
+    );
 }
 
 /// falls back for unsupported control "31m"
 #[test]
 fn falls_back_for_unsupported_control_31m() {
-    assert_eq!(line_update("unchanged \u{9b}31mold", "unchanged \u{9b}31mnew", Some(80)), "\x1b[1G\x1b[Kunchanged \u{9b}31mnew");
-    assert_eq!(line_update("unchanged \u{9b}31mold", "unchanged new", Some(80)), "\x1b[1G\x1b[Kunchanged new");
+    assert_eq!(
+        line_update("unchanged \u{9b}31mold", "unchanged \u{9b}31mnew", Some(80)),
+        "\x1b[1G\x1b[Kunchanged \u{9b}31mnew"
+    );
+    assert_eq!(
+        line_update("unchanged \u{9b}31mold", "unchanged new", Some(80)),
+        "\x1b[1G\x1b[Kunchanged new"
+    );
 }
 
 /// falls back when the prefix reaches the right margin

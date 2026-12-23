@@ -3,7 +3,6 @@
 use crate::internals::*;
 use crate::support::*;
 
-
 /// incremental blank-line growth preserves history in a 4-row terminal
 #[test]
 fn incremental_blank_line_growth_preserves_history_in_a_4_row_terminal() {
@@ -43,7 +42,17 @@ fn incremental_blank_line_growth_preserves_history_in_a_10_row_terminal() {
 /// growing a rendered Box with an empty row preserves terminal history
 #[test]
 fn growing_a_rendered_box_with_an_empty_row_preserves_terminal_history() {
-    let app = Session::new(100, 4, true, RenderOptions { interactive: Some(true), incremental_rendering: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        100,
+        4,
+        true,
+        RenderOptions {
+            interactive: Some(true),
+            incremental_rendering: true,
+            patch_console: false,
+            ..RenderOptions::default()
+        },
+    );
     app.render(jsx! {
         <Box height={1}>
             <Text>"A"</Text>

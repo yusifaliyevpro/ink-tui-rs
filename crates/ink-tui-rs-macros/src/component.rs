@@ -19,7 +19,7 @@ enum Kind {
     Convertible,
     /// Anything that can be rendered.
     Element,
-    Callback(TypeFnPtr),
+    Callback(std::boxed::Box<TypeFnPtr>),
 }
 
 struct Prop {
@@ -204,8 +204,8 @@ fn kind_of(ty: &Type) -> Result<Kind> {
     };
     Ok(match last_segment(ty).as_deref() {
         Some("Callback") => match type_argument(ty, "Callback") {
-            Some(Type::FnPtr(signature)) => Kind::Callback(signature),
-            None => Kind::Callback(parse_quote!(fn())),
+            Some(Type::FnPtr(signature)) => Kind::Callback(std::boxed::Box::new(signature)),
+            None => Kind::Callback(std::boxed::Box::new(parse_quote!(fn()))),
             Some(_) => {
                 return Err(Error::new(
                     ty.span(),
@@ -244,7 +244,10 @@ impl Prop {
             Kind::Callback(_) => quote!(::ink_tui::use_callback_prop(&self.#name)),
             _ => quote_spanned!(ty.span()=> ::core::clone::Clone::clone(&self.#name)),
         };
-        quote!(let #mutability #name: #ty = #value;)
+        quote! {
+            #[allow(clippy::clone_on_copy)]
+            let #mutability #name: #ty = #value;
+        }
     }
 
     fn is_required(&self) -> bool {

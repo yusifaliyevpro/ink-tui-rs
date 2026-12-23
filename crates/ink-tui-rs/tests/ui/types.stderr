@@ -7,26 +7,13 @@ error[E0277]: `String` can't be used as a value for this prop
   |                         required by a bound introduced by this call
   |
   = help: the trait `IntoProp<f32>` is not implemented for `String`
-help: the following other types implement trait `IntoProp<T>`
- --> src/style.rs
-  |
-  |         impl IntoProp<$target> for $source {
-  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  |         |
-  |         `&String` implements `IntoProp<Color>`
-  |         `&String` implements `IntoProp<Length>`
-  |         `String` implements `IntoProp<Color>`
-  |         `String` implements `IntoProp<Length>`
-...
-  | into_prop!(Length: String => |value: String| Length::parse(&value));
-  | ------------------------------------------------------------------- in this macro invocation
-  | into_prop!(Length: &String => |value: &String| Length::parse(value));
-  | -------------------------------------------------------------------- in this macro invocation
-...
-  | into_prop!(Color: String => |value: String| Color::parse(&value));
-  | ----------------------------------------------------------------- in this macro invocation
-  | into_prop!(Color: &String => |value: &String| Color::parse(value));
-  | ------------------------------------------------------------------ in this macro invocation
+  = help: the following other types implement trait `IntoProp<T>`:
+            `&String` implements `IntoProp<Color>`
+            `&String` implements `IntoProp<Length>`
+            `&String` implements `IntoProp<Rc<str>>`
+            `String` implements `IntoProp<Color>`
+            `String` implements `IntoProp<Length>`
+            `String` implements `IntoProp<Rc<str>>`
 note: required by a bound in `style::<impl ink_tui::Box>::padding`
  --> src/style.rs
   |
@@ -45,7 +32,7 @@ note: required by a bound in `style::<impl ink_tui::Box>::padding`
   | |     background_color: Color,
   | | }
   | |_- in this macro invocation
-  = note: this error originates in the macro `into_prop` which comes from the expansion of the macro `box_style` (in Nightly builds, run with -Z macro-backtrace for more info)
+  = note: this error originates in the macro `box_style` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: `{integer}` can't be used as a value for this prop
  --> tests/ui/types.rs:7:32

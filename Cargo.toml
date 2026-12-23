@@ -15,6 +15,8 @@ unused_must_use = "deny"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+# Handlers are what this crate is about, and `Rc<dyn Fn(&str)>` says more than another name.
+type_complexity = "allow"
 
 [profile.release]
 lto = "fat"

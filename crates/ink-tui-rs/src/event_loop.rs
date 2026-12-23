@@ -94,6 +94,11 @@ fn with<R>(f: impl FnOnce(&EventLoop) -> R) -> R {
     EVENTS.with(f)
 }
 
+/// Whether this thread is ending, and thread locals are gone or about to be.
+pub(crate) fn is_ending() -> bool {
+    EVENTS.try_with(|_| ()).is_err()
+}
+
 impl EventLoop {
     fn now(&self) -> f64 {
         self.clock.frozen.get().unwrap_or_else(|| self.clock.start.elapsed().as_secs_f64() * 1000.0)
@@ -207,7 +212,8 @@ pub fn keep_alive() -> KeepAlive {
 
 impl Drop for KeepAlive {
     fn drop(&mut self) {
-        with(|events| events.keep_alive.set(events.keep_alive.get() - 1));
+        // Futures that never finished are dropped together with the loop.
+        let _ = EVENTS.try_with(|events| events.keep_alive.set(events.keep_alive.get() - 1));
     }
 }
 

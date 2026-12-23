@@ -18,7 +18,7 @@ pub fn AriaExample() -> Element {
                 "Press spacebar to toggle the checkbox. This example is best experienced with a screen reader."
             </Text>
             <Box marginTop={1}>
-                <Box aria-role="checkbox" aria-state={{checked: checked}}>
+                <Box aria-role="checkbox" aria-state={{checked}}>
                     <Text>{if checked { "[x]" } else { "[ ]" }}</Text>
                 </Box>
             </Box>

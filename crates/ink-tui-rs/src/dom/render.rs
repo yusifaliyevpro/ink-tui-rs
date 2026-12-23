@@ -408,10 +408,11 @@ fn write_cells(row: &mut Vec<Cell>, x: i32, cells: &[Cell]) {
     let at = |x: i32| usize::try_from(x).ok();
     let is_continuation =
         |row: &[Cell], x: i32| at(x).and_then(|x| row.get(x)).is_some_and(|cell| cell.is_continuation());
-    if x > 0 && is_continuation(row, x) {
-        if let Some(before) = at(x - 1).and_then(|x| row.get_mut(x)).filter(|cell| cell.width > 1) {
-            *before = before.blanked();
-        }
+    if x > 0
+        && is_continuation(row, x)
+        && let Some(before) = at(x - 1).and_then(|x| row.get_mut(x)).filter(|cell| cell.width > 1)
+    {
+        *before = before.blanked();
     }
 
     let set = |row: &mut Vec<Cell>, x: i32, cell: Cell| {
@@ -434,10 +435,10 @@ fn write_cells(row: &mut Vec<Cell>, x: i32, cells: &[Cell]) {
         }
         offset += width;
     }
-    if is_continuation(row, offset) {
-        if let Some(after) = at(offset).and_then(|x| row.get_mut(x)) {
-            *after = after.blanked();
-        }
+    if is_continuation(row, offset)
+        && let Some(after) = at(offset).and_then(|x| row.get_mut(x))
+    {
+        *after = after.blanked();
     }
 }
 
@@ -502,10 +503,10 @@ fn screen_reader_output(dom: &Dom, id: NodeId, parent: Option<&BoxProps>, skips_
     if !states.is_empty() {
         output = format!("({}) {output}", states.join(", "));
     }
-    if let Some(role) = props.aria.role {
-        if parent.is_none_or(|parent| parent.aria.role != Some(role)) {
-            output = format!("{}: {output}", role.as_str());
-        }
+    if let Some(role) = props.aria.role
+        && parent.is_none_or(|parent| parent.aria.role != Some(role))
+    {
+        output = format!("{}: {output}", role.as_str());
     }
     output
 }

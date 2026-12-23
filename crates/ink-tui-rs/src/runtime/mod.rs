@@ -330,10 +330,10 @@ impl Runtime {
         root.pending.set(root.pending.get() | lane);
         root.suspended.set(Lanes::NONE);
         root.pinged.set(Lanes::NONE);
-        if !self.is_rendering.get() {
-            if let Some(work) = self.work.borrow_mut().as_mut().filter(|work| Rc::ptr_eq(&work.root, &root)) {
-                work.interleaved |= lane;
-            }
+        if !self.is_rendering.get()
+            && let Some(work) = self.work.borrow_mut().as_mut().filter(|work| Rc::ptr_eq(&work.root, &root))
+        {
+            work.interleaved |= lane;
         }
         self.schedule_root(&root);
     }
@@ -380,10 +380,10 @@ impl Runtime {
         let mut next = fibers[fiber].parent;
         while let Some(id) = next {
             let fiber = &fibers[id];
-            if fiber.tag == fiber::Tag::Provider(context) {
-                if let Some(Kind::Provider(provider)) = fiber.element.node().map(|node| &node.kind) {
-                    return Some(Rc::clone(&provider.value));
-                }
+            if fiber.tag == fiber::Tag::Provider(context)
+                && let Some(Kind::Provider(provider)) = fiber.element.node().map(|node| &node.kind)
+            {
+                return Some(Rc::clone(&provider.value));
             }
             next = fiber.parent;
         }

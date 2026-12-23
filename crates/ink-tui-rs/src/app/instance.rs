@@ -3,7 +3,7 @@ use std::rc::{Rc, Weak};
 use super::RenderOptions;
 use super::ink::{ExitResult, Ink, find_by_stream, unmount_all};
 use crate::error::Result;
-use crate::event_loop::{run_until, spawn};
+use crate::event_loop::{is_ending, run_until, spawn};
 use crate::runtime::{IntoElement, panics};
 use crate::terminal::{InputStream, OutputStream, system};
 
@@ -19,7 +19,9 @@ struct Guard(Rc<Ink>);
 
 impl Drop for Guard {
     fn drop(&mut self) {
-        self.0.unmount();
+        if !is_ending() {
+            self.0.unmount();
+        }
     }
 }
 

@@ -2,11 +2,15 @@
 
 use crate::support::*;
 
-
 /// rerender matches fresh layout after column gap override removal
 #[test]
 fn rerender_matches_fresh_layout_after_column_gap_override_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box gap={2} columnGap={4}>
@@ -31,15 +35,18 @@ fn rerender_matches_fresh_layout_after_column_gap_override_removal() {
     app.expect(["Alpha  Beta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box gap={2}>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box gap={2}>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "Alpha  Beta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.wait(10);
     app.expect([] as [&str; 0]);
@@ -50,7 +57,12 @@ fn rerender_matches_fresh_layout_after_column_gap_override_removal() {
 /// rerender matches fresh layout after row gap override removal
 #[test]
 fn rerender_matches_fresh_layout_after_row_gap_override_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box gap={2} rowGap={4}>
@@ -75,15 +87,18 @@ fn rerender_matches_fresh_layout_after_row_gap_override_removal() {
     app.expect(["Alpha  Beta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box gap={2}>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box gap={2}>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "Alpha  Beta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.wait(6);
     app.expect([] as [&str; 0]);
@@ -94,7 +109,12 @@ fn rerender_matches_fresh_layout_after_row_gap_override_removal() {
 /// rerender matches fresh layout after gap removal
 #[test]
 fn rerender_matches_fresh_layout_after_gap_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box gap={3}>
@@ -119,15 +139,18 @@ fn rerender_matches_fresh_layout_after_gap_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.expect([] as [&str; 0]);
     app.unmount();
@@ -137,7 +160,12 @@ fn rerender_matches_fresh_layout_after_gap_removal() {
 /// rerender matches fresh layout after position offset removal
 #[test]
 fn rerender_matches_fresh_layout_after_position_offset_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box position="relative" left={2} top={1}>
@@ -162,15 +190,18 @@ fn rerender_matches_fresh_layout_after_position_offset_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.expect([] as [&str; 0]);
     app.unmount();
@@ -180,7 +211,12 @@ fn rerender_matches_fresh_layout_after_position_offset_removal() {
 /// rerender matches fresh layout after absolute to flow
 #[test]
 fn rerender_matches_fresh_layout_after_absolute_to_flow() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box position="absolute" left={2} top={1}>
@@ -205,15 +241,18 @@ fn rerender_matches_fresh_layout_after_absolute_to_flow() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.wait(7);
     app.expect([] as [&str; 0]);
@@ -224,7 +263,12 @@ fn rerender_matches_fresh_layout_after_absolute_to_flow() {
 /// rerender matches fresh layout after border removal
 #[test]
 fn rerender_matches_fresh_layout_after_border_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box borderStyle="single">
@@ -249,15 +293,18 @@ fn rerender_matches_fresh_layout_after_border_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.expect([] as [&str; 0]);
     app.unmount();
@@ -267,7 +314,12 @@ fn rerender_matches_fresh_layout_after_border_removal() {
 /// rerender matches fresh layout after border side restoration
 #[test]
 fn rerender_matches_fresh_layout_after_border_side_restoration() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box borderStyle="single" borderLeft={false}>
@@ -292,16 +344,22 @@ fn rerender_matches_fresh_layout_after_border_side_restoration() {
     app.expect(["┌────────────────────────────┐\n│AlphaBeta                   │\n└────────────────────────────┘\nEnd\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box borderStyle="single">
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box borderStyle="single">
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
-    assert_eq!(output.unwrap(), "┌────────────────────────────┐\n│AlphaBeta                   │\n└────────────────────────────┘\nEnd\n\n\n\n\n\n\n\n");
+        },
+        30,
+    );
+    assert_eq!(
+        output.unwrap(),
+        "┌────────────────────────────┐\n│AlphaBeta                   │\n└────────────────────────────┘\nEnd\n\n\n\n\n\n\n\n"
+    );
     app.expect([] as [&str; 0]);
     app.unmount();
     app.expect(["┌────────────────────────────┐\n│AlphaBeta                   │\n└────────────────────────────┘\nEnd\n\n\n\n\n\n\n\n", "\x1b[?25h"]);
@@ -310,7 +368,12 @@ fn rerender_matches_fresh_layout_after_border_side_restoration() {
 /// rerender matches fresh layout after alignSelf removal
 #[test]
 fn rerender_matches_fresh_layout_after_align_self_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box alignSelf="flex-end">
@@ -335,15 +398,18 @@ fn rerender_matches_fresh_layout_after_align_self_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.expect([] as [&str; 0]);
     app.unmount();
@@ -353,7 +419,12 @@ fn rerender_matches_fresh_layout_after_align_self_removal() {
 /// rerender matches fresh layout after flexBasis removal
 #[test]
 fn rerender_matches_fresh_layout_after_flex_basis_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box flexBasis={12}>
@@ -378,15 +449,18 @@ fn rerender_matches_fresh_layout_after_flex_basis_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.expect([] as [&str; 0]);
     app.unmount();
@@ -396,7 +470,12 @@ fn rerender_matches_fresh_layout_after_flex_basis_removal() {
 /// rerender matches fresh layout after maxHeight removal
 #[test]
 fn rerender_matches_fresh_layout_after_max_height_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box maxHeight={1}>
@@ -421,15 +500,18 @@ fn rerender_matches_fresh_layout_after_max_height_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.expect([] as [&str; 0]);
     app.unmount();
@@ -439,7 +521,12 @@ fn rerender_matches_fresh_layout_after_max_height_removal() {
 /// rerender matches fresh layout after height removal
 #[test]
 fn rerender_matches_fresh_layout_after_height_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box height={4}>
@@ -464,15 +551,18 @@ fn rerender_matches_fresh_layout_after_height_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.expect([] as [&str; 0]);
     app.unmount();
@@ -482,7 +572,12 @@ fn rerender_matches_fresh_layout_after_height_removal() {
 /// rerender matches fresh layout after width removal
 #[test]
 fn rerender_matches_fresh_layout_after_width_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box width={12}>
@@ -507,15 +602,18 @@ fn rerender_matches_fresh_layout_after_width_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.wait(7);
     app.expect([] as [&str; 0]);
@@ -526,7 +624,12 @@ fn rerender_matches_fresh_layout_after_width_removal() {
 /// rerender matches fresh layout after minWidth removal
 #[test]
 fn rerender_matches_fresh_layout_after_min_width_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box minWidth={12}>
@@ -551,15 +654,18 @@ fn rerender_matches_fresh_layout_after_min_width_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.expect([] as [&str; 0]);
     app.unmount();
@@ -569,7 +675,12 @@ fn rerender_matches_fresh_layout_after_min_width_removal() {
 /// rerender matches fresh layout after maxWidth removal
 #[test]
 fn rerender_matches_fresh_layout_after_max_width_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box maxWidth={4}>
@@ -594,15 +705,18 @@ fn rerender_matches_fresh_layout_after_max_width_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.expect([] as [&str; 0]);
     app.unmount();
@@ -612,7 +726,12 @@ fn rerender_matches_fresh_layout_after_max_width_removal() {
 /// rerender matches fresh layout after aspectRatio removal
 #[test]
 fn rerender_matches_fresh_layout_after_aspect_ratio_removal() {
-    let app = Session::new(30, 24, true, RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() });
+    let app = Session::new(
+        30,
+        24,
+        true,
+        RenderOptions { debug: true, patch_console: false, ..RenderOptions::default() },
+    );
     app.render(jsx! {
         <Box width={30} height={12} flexDirection="column">
             <Box aspectRatio={2} width={12}>
@@ -637,15 +756,18 @@ fn rerender_matches_fresh_layout_after_aspect_ratio_removal() {
     app.expect(["AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n"]);
     app.flush();
     app.expect([] as [&str; 0]);
-    let output = render_plain(jsx! {
-        <Box width={30} height={12} flexDirection="column">
-            <Box width={12}>
-                <Text>"Alpha"</Text>
-                <Text>"Beta"</Text>
+    let output = render_plain(
+        jsx! {
+            <Box width={30} height={12} flexDirection="column">
+                <Box width={12}>
+                    <Text>"Alpha"</Text>
+                    <Text>"Beta"</Text>
+                </Box>
+                <Text>"End"</Text>
             </Box>
-            <Text>"End"</Text>
-        </Box>
-    }, 30);
+        },
+        30,
+    );
     assert_eq!(output.unwrap(), "AlphaBeta\nEnd\n\n\n\n\n\n\n\n\n\n");
     app.wait(4);
     app.expect([] as [&str; 0]);

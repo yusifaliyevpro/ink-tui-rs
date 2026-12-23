@@ -7,7 +7,7 @@ use syn::parse::discouraged::Speculative;
 use syn::parse::{Parse, ParseStream};
 use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
-use syn::{Error, Expr, Ident, Lit, LitStr, Pat, Path, Result, Stmt, Token, braced, token};
+use syn::{Error, Expr, Ident, Lit, LitStr, Pat, Path, Result, Stmt, Token, braced, parse_quote, token};
 
 pub struct Root(pub Node);
 
@@ -262,10 +262,10 @@ impl Parse for Attribute {
         if content.is_empty() {
             return Err(Error::new(braces.span.join(), format!("`{name}` has no value")));
         }
-        if content.peek(token::Brace) {
-            if let Some(object) = parse_object(&content)? {
-                return Ok(Self { name, span, value: Value::Object(object) });
-            }
+        if content.peek(token::Brace)
+            && let Some(object) = parse_object(&content, name == "aria-state")?
+        {
+            return Ok(Self { name, span, value: Value::Object(object) });
         }
         let value = match parse_nested(&content)? {
             Some(node) => Value::Node(std::boxed::Box::new(node)),
@@ -275,13 +275,15 @@ impl Parse for Attribute {
     }
 }
 
-/// `{ name: value, ... }`, or `None` if the braces hold something else.
-fn parse_object(input: ParseStream<'_>) -> Result<Option<Object>> {
+/// `{ name: value, ... }`, or `None` if the braces hold something else. `{name}` is only an object
+/// where a block makes no sense.
+fn parse_object(input: ParseStream<'_>, allows_shorthand: bool) -> Result<Option<Object>> {
     let fork = input.fork();
     let content;
     let braces = braced!(content in fork);
     let is_object = fork.is_empty()
         && (content.is_empty()
+            || allows_shorthand
             || (content.peek(Ident::peek_any) && content.peek2(Token![:]) && !content.peek2(Token![::])));
     if !is_object {
         return Ok(None);
@@ -296,6 +298,10 @@ struct Field(Ident, Expr);
 impl Parse for Field {
     fn parse(input: ParseStream<'_>) -> Result<Self> {
         let name = input.call(Ident::parse_any)?;
+        if input.is_empty() || input.peek(Token![,]) {
+            let value = parse_quote!(#name);
+            return Ok(Self(name, value));
+        }
         input.parse::<Token![:]>()?;
         Ok(Self(name, input.parse()?))
     }
@@ -358,13 +364,14 @@ fn habit(tokens: TokenStream) -> Option<Error> {
                 "Rust has no `?:`; write `if condition { <...> } else { <...> }` without the braces around it",
             ));
         }
-        if let (TokenTree::Ident(name), Some(TokenTree::Group(arguments))) = (&tokens[i], tokens.get(i + 1)) {
-            if name == "map" && habit_in_closure(arguments.stream()) {
-                return Some(Error::new(
-                    name.span(),
-                    "write `for item in items { <...> }` without the braces around it, or use `jsx!` inside of `map`",
-                ));
-            }
+        if let (TokenTree::Ident(name), Some(TokenTree::Group(arguments))) = (&tokens[i], tokens.get(i + 1))
+            && name == "map"
+            && habit_in_closure(arguments.stream())
+        {
+            return Some(Error::new(
+                name.span(),
+                "write `for item in items { <...> }` without the braces around it, or use `jsx!` inside of `map`",
+            ));
         }
     }
     None

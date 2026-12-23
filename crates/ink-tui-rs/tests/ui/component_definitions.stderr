@@ -10,7 +10,7 @@ error: components return `Element` or `Result<Element>`
 9 | fn Nothing() {}
   |    ^^^^^^^
 
-error: props can't be references; use an owned type such as `String`, `Vec<T>` or `Rc<T>`
+error: props can't be borrowed; use an owned type such as `String`, `Vec<T>` or `Rc<T>`, or `&'static`
   --> tests/ui/component_definitions.rs:12:19
    |
 12 | fn Borrowed(name: &str) -> Element {

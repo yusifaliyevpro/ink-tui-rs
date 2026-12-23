@@ -3,7 +3,6 @@
 use crate::internals::*;
 use crate::support::*;
 
-
 /// shouldSynchronize returns true for interactive TTY stream
 #[test]
 fn should_synchronize_returns_true_for_interactive_tty_stream() {
