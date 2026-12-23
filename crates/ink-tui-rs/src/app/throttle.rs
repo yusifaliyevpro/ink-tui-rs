@@ -4,10 +4,7 @@ use std::cell::Cell;
 use std::rc::{Rc, Weak};
 use std::time::Duration;
 
-use crate::event_loop::{Timer, now, set_timeout};
-
-/// A timer can seem to be early by this much, and must not be set again for the rest.
-const ROUNDING_ERROR: f64 = 1e-6;
+use crate::event_loop::{TIMER_PRECISION, Timer, now, set_timeout};
 
 /// Runs a function at most once per `wait`. Calls in between are combined into one at the end.
 pub struct Throttle {
@@ -36,7 +33,7 @@ impl Throttle {
 
     fn is_due(&self, now: f64) -> bool {
         let has_waited =
-            |since: Option<f64>| since.is_none_or(|since| now - since >= self.wait - ROUNDING_ERROR);
+            |since: Option<f64>| since.is_none_or(|since| now - since >= self.wait - TIMER_PRECISION);
         has_waited(self.last_call.get()) || has_waited(self.last_run.get())
     }
 

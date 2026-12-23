@@ -28,7 +28,7 @@ use std::io;
 use std::rc::Rc;
 use std::time::Duration;
 
-use crate::app::{Instance, RenderOptions, render_with};
+use crate::app::{Instance, RenderOptions};
 use crate::event_loop::{clock, run_ready};
 use crate::runtime::IntoElement;
 use crate::terminal::{InputListener, InputStream, OutputStream};
@@ -240,24 +240,38 @@ impl TestInstance {
 ///
 /// This freezes the clock of the current thread. Time only passes with [`advance`].
 pub fn render(element: impl IntoElement) -> TestInstance {
+    let options = RenderOptions {
+        debug: true,
+        exit_on_ctrl_c: false,
+        patch_console: false,
+        ..RenderOptions::default()
+    };
+    render_with(element, options)
+}
+
+/// Like [`render`], with options. The streams in them are ignored.
+pub fn render_with(element: impl IntoElement, options: RenderOptions) -> TestInstance {
     clock::freeze();
     let (stdout, stderr, stdin) = (TestStdout::new(100), TestStdout::new(100), TestStdin::new());
     let options = RenderOptions {
         stdout: Some(Rc::<TestStdout>::clone(&stdout)),
         stderr: Some(Rc::<TestStdout>::clone(&stderr)),
         stdin: Some(Rc::<TestStdin>::clone(&stdin)),
-        debug: true,
-        exit_on_ctrl_c: false,
-        patch_console: false,
-        ..RenderOptions::default()
+        interactive: options.interactive.or(Some(true)),
+        ..options
     };
-    let instance = render_with(element, options);
+    let instance = crate::app::render_with(element, options);
     TestInstance { stdout, stderr, stdin, instance }
 }
 
 /// Let time pass. Timers on the way run at exactly the right moment, without waiting.
 pub fn advance(duration: Duration) {
     clock::advance(duration);
+}
+
+/// How many timers are waiting on this thread.
+pub fn timer_count() -> usize {
+    clock::timer_count()
 }
 
 /// Handle everything that is ready, such as effects and state updates.

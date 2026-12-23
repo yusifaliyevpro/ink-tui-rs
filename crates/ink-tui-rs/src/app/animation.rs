@@ -4,7 +4,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Duration;
 
-use crate::event_loop::{Timer, now, set_timeout};
+use crate::event_loop::{TIMER_PRECISION, Timer, now, set_timeout};
 
 struct Subscriber {
     id: u64,
@@ -73,7 +73,7 @@ impl State {
     fn tick(self: &Rc<Self>) {
         self.timer.set(None);
         let now = now();
-        let is_due = |subscriber: &&Subscriber| now >= subscriber.due;
+        let is_due = |subscriber: &&Subscriber| now >= subscriber.due - TIMER_PRECISION;
         let due: Vec<(u64, Rc<dyn Fn(f64)>)> =
             self.subscribers.borrow().iter().filter(is_due).map(|s| (s.id, Rc::clone(&s.on_tick))).collect();
         for (id, on_tick) in due {
@@ -83,7 +83,7 @@ impl State {
             }
             if let Some(subscriber) = self.subscribers.borrow_mut().iter_mut().find(|s| s.id == id) {
                 // Counted from the start, so that late ticks catch up.
-                let frames = ((now - subscriber.start) / subscriber.interval).floor() + 1.0;
+                let frames = ((now - subscriber.start + TIMER_PRECISION) / subscriber.interval).floor() + 1.0;
                 subscriber.due = subscriber.start + frames * subscriber.interval;
             }
         }

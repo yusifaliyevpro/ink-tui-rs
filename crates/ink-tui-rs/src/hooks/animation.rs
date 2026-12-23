@@ -3,6 +3,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use crate::app::use_app;
+use crate::event_loop::TIMER_PRECISION;
 use crate::runtime::{SetState, use_layout_effect, use_ref, use_state};
 
 const DEFAULT_INTERVAL: Duration = Duration::from_millis(100);
@@ -107,14 +108,18 @@ pub fn use_animation_with(options: AnimationOptions) -> Animation {
             let origin = Rc::clone(&start);
             let on_tick = move |now: f64| {
                 // Frames that would not be shown are left out.
-                if throttle > 0.0 && now < next_render.current() {
+                if throttle > 0.0 && now < next_render.current() - TIMER_PRECISION {
                     return;
                 }
                 let time = now - origin.get();
                 let delta = now - last_render.current();
                 last_render.set(now);
                 next_render.set(now + throttle);
-                set_state.set(State { frame: (time / interval).floor() as usize, time, delta });
+                set_state.set(State {
+                    frame: ((time + TIMER_PRECISION) / interval).floor() as usize,
+                    time,
+                    delta,
+                });
             };
             let (id, start_time) = ink.animations.subscribe(Rc::new(on_tick), interval);
             start.set(start_time);

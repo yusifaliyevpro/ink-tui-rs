@@ -149,6 +149,10 @@ impl EventLoop {
     }
 }
 
+/// Timers can seem to be early by this many milliseconds, because durations are rounded. Whoever
+/// compares times has to allow for it, or would set the timer again for next to nothing.
+pub(crate) const TIMER_PRECISION: f64 = 1e-3;
+
 fn millis(duration: Duration) -> f64 {
     duration.as_secs_f64() * 1000.0
 }
@@ -476,10 +480,12 @@ impl<T: ?Sized> Listeners<T> {
 
 /// Control over the loop's clock, for tests.
 pub mod clock {
-    use super::{Duration, millis, run_once, run_ready, with};
+    use super::{Duration, TIMER_PRECISION, millis, run_once, run_ready, with};
 
-    /// Sums of the same durations in another order can differ by this much.
-    const ROUNDING_ERROR: f64 = 1e-6;
+    /// Number of timers that have neither run nor been cleared.
+    pub fn timer_count() -> usize {
+        with(|events| events.timers.borrow().len())
+    }
 
     /// Stop time. It only moves on with [`advance`].
     pub fn freeze() {
@@ -495,7 +501,8 @@ pub mod clock {
     pub fn advance(duration: Duration) {
         run_ready();
         let end = with(|events| events.now()) + millis(duration);
-        while let Some(due) = with(|events| events.next_deadline()).filter(|due| *due <= end + ROUNDING_ERROR)
+        while let Some(due) =
+            with(|events| events.next_deadline()).filter(|due| *due <= end + TIMER_PRECISION)
         {
             with(|events| events.clock.frozen.set(Some(due.max(events.now()))));
             run_once();

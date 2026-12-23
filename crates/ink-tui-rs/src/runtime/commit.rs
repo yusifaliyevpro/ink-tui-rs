@@ -19,14 +19,20 @@ use crate::error::{Error, Result};
 pub(super) struct PendingPassive {
     tree: FiberId,
     deleted: Vec<FiberId>,
-    /// New components in strict mode, whose effects run twice.
-    strict: Vec<FiberId>,
+    strict: StrictComponents,
+}
+
+/// New components in strict mode, whose effects run twice.
+#[derive(Default)]
+struct StrictComponents {
+    parents_first: Vec<FiberId>,
+    children_first: Vec<FiberId>,
 }
 
 struct Commit<'a> {
     root: &'a Rc<Root>,
     deleted: Vec<FiberId>,
-    strict: Vec<FiberId>,
+    strict: StrictComponents,
 }
 
 impl Runtime {
@@ -47,7 +53,7 @@ impl Runtime {
         }
 
         self.is_committing.set(true);
-        let mut commit = Commit { root, deleted: Vec::new(), strict: Vec::new() };
+        let mut commit = Commit { root, deleted: Vec::new(), strict: StrictComponents::default() };
         // Updates made by effects are rendered before anything else gets to run.
         self.with_priority(Lanes::SYNC, || {
             if all_flags & flags::EVENT != 0 {
@@ -66,7 +72,7 @@ impl Runtime {
         self.is_committing.set(false);
 
         let Commit { deleted, strict, .. } = commit;
-        if all_flags & flags::PASSIVE != 0 || !deleted.is_empty() || !strict.is_empty() {
+        if all_flags & flags::PASSIVE != 0 || !deleted.is_empty() || !strict.parents_first.is_empty() {
             *self.pending_passive.borrow_mut() = Some(PendingPassive { tree, deleted, strict });
             if lanes.intersects(Lanes::SYNC) {
                 self.flush_passive_effects();
@@ -322,10 +328,14 @@ impl Runtime {
             });
             return;
         }
-        if fiber_flags & flags::STRICT != 0 {
-            commit.strict.push(id);
+        let is_strict = fiber_flags & flags::STRICT != 0;
+        if is_strict {
+            commit.strict.parents_first.push(id);
         }
         self.for_children_with(id, flags::LAYOUT, |child| self.commit_layout(commit, child));
+        if is_strict {
+            commit.strict.children_first.push(id);
+        }
 
         if fiber_flags & flags::UPDATE != 0 && matches!(tag, Tag::Component(_)) {
             self.mount_effects(id, Phase::Layout, true);
@@ -486,18 +496,18 @@ impl Runtime {
 
     /// Strict mode mounts new components, unmounts them and mounts them again, to show whether
     /// their effects clean up after themselves.
-    fn repeat_effects(&self, components: &[FiberId]) {
-        for &id in components {
+    fn repeat_effects(&self, components: &StrictComponents) {
+        let StrictComponents { parents_first, children_first } = components;
+        for &id in parents_first {
             self.unmount_effects(id, Phase::Layout, false);
         }
-        for &id in components {
+        for &id in parents_first {
             self.unmount_effects(id, Phase::Passive, false);
         }
-        // They were collected parents first, and effects run children first.
-        for &id in components.iter().rev() {
+        for &id in children_first {
             self.mount_effects(id, Phase::Layout, false);
         }
-        for &id in components.iter().rev() {
+        for &id in children_first {
             self.mount_effects(id, Phase::Passive, false);
         }
     }

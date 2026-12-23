@@ -7,7 +7,9 @@ use std::time::Duration;
 pub use ink_tui::ColorLevel;
 use ink_tui::event_loop::clock;
 pub use ink_tui::prelude::*;
-pub use ink_tui::testing::{TestStdin, TestStdout, advance, set_color_level, settle};
+pub use ink_tui::testing::{
+    self, TestInstance, TestStdin, TestStdout, advance, set_color_level, settle, timer_count,
+};
 
 /// A string whose value `jsx!` doesn't check, for tests with invalid values.
 pub fn unchecked(value: &str) -> &str {
@@ -134,4 +136,60 @@ impl Session {
         self.stdout.clear();
         assert_eq!(actual, writes);
     }
+}
+
+/// Several tests that only differ in their arguments:
+/// `cases! { check: fn first(1); fn second(2); }`.
+macro_rules! cases {
+    ($check:ident: $(fn $name:ident($($argument:expr),* $(,)?);)+) => {$(
+        #[test]
+        fn $name() {
+            $check($($argument),*);
+        }
+    )+};
+}
+pub(crate) use cases;
+
+/// Gets something out of a component.
+pub struct Slot<T>(Rc<std::cell::RefCell<Option<T>>>);
+
+impl<T> Clone for Slot<T> {
+    fn clone(&self) -> Self {
+        Self(Rc::clone(&self.0))
+    }
+}
+
+impl<T: Clone> Slot<T> {
+    pub fn new() -> Self {
+        Self(Rc::default())
+    }
+
+    pub fn set(&self, value: T) {
+        *self.0.borrow_mut() = Some(value);
+    }
+
+    #[track_caller]
+    pub fn get(&self) -> T {
+        self.0.borrow().clone().expect("the component was rendered")
+    }
+}
+
+/// Start an app in debug mode and let its effects run.
+pub fn start(element: impl IntoElement) -> TestInstance {
+    start_with(element, RenderOptions { debug: true, ..RenderOptions::default() })
+}
+
+pub fn start_concurrent(element: impl IntoElement) -> TestInstance {
+    start_with(element, RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() })
+}
+
+pub fn start_with(element: impl IntoElement, options: RenderOptions) -> TestInstance {
+    set_default_color_level();
+    let app = testing::render_with(element, RenderOptions { patch_console: false, ..options });
+    settle();
+    app
+}
+
+pub fn wait(millis: u64) {
+    advance(Duration::from_millis(millis));
 }

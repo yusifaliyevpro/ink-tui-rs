@@ -1,1 +1,9 @@
-{}
+{
+  "use-animation.tsx": {
+    "treats NaN interval as the default interval": "a `Duration` is always a number",
+    "treats Infinity interval as the default interval": "a `Duration` is always finite",
+    "treats negative Infinity interval as the default interval": "a `Duration` is always finite",
+    "clamps negative interval to 1ms": "a `Duration` is never negative",
+    "wall clock changes do not move animations backwards": "all times come from the monotonic `Instant`"
+  }
+}
