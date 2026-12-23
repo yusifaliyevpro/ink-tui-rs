@@ -341,7 +341,7 @@ impl Runtime {
     // ── Running user code ────────────────────────────────────────────
 
     /// Run user code and turn a panic into an error.
-    fn guard<R>(&self, run: impl FnOnce() -> R) -> Result<R, Error> {
+    pub fn guard<R>(&self, run: impl FnOnce() -> R) -> Result<R, Error> {
         panics::catch(run).map_err(Error::from_panic)
     }
 

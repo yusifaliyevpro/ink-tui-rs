@@ -58,6 +58,19 @@ pub fn render_plain(element: impl IntoElement, columns: usize) -> Result<String>
 
 thread_local! {
     static HAS_COLOR_LEVEL: Cell<bool> = const { Cell::new(false) };
+    static HAS_PLATFORM: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Tests give the same results everywhere. The ones about Windows say so.
+fn set_default_platform() {
+    if !HAS_PLATFORM.replace(true) {
+        testing::set_is_windows(false);
+    }
+}
+
+pub fn use_windows() {
+    HAS_PLATFORM.set(true);
+    testing::set_is_windows(true);
 }
 
 /// Tests run with all colors unless they chose something else.
@@ -83,6 +96,7 @@ impl Session {
     ) -> Self {
         clock::freeze();
         set_default_color_level();
+        set_default_platform();
         let stdout = if is_tty { TestStdout::new(100) } else { TestStdout::piped(100) };
         stdout.set_size(columns.into(), rows.into());
         let options = RenderOptions {
@@ -196,9 +210,17 @@ pub fn start_concurrent(element: impl IntoElement) -> TestInstance {
 
 pub fn start_with(element: impl IntoElement, options: RenderOptions) -> TestInstance {
     set_default_color_level();
+    set_default_platform();
     let app = testing::render_with(element, RenderOptions { patch_console: false, ..options });
     settle();
     app
+}
+
+/// Start an app with an output of another size or kind.
+pub fn start_to(stdout: Rc<TestStdout>, element: impl IntoElement, options: RenderOptions) -> TestInstance {
+    set_default_color_level();
+    set_default_platform();
+    testing::render_to(stdout, TestStdin::new(), element, RenderOptions { patch_console: false, ..options })
 }
 
 pub fn wait(millis: u64) {

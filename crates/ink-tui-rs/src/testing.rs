@@ -323,6 +323,13 @@ pub fn settle() {
     run_ready();
 }
 
+/// Behave as on Windows, or as everywhere else. Windows needs another way to update full screens.
+///
+/// Applies to apps that are started later on the same thread.
+pub fn set_is_windows(is_windows: bool) {
+    crate::app::set_is_windows(is_windows);
+}
+
 /// Use a color level for the current thread only. Tests run in parallel, and
 /// [`set_color_level`](crate::set_color_level) would affect all of them.
 pub fn set_color_level(level: ColorLevel) {

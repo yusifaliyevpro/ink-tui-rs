@@ -395,13 +395,14 @@ impl Runtime {
         }
 
         let is_screen_reader = self.work_root().is_screen_reader_enabled;
-        let label =
-            |label: &Option<Rc<str>>| label.clone().filter(|label| is_screen_reader && !label.is_empty());
+        let label = |label: &Option<Rc<str>>| label.clone().filter(|_| is_screen_reader);
+        // Unlike the label of a `Transform`, an empty `aria-label` counts as none.
+        let aria_label = |text: &Option<Rc<str>>| label(text).filter(|text| !text.is_empty());
         let (own, children, label) = match kind {
             Kind::Box { props, children } => {
                 let own = props.style.background_color.filter(|color| *color != Color::Unset);
                 // A label takes the place of the content, as text of its own.
-                let label = label(&props.aria.label).map(|label| {
+                let label = aria_label(&props.aria.label).map(|label| {
                     let props = Rc::new(TextProps::default());
                     Element::new(Kind::StyledText { props, children: Element::new(Kind::Text(label)) })
                 });
@@ -410,7 +411,7 @@ impl Runtime {
             Kind::StyledText { props, children } => (
                 props.background_color,
                 children,
-                label(&props.aria_label).map(|l| Element::new(Kind::Text(l))),
+                aria_label(&props.aria_label).map(|l| Element::new(Kind::Text(l))),
             ),
             Kind::Transform { label: text, children, .. } => {
                 (None, children, label(text).map(|label| Element::new(Kind::Text(label))))

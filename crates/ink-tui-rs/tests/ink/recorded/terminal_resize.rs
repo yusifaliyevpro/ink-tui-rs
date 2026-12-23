@@ -160,7 +160,6 @@ fn standard_rendering_writes_nothing_when_the_terminal_height_shrinks_and_the_fr
 
 /// standard rendering - leaves fullscreen without clearing when the terminal height grows
 #[test]
-#[cfg(not(windows))]
 fn standard_rendering_leaves_fullscreen_without_clearing_when_the_terminal_height_grows() {
     let app =
         Session::new(40, 6, true, RenderOptions { incremental_rendering: false, ..RenderOptions::default() });
@@ -188,8 +187,8 @@ fn standard_rendering_leaves_fullscreen_without_clearing_when_the_terminal_heigh
 
 /// standard rendering - leaves fullscreen without clearing when the terminal height grows
 #[test]
-#[cfg(windows)]
-fn standard_rendering_leaves_fullscreen_without_clearing_when_the_terminal_height_grows() {
+fn standard_rendering_leaves_fullscreen_without_clearing_when_the_terminal_height_grows_on_windows() {
+    use_windows();
     let app =
         Session::new(40, 6, true, RenderOptions { incremental_rendering: false, ..RenderOptions::default() });
     app.render(jsx! {
@@ -290,7 +289,6 @@ fn incremental_rendering_writes_nothing_when_the_terminal_height_shrinks_and_the
 
 /// incremental rendering - leaves fullscreen without clearing when the terminal height grows
 #[test]
-#[cfg(not(windows))]
 fn incremental_rendering_leaves_fullscreen_without_clearing_when_the_terminal_height_grows() {
     let app =
         Session::new(40, 6, true, RenderOptions { incremental_rendering: true, ..RenderOptions::default() });
@@ -318,8 +316,8 @@ fn incremental_rendering_leaves_fullscreen_without_clearing_when_the_terminal_he
 
 /// incremental rendering - leaves fullscreen without clearing when the terminal height grows
 #[test]
-#[cfg(windows)]
-fn incremental_rendering_leaves_fullscreen_without_clearing_when_the_terminal_height_grows() {
+fn incremental_rendering_leaves_fullscreen_without_clearing_when_the_terminal_height_grows_on_windows() {
+    use_windows();
     let app =
         Session::new(40, 6, true, RenderOptions { incremental_rendering: true, ..RenderOptions::default() });
     app.render(jsx! {

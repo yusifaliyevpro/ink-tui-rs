@@ -235,7 +235,8 @@ const body = (steps, test) => {
   });
 };
 
-const imports = (code) => {
+const imports = (source) => {
+  const code = source.replace(/"(?:\\.|[^"\\])*"/gs, '""');
   const uses = (names) => new RegExp(`(^|[^\\w.:"])(${names})(?!\\w)`, "m").test(code);
   const internals = uses("key\\(|paste\\(\"|sanitize_ansi|tokenize_ansi|AnsiToken|parse_keypress|InputParser|is_complete_control_sequence|line_update|colorize|wrap_text|measure_text|should_synchronize|has_moved|cursor_suffix|return_to_bottom|return_to_bottom_prefix|cursor_only_sequence|erase_frame|Log");
   const support = uses("jsx|TestStdout|set_color_level|CursorPosition") && !(internals && !uses("jsx|TestStdout|set_color_level"));
@@ -258,8 +259,9 @@ for (const [file, tests] of Object.entries(linux)) {
       const unix = body(test.steps);
       const windows = body(other.steps.map((s, i) => ({ ...s, waited: test.steps[i]?.waited ?? s.waited })));
       const name = testName(test.name, names);
-      const emit = (cfg, code) => `\n/// ${test.name.replaceAll("\n", " ").replaceAll("\u001b", "ESC")}\n#[test]\n${cfg}fn ${name}() {\n${code}}\n`;
-      code += unix === windows ? emit("", unix) : emit("#[cfg(not(windows))]\n", unix) + emit("#[cfg(windows)]\n", windows);
+      const emit = (code, suffix = "") => `\n/// ${test.name.replaceAll("\n", " ").replaceAll("\u001b", "ESC")}\n#[test]\nfn ${name}${suffix}() {\n${code}}\n`;
+      code += emit(unix);
+      if (unix !== windows) code += emit(`    use_windows();\n${windows}`, "_on_windows");
       count++;
     } catch (error) {
       if (!(error instanceof Unsupported)) throw error;

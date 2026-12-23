@@ -319,12 +319,26 @@ impl Ink {
         }
 
         let start = Instant::now();
-        let frame = self.renderer.borrow_mut().render(&self.dom.borrow(), self.is_screen_reader_enabled);
+        // Runs custom transforms, which may panic.
+        let draw = || self.renderer.borrow_mut().render(&self.dom.borrow(), self.is_screen_reader_enabled);
+        let frame = match runtime().guard(draw) {
+            Ok(frame) => frame,
+            Err(error) => return self.fail(error),
+        };
         let render_time = start.elapsed();
         self.show_frame(frame);
         self.flush();
         if let Some(on_render) = &self.options.on_render {
             on_render(RenderMetrics { render_time });
+        }
+    }
+
+    /// End the app because it can't be drawn.
+    fn fail(&self, error: Error) {
+        if self.is_ending() {
+            *self.exit.borrow_mut() = Err(error);
+        } else {
+            self.exit(Err(error));
         }
     }
 

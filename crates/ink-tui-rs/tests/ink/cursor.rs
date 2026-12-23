@@ -254,7 +254,7 @@ fn start_fullscreen(line_count: usize, incremental_rendering: bool) -> TestInsta
     stdout.set_size(Some(100), Some(5));
     let element = jsx! { <FullscreenCursor lineCount={line_count} cursorY={2} marker="" /> };
     let options = RenderOptions { incremental_rendering, patch_console: false, ..RenderOptions::default() };
-    let app = testing::render_to(stdout, TestStdin::new(), element, options);
+    let app = start_to(stdout, element, options);
     app.wait_until_render_flush();
     app
 }

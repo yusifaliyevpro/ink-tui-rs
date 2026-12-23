@@ -22,11 +22,19 @@ pub(super) struct Frames {
     pub cursor: Cell<Option<CursorPosition>>,
     /// Size of the terminal when the last frame was written.
     pub window_size: Cell<WindowSize>,
+    /// Windows scrolls when the last cell of the screen is written, unlike other terminals. Moving
+    /// relative to the cursor would be off by a row then, so full screens are always redrawn.
+    is_windows: bool,
 }
 
-/// Windows scrolls when the last cell of the screen is written, unlike other terminals. Moving
-/// relative to the cursor would be off by a row then, so full screens are always redrawn.
-const IS_WINDOWS: bool = cfg!(windows);
+thread_local! {
+    static IS_WINDOWS: Cell<bool> = const { Cell::new(cfg!(windows)) };
+}
+
+/// Lets tests run with the behavior of the other platforms.
+pub(crate) fn set_is_windows(is_windows: bool) {
+    IS_WINDOWS.set(is_windows);
+}
 
 impl Frames {
     pub fn new(window_size: WindowSize) -> Self {
@@ -38,6 +46,7 @@ impl Frames {
             has_static: Cell::default(),
             cursor: Cell::default(),
             window_size: Cell::new(window_size),
+            is_windows: IS_WINDOWS.get(),
         }
     }
 
@@ -75,7 +84,7 @@ impl Frames {
     fn needs_full_clear(&self, viewport: usize, height: usize, is_unmounting: bool) -> bool {
         let last = self.height.get();
         let was_fullscreen = last >= viewport;
-        if IS_WINDOWS && (was_fullscreen || height >= viewport) {
+        if self.is_windows && (was_fullscreen || height >= viewport) {
             return true;
         }
         let is_shrinking = viewport < self.window_size.get().rows;
@@ -211,7 +220,7 @@ impl Ink {
         match self.log.cursor_position() {
             // The terminal got lower and dropped rows below the cursor instead of scrolling. The top
             // of the frame is then found from the cursor, as there may be other output above it.
-            Some(cursor) if !IS_WINDOWS && viewport < last_viewport => {
+            Some(cursor) if !self.frames.is_windows && viewport < last_viewport => {
                 let up = if cursor.y > 0 { cursor_up(cursor.y) } else { String::new() };
                 format!("{up}{}{ERASE_DOWN}", cursor_to(0))
             }

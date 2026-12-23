@@ -16,7 +16,7 @@ fn start_on(columns: usize, rows: usize, element: Element, options: RenderOption
     let stdout = TestStdout::new(columns);
     stdout.set_size(Some(columns), Some(rows));
     let options = RenderOptions { patch_console: false, ..options };
-    let app = testing::render_to(stdout, TestStdin::new(), element, options);
+    let app = start_to(stdout, element, options);
     app.wait_until_render_flush();
     app
 }
@@ -157,10 +157,6 @@ cases! { shrinks_after_the_cursor_was_cleared:
 }
 
 fn shrinks_onto_the_frame(is_incremental: bool, first_cursor: usize, moved_cursor: Option<usize>) {
-    // Windows consoles always clear the whole screen here. Ink fails its own test on Windows.
-    if cfg!(windows) && moved_cursor.is_some() {
-        return;
-    }
     let app =
         start_on(40, 10, jsx! { <Frame suffix="" cursorY={first_cursor} /> }, incremental(is_incremental));
     let writes_before = app.stdout.writes().len();

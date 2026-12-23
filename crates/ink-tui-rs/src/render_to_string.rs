@@ -4,7 +4,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use crate::app::context::{ROOT, RootNode};
-use crate::dom::render::Renderer;
+use crate::dom::render::{Frame, Renderer};
 use crate::dom::{Dom, Host, after_commit};
 use crate::error::{Error, Result};
 use crate::runtime::{IntoElement, RootEvents, runtime};
@@ -14,6 +14,23 @@ struct StringHost {
     renderer: RefCell<Renderer>,
     columns: usize,
     static_output: RefCell<String>,
+    error: Cell<Option<Error>>,
+}
+
+impl StringHost {
+    /// Custom transforms may panic.
+    fn draw(&self) -> Frame {
+        let draw = || self.renderer.borrow_mut().render(&self.dom.borrow(), false);
+        runtime().guard(draw).unwrap_or_else(|error| {
+            self.fail(error);
+            Frame::default()
+        })
+    }
+
+    /// Only the first error counts.
+    fn fail(&self, error: Error) {
+        self.error.set(self.error.take().or(Some(error)));
+    }
 }
 
 impl Host for StringHost {
@@ -26,7 +43,7 @@ impl Host for StringHost {
     }
 
     fn on_static_render(&self) {
-        let frame = self.renderer.borrow_mut().render(&self.dom.borrow(), false);
+        let frame = self.draw();
         self.static_output.borrow_mut().push_str(&frame.static_output);
     }
 
@@ -67,27 +84,27 @@ pub fn render_to_string(element: impl IntoElement, columns: usize) -> Result<Str
         renderer: RefCell::default(),
         columns,
         static_output: RefCell::default(),
+        error: Cell::default(),
     });
-    let error: Rc<Cell<Option<Error>>> = Rc::default();
     let events = RootEvents {
         on_commit: {
             let host = Rc::clone(&host);
             std::boxed::Box::new(move || after_commit(&host.dom, &*host))
         },
         on_uncaught: {
-            let first = Rc::clone(&error);
-            std::boxed::Box::new(move |error| first.set(first.take().or(Some(error))))
+            let host = Rc::clone(&host);
+            std::boxed::Box::new(move |error| host.fail(error))
         },
     };
 
     let rt = runtime();
     let root = rt.create_root(Rc::clone(&dom), false, events);
     rt.update_root_sync(&root, ROOT.provider(Some(RootNode::new(&dom)), element));
-    let frame = host.renderer.borrow_mut().render(&dom.borrow(), false);
+    let frame = host.draw();
     let mut output = host.static_output.take();
     rt.remove_root(&root);
 
-    if let Some(error) = error.take() {
+    if let Some(error) = host.error.take() {
         return Err(error);
     }
     if frame.height > 0 {
