@@ -2,49 +2,41 @@
 
 use crate::support::*;
 
+
 /// gap
 #[test]
 fn gap() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box gap={1} width={3} flexWrap="wrap">
-                <Text>"A"</Text>
-                <Text>"B"</Text>
-                <Text>"C"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box gap={1} width={3} flexWrap="wrap">
+            <Text>"A"</Text>
+            <Text>"B"</Text>
+            <Text>"C"</Text>
+        </Box>
+    });
     assert_eq!(output, "A B\n\nC");
 }
 
 /// column gap
 #[test]
 fn column_gap() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box gap={1}>
-                <Text>"A"</Text>
-                <Text>"B"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box gap={1}>
+            <Text>"A"</Text>
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "A B");
 }
 
 /// row gap
 #[test]
 fn row_gap() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box flexDirection="column" gap={1}>
-                <Text>"A"</Text>
-                <Text>"B"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box flexDirection="column" gap={1}>
+            <Text>"A"</Text>
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "A\n\nB");
 }
 
@@ -125,45 +117,36 @@ fn removing_row_gap_restores_gap_on_rerender() {
 /// gap - concurrent
 #[test]
 fn gap_concurrent() {
-    let output = render_concurrent(
-        100,
-        jsx! {
-            <Box gap={1} width={3} flexWrap="wrap">
-                <Text>"A"</Text>
-                <Text>"B"</Text>
-                <Text>"C"</Text>
-            </Box>
-        },
-    );
+    let output = render_concurrent(100, jsx! {
+        <Box gap={1} width={3} flexWrap="wrap">
+            <Text>"A"</Text>
+            <Text>"B"</Text>
+            <Text>"C"</Text>
+        </Box>
+    });
     assert_eq!(output, "A B\n\nC");
 }
 
 /// column gap - concurrent
 #[test]
 fn column_gap_concurrent() {
-    let output = render_concurrent(
-        100,
-        jsx! {
-            <Box gap={1}>
-                <Text>"A"</Text>
-                <Text>"B"</Text>
-            </Box>
-        },
-    );
+    let output = render_concurrent(100, jsx! {
+        <Box gap={1}>
+            <Text>"A"</Text>
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "A B");
 }
 
 /// row gap - concurrent
 #[test]
 fn row_gap_concurrent() {
-    let output = render_concurrent(
-        100,
-        jsx! {
-            <Box flexDirection="column" gap={1}>
-                <Text>"A"</Text>
-                <Text>"B"</Text>
-            </Box>
-        },
-    );
+    let output = render_concurrent(100, jsx! {
+        <Box flexDirection="column" gap={1}>
+            <Text>"A"</Text>
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "A\n\nB");
 }

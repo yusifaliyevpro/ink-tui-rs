@@ -84,8 +84,8 @@ impl Text {
     }
 
     /// Text that screen readers get instead of the content.
-    pub fn aria_label(mut self, label: impl Into<String>) -> Self {
-        self.props.aria_label = Some(Rc::from(label.into()));
+    pub fn aria_label(mut self, label: impl IntoProp<Rc<str>>) -> Self {
+        self.props.aria_label = label.into_prop();
         self
     }
 
@@ -183,8 +183,8 @@ impl Transform {
     }
 
     /// Text that screen readers get instead of the content.
-    pub fn accessibility_label(mut self, label: impl Into<String>) -> Self {
-        self.label = Some(Rc::from(label.into()));
+    pub fn accessibility_label(mut self, label: impl IntoProp<Rc<str>>) -> Self {
+        self.label = label.into_prop();
         self
     }
 

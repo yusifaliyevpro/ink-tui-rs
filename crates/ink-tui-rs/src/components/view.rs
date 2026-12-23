@@ -142,8 +142,8 @@ impl Box {
     }
 
     /// Text that screen readers get instead of the content.
-    pub fn aria_label(mut self, label: impl Into<String>) -> Self {
-        self.props.aria.label = Some(Rc::from(label.into()));
+    pub fn aria_label(mut self, label: impl IntoProp<Rc<str>>) -> Self {
+        self.props.aria.label = label.into_prop();
         self
     }
 

@@ -1272,3 +1272,30 @@ fn bsu_esu_wraps_throttled_log_trailing_call() {
     assert_eq!((writes.first().unwrap().as_str(), writes.last().unwrap().as_str()), (BEGIN, END));
     assert!(writes[1].contains("World"));
 }
+
+#[test]
+fn exit_rejects_on_cross_realm_error() {
+    #[component]
+    fn Test() -> Element {
+        let app = use_app();
+        use_effect(move || app.exit_with_error(io::Error::other("boom")), ());
+        jsx! { <Text>"Hello"</Text> }
+    }
+    let app = start_with(jsx! { <Test /> }, RenderOptions::default());
+    assert_eq!(app.wait_until_exit().unwrap_err().to_string(), "boom");
+}
+
+/// The whole tree goes away, together with what was passed to its components.
+#[test]
+fn unmount_frees_the_root_yoga_node() {
+    #[component]
+    fn Holder(value: Rc<()>) -> Element {
+        jsx! { <Text>{Rc::strong_count(&value)}</Text> }
+    }
+    let value = Rc::new(());
+    let app = start_with(jsx! { <Holder value={Rc::clone(&value)} /> }, RenderOptions::default());
+    assert!(Rc::strong_count(&value) > 1);
+    app.unmount();
+    settle();
+    assert_eq!(Rc::strong_count(&value), 1);
+}

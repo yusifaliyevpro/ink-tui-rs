@@ -2,6 +2,7 @@
 
 use crate::internals::*;
 
+
 /// tokenize plain text
 #[test]
 fn tokenize_plain_text() {
@@ -11,49 +12,25 @@ fn tokenize_plain_text() {
 /// tokenize ESC CSI SGR sequence
 #[test]
 fn tokenize_esc_csi_sgr_sequence() {
-    assert_eq!(
-        tokenize_ansi("A\x1b[31mB"),
-        [
-            AnsiToken::Text("A"),
-            AnsiToken::Csi { value: "\x1b[31m", parameters: "31", intermediates: "", final_char: 'm' },
-            AnsiToken::Text("B")
-        ]
-    );
+    assert_eq!(tokenize_ansi("A\x1b[31mB"), [AnsiToken::Text("A"), AnsiToken::Csi { value: "\x1b[31m", parameters: "31", intermediates: "", final_char: 'm' }, AnsiToken::Text("B")]);
 }
 
 /// tokenize C1 CSI sequence
 #[test]
 fn tokenize_c1_csi_sequence() {
-    assert_eq!(
-        tokenize_ansi("A\u{9b}2 qB"),
-        [
-            AnsiToken::Text("A"),
-            AnsiToken::Csi { value: "\u{9b}2 q", parameters: "2", intermediates: " ", final_char: 'q' },
-            AnsiToken::Text("B")
-        ]
-    );
+    assert_eq!(tokenize_ansi("A\u{9b}2 qB"), [AnsiToken::Text("A"), AnsiToken::Csi { value: "\u{9b}2 q", parameters: "2", intermediates: " ", final_char: 'q' }, AnsiToken::Text("B")]);
 }
 
 /// tokenize OSC control string with ST terminator
 #[test]
 fn tokenize_osc_control_string_with_st_terminator() {
-    assert_eq!(
-        tokenize_ansi("A\x1b]8;;https://example.com\x1b\\B"),
-        [AnsiToken::Text("A"), AnsiToken::Osc("\x1b]8;;https://example.com\x1b\\"), AnsiToken::Text("B")]
-    );
+    assert_eq!(tokenize_ansi("A\x1b]8;;https://example.com\x1b\\B"), [AnsiToken::Text("A"), AnsiToken::Osc("\x1b]8;;https://example.com\x1b\\"), AnsiToken::Text("B")]);
 }
 
 /// tokenize tmux DCS passthrough as one control string token
 #[test]
 fn tokenize_tmux_dcs_passthrough_as_one_control_string_token() {
-    assert_eq!(
-        tokenize_ansi("A\x1bPtmux;\x1b\x1b]8;;https://example.com\x1b\x1b\\\x1b\\B"),
-        [
-            AnsiToken::Text("A"),
-            AnsiToken::Dcs("\x1bPtmux;\x1b\x1b]8;;https://example.com\x1b\x1b\\\x1b\\"),
-            AnsiToken::Text("B")
-        ]
-    );
+    assert_eq!(tokenize_ansi("A\x1bPtmux;\x1b\x1b]8;;https://example.com\x1b\x1b\\\x1b\\B"), [AnsiToken::Text("A"), AnsiToken::Dcs("\x1bPtmux;\x1b\x1b]8;;https://example.com\x1b\x1b\\\x1b\\"), AnsiToken::Text("B")]);
 }
 
 /// tokenize incomplete CSI as invalid and stop
@@ -77,45 +54,25 @@ fn ignore_lone_esc_before_non_final_byte() {
 /// tokenize ESC ST sequence as ESC token
 #[test]
 fn tokenize_esc_st_sequence_as_esc_token() {
-    assert_eq!(
-        tokenize_ansi("A\x1b\\B"),
-        [
-            AnsiToken::Text("A"),
-            AnsiToken::Esc { value: "\x1b\\", intermediates: "", final_char: '\\' },
-            AnsiToken::Text("B")
-        ]
-    );
+    assert_eq!(tokenize_ansi("A\x1b\\B"), [AnsiToken::Text("A"), AnsiToken::Esc { value: "\x1b\\", intermediates: "", final_char: '\\' }, AnsiToken::Text("B")]);
 }
 
 /// tokenize C1 OSC with C1 ST terminator
 #[test]
 fn tokenize_c1_osc_with_c1_st_terminator() {
-    assert_eq!(
-        tokenize_ansi("A\u{9d}8;;https://example.com\u{9c}B"),
-        [AnsiToken::Text("A"), AnsiToken::Osc("\u{9d}8;;https://example.com\u{9c}"), AnsiToken::Text("B")]
-    );
+    assert_eq!(tokenize_ansi("A\u{9d}8;;https://example.com\u{9c}B"), [AnsiToken::Text("A"), AnsiToken::Osc("\u{9d}8;;https://example.com\u{9c}"), AnsiToken::Text("B")]);
 }
 
 /// tokenize C1 OSC with ESC ST terminator
 #[test]
 fn tokenize_c1_osc_with_esc_st_terminator() {
-    assert_eq!(
-        tokenize_ansi("A\u{9d}8;;https://example.com\x1b\\B"),
-        [AnsiToken::Text("A"), AnsiToken::Osc("\u{9d}8;;https://example.com\x1b\\"), AnsiToken::Text("B")]
-    );
+    assert_eq!(tokenize_ansi("A\u{9d}8;;https://example.com\x1b\\B"), [AnsiToken::Text("A"), AnsiToken::Osc("\u{9d}8;;https://example.com\x1b\\"), AnsiToken::Text("B")]);
 }
 
 /// tokenize C1 SGR CSI sequence
 #[test]
 fn tokenize_c1_sgr_csi_sequence() {
-    assert_eq!(
-        tokenize_ansi("A\u{9b}31mB"),
-        [
-            AnsiToken::Text("A"),
-            AnsiToken::Csi { value: "\u{9b}31m", parameters: "31", intermediates: "", final_char: 'm' },
-            AnsiToken::Text("B")
-        ]
-    );
+    assert_eq!(tokenize_ansi("A\u{9b}31mB"), [AnsiToken::Text("A"), AnsiToken::Csi { value: "\u{9b}31m", parameters: "31", intermediates: "", final_char: 'm' }, AnsiToken::Text("B")]);
 }
 
 /// tokenize incomplete C1 CSI as invalid and stop
@@ -127,82 +84,55 @@ fn tokenize_incomplete_c1_csi_as_invalid_and_stop() {
 /// tokenize incomplete C1 OSC as invalid and stop
 #[test]
 fn tokenize_incomplete_c1_osc_as_invalid_and_stop() {
-    assert_eq!(
-        tokenize_ansi("A\u{9d}8;;https://example.com"),
-        [AnsiToken::Text("A"), AnsiToken::Invalid("\u{9d}8;;https://example.com")]
-    );
+    assert_eq!(tokenize_ansi("A\u{9d}8;;https://example.com"), [AnsiToken::Text("A"), AnsiToken::Invalid("\u{9d}8;;https://example.com")]);
 }
 
 /// tokenize DCS with BEL in payload until ST terminator
 #[test]
 fn tokenize_dcs_with_bel_in_payload_until_st_terminator() {
-    assert_eq!(
-        tokenize_ansi("A\x1bPpayload\u{7}still-payload\x1b\\B"),
-        [AnsiToken::Text("A"), AnsiToken::Dcs("\x1bPpayload\u{7}still-payload\x1b\\"), AnsiToken::Text("B")]
-    );
+    assert_eq!(tokenize_ansi("A\x1bPpayload\u{7}still-payload\x1b\\B"), [AnsiToken::Text("A"), AnsiToken::Dcs("\x1bPpayload\u{7}still-payload\x1b\\"), AnsiToken::Text("B")]);
 }
 
 /// tokenize C1 OSC control string with BEL terminator
 #[test]
 fn tokenize_c1_osc_control_string_with_bel_terminator() {
-    assert_eq!(
-        tokenize_ansi("A\u{9d}8;;https://example.com\u{7}B"),
-        [AnsiToken::Text("A"), AnsiToken::Osc("\u{9d}8;;https://example.com\u{7}"), AnsiToken::Text("B")]
-    );
+    assert_eq!(tokenize_ansi("A\u{9d}8;;https://example.com\u{7}B"), [AnsiToken::Text("A"), AnsiToken::Osc("\u{9d}8;;https://example.com\u{7}"), AnsiToken::Text("B")]);
 }
 
 /// tokenize ESC SOS control string with ST terminator
 #[test]
 fn tokenize_esc_sos_control_string_with_st_terminator() {
-    assert_eq!(
-        tokenize_ansi("A\x1bXpayload\x1b\\B"),
-        [AnsiToken::Text("A"), AnsiToken::Sos("\x1bXpayload\x1b\\"), AnsiToken::Text("B")]
-    );
+    assert_eq!(tokenize_ansi("A\x1bXpayload\x1b\\B"), [AnsiToken::Text("A"), AnsiToken::Sos("\x1bXpayload\x1b\\"), AnsiToken::Text("B")]);
 }
 
 /// tokenize ESC SOS control string with C1 ST terminator
 #[test]
 fn tokenize_esc_sos_control_string_with_c1_st_terminator() {
-    assert_eq!(
-        tokenize_ansi("A\x1bXpayload\u{9c}B"),
-        [AnsiToken::Text("A"), AnsiToken::Sos("\x1bXpayload\u{9c}"), AnsiToken::Text("B")]
-    );
+    assert_eq!(tokenize_ansi("A\x1bXpayload\u{9c}B"), [AnsiToken::Text("A"), AnsiToken::Sos("\x1bXpayload\u{9c}"), AnsiToken::Text("B")]);
 }
 
 /// tokenize C1 SOS control string with C1 ST terminator
 #[test]
 fn tokenize_c1_sos_control_string_with_c1_st_terminator() {
-    assert_eq!(
-        tokenize_ansi("A\u{98}payload\u{9c}B"),
-        [AnsiToken::Text("A"), AnsiToken::Sos("\u{98}payload\u{9c}"), AnsiToken::Text("B")]
-    );
+    assert_eq!(tokenize_ansi("A\u{98}payload\u{9c}B"), [AnsiToken::Text("A"), AnsiToken::Sos("\u{98}payload\u{9c}"), AnsiToken::Text("B")]);
 }
 
 /// tokenize C1 SOS control string with ESC ST terminator
 #[test]
 fn tokenize_c1_sos_control_string_with_esc_st_terminator() {
-    assert_eq!(
-        tokenize_ansi("A\u{98}payload\x1b\\B"),
-        [AnsiToken::Text("A"), AnsiToken::Sos("\u{98}payload\x1b\\"), AnsiToken::Text("B")]
-    );
+    assert_eq!(tokenize_ansi("A\u{98}payload\x1b\\B"), [AnsiToken::Text("A"), AnsiToken::Sos("\u{98}payload\x1b\\"), AnsiToken::Text("B")]);
 }
 
 /// tokenize ESC SOS with BEL terminator as invalid and stop
 #[test]
 fn tokenize_esc_sos_with_bel_terminator_as_invalid_and_stop() {
-    assert_eq!(
-        tokenize_ansi("A\x1bXpayload\u{7}B"),
-        [AnsiToken::Text("A"), AnsiToken::Invalid("\x1bXpayload\u{7}B")]
-    );
+    assert_eq!(tokenize_ansi("A\x1bXpayload\u{7}B"), [AnsiToken::Text("A"), AnsiToken::Invalid("\x1bXpayload\u{7}B")]);
 }
 
 /// tokenize C1 SOS with BEL terminator as invalid and stop
 #[test]
 fn tokenize_c1_sos_with_bel_terminator_as_invalid_and_stop() {
-    assert_eq!(
-        tokenize_ansi("A\u{98}payload\u{7}B"),
-        [AnsiToken::Text("A"), AnsiToken::Invalid("\u{98}payload\u{7}B")]
-    );
+    assert_eq!(tokenize_ansi("A\u{98}payload\u{7}B"), [AnsiToken::Text("A"), AnsiToken::Invalid("\u{98}payload\u{7}B")]);
 }
 
 /// tokenize incomplete C1 SOS as invalid and stop
@@ -220,23 +150,11 @@ fn tokenize_incomplete_esc_sos_as_invalid_and_stop() {
 /// tokenize SOS with escaped ESC in payload until final ST terminator
 #[test]
 fn tokenize_sos_with_escaped_esc_in_payload_until_final_st_terminator() {
-    assert_eq!(
-        tokenize_ansi("A\x1bXfoo\x1b\x1b\\bar\x1b\\B"),
-        [AnsiToken::Text("A"), AnsiToken::Sos("\x1bXfoo\x1b\x1b\\bar\x1b\\"), AnsiToken::Text("B")]
-    );
+    assert_eq!(tokenize_ansi("A\x1bXfoo\x1b\x1b\\bar\x1b\\B"), [AnsiToken::Text("A"), AnsiToken::Sos("\x1bXfoo\x1b\x1b\\bar\x1b\\"), AnsiToken::Text("B")]);
 }
 
 /// tokenize standalone C1 controls as c1 tokens
 #[test]
 fn tokenize_standalone_c1_controls_as_c1_tokens() {
-    assert_eq!(
-        tokenize_ansi("A\u{85}B\u{8e}C"),
-        [
-            AnsiToken::Text("A"),
-            AnsiToken::C1("\u{85}"),
-            AnsiToken::Text("B"),
-            AnsiToken::C1("\u{8e}"),
-            AnsiToken::Text("C")
-        ]
-    );
+    assert_eq!(tokenize_ansi("A\u{85}B\u{8e}C"), [AnsiToken::Text("A"), AnsiToken::C1("\u{85}"), AnsiToken::Text("B"), AnsiToken::C1("\u{8e}"), AnsiToken::Text("C")]);
 }

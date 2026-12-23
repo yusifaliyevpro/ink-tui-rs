@@ -2,15 +2,11 @@
 
 use crate::support::*;
 
+
 /// fragment refs remain unsupported while their children render and update
 #[test]
 fn fragment_refs_remain_unsupported_while_their_children_render_and_update() {
-    let app = Session::new(
-        100,
-        24,
-        true,
-        RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() },
-    );
+    let app = Session::new(100, 24, true, RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() });
     app.render(jsx! {
         <>
             <Text>"first"</Text>
@@ -33,12 +29,7 @@ fn fragment_refs_remain_unsupported_while_their_children_render_and_update() {
 /// terminal host updates complete inside a transition
 #[test]
 fn terminal_host_updates_complete_inside_a_transition() {
-    let app = Session::new(
-        100,
-        24,
-        true,
-        RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() },
-    );
+    let app = Session::new(100, 24, true, RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() });
     app.render(jsx! {
         <Text>"first"</Text>
     });

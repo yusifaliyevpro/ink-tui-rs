@@ -2,66 +2,55 @@
 
 use crate::support::*;
 
+
 /// truncate renders text in an absolute box without an explicit width
 #[test]
 fn truncate_renders_text_in_an_absolute_box_without_an_explicit_width() {
-    let output = render_plain(
-        jsx! {
-            <Box height={2}>
-                <Box position="absolute">
-                    <Text wrap="truncate">"hello"</Text>
-                </Box>
+    let output = render_plain(jsx! {
+        <Box height={2}>
+            <Box position="absolute">
+                <Text wrap="truncate">"hello"</Text>
             </Box>
-        },
-        80,
-    );
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "hello\n");
 }
 
 /// truncate-start renders text in an absolute box without an explicit width
 #[test]
 fn truncate_start_renders_text_in_an_absolute_box_without_an_explicit_width() {
-    let output = render_plain(
-        jsx! {
-            <Box height={2}>
-                <Box position="absolute">
-                    <Text wrap="truncate-start">"hello"</Text>
-                </Box>
+    let output = render_plain(jsx! {
+        <Box height={2}>
+            <Box position="absolute">
+                <Text wrap="truncate-start">"hello"</Text>
             </Box>
-        },
-        80,
-    );
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "hello\n");
 }
 
 /// truncate-middle renders text in an absolute box without an explicit width
 #[test]
 fn truncate_middle_renders_text_in_an_absolute_box_without_an_explicit_width() {
-    let output = render_plain(
-        jsx! {
-            <Box height={2}>
-                <Box position="absolute">
-                    <Text wrap="truncate-middle">"hello"</Text>
-                </Box>
+    let output = render_plain(jsx! {
+        <Box height={2}>
+            <Box position="absolute">
+                <Text wrap="truncate-middle">"hello"</Text>
             </Box>
-        },
-        80,
-    );
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "hello\n");
 }
 
 /// truncate-end renders text in an absolute box without an explicit width
 #[test]
 fn truncate_end_renders_text_in_an_absolute_box_without_an_explicit_width() {
-    let output = render_plain(
-        jsx! {
-            <Box height={2}>
-                <Box position="absolute">
-                    <Text wrap="truncate-end">"hello"</Text>
-                </Box>
+    let output = render_plain(jsx! {
+        <Box height={2}>
+            <Box position="absolute">
+                <Text wrap="truncate-end">"hello"</Text>
             </Box>
-        },
-        80,
-    );
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "hello\n");
 }

@@ -3,6 +3,7 @@
 use crate::internals::*;
 use crate::support::*;
 
+
 /// incremental rendering preserves the screen across shortened and grown suffixes
 #[test]
 fn incremental_rendering_preserves_the_screen_across_shortened_and_grown_suffixes() {
@@ -91,18 +92,7 @@ fn column_updates_preserve_explicit_cursor_positioning_without_a_trailing_newlin
 /// side-by-side public components do not rewrite the unchanged left region
 #[test]
 fn side_by_side_public_components_do_not_rewrite_the_unchanged_left_region() {
-    let app = Session::new(
-        60,
-        24,
-        true,
-        RenderOptions {
-            interactive: Some(true),
-            incremental_rendering: true,
-            alternate_screen: true,
-            patch_console: false,
-            ..RenderOptions::default()
-        },
-    );
+    let app = Session::new(60, 24, true, RenderOptions { interactive: Some(true), incremental_rendering: true, alternate_screen: true, patch_console: false, ..RenderOptions::default() });
     app.render(jsx! {
         <Box width={50} height={4}>
             <Box width={20}>
@@ -114,14 +104,7 @@ fn side_by_side_public_components_do_not_rewrite_the_unchanged_left_region() {
             </Text>
         </Box>
     });
-    app.expect([
-        "\x1b[?1049h",
-        "\x1b[?25l",
-        "\x1b[?2026h",
-        "\x1b[?25l",
-        "UNCHANGED LEFT      Counter: 0\n\n\n\n",
-        "\x1b[?2026l",
-    ]);
+    app.expect(["\x1b[?1049h", "\x1b[?25l", "\x1b[?2026h", "\x1b[?25l", "UNCHANGED LEFT      Counter: 0\n\n\n\n", "\x1b[?2026l"]);
     app.flush();
     app.expect([] as [&str; 0]);
     app.render(jsx! {

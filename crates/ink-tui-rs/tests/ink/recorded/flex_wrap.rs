@@ -2,49 +2,41 @@
 
 use crate::support::*;
 
+
 /// row - no wrap
 #[test]
 fn row_no_wrap() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={2}>
-                <Text>"A"</Text>
-                <Text>"BC"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box width={2}>
+            <Text>"A"</Text>
+            <Text>"BC"</Text>
+        </Box>
+    });
     assert_eq!(output, "BC\n");
 }
 
 /// column - no wrap
 #[test]
 fn column_no_wrap() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box flexDirection="column" height={2}>
-                <Text>"A"</Text>
-                <Text>"B"</Text>
-                <Text>"C"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box flexDirection="column" height={2}>
+            <Text>"A"</Text>
+            <Text>"B"</Text>
+            <Text>"C"</Text>
+        </Box>
+    });
     assert_eq!(output, "B\nC");
 }
 
 /// row - wrap content
 #[test]
 fn row_wrap_content() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={2} flexWrap="wrap">
-                <Text>"A"</Text>
-                <Text>"BC"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box width={2} flexWrap="wrap">
+            <Text>"A"</Text>
+            <Text>"BC"</Text>
+        </Box>
+    });
     assert_eq!(output, "A\nBC");
 }
 
@@ -113,47 +105,38 @@ fn setting_wrap_reverse_to_undefined_restores_nowrap() {
 /// column - wrap content
 #[test]
 fn column_wrap_content() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box flexDirection="column" height={2} flexWrap="wrap">
-                <Text>"A"</Text>
-                <Text>"B"</Text>
-                <Text>"C"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box flexDirection="column" height={2} flexWrap="wrap">
+            <Text>"A"</Text>
+            <Text>"B"</Text>
+            <Text>"C"</Text>
+        </Box>
+    });
     assert_eq!(output, "AC\nB");
 }
 
 /// column - wrap content reverse
 #[test]
 fn column_wrap_content_reverse() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box flexDirection="column" height={2} width={3} flexWrap="wrap-reverse">
-                <Text>"A"</Text>
-                <Text>"B"</Text>
-                <Text>"C"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box flexDirection="column" height={2} width={3} flexWrap="wrap-reverse">
+            <Text>"A"</Text>
+            <Text>"B"</Text>
+            <Text>"C"</Text>
+        </Box>
+    });
     assert_eq!(output, " CA\n  B");
 }
 
 /// row - wrap content reverse
 #[test]
 fn row_wrap_content_reverse() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box height={3} width={2} flexWrap="wrap-reverse">
-                <Text>"A"</Text>
-                <Text>"B"</Text>
-                <Text>"C"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box height={3} width={2} flexWrap="wrap-reverse">
+            <Text>"A"</Text>
+            <Text>"B"</Text>
+            <Text>"C"</Text>
+        </Box>
+    });
     assert_eq!(output, "\nC\nAB");
 }

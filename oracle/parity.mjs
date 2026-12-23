@@ -13,25 +13,32 @@ const notApplicable = JSON.parse(readFileSync(join(import.meta.dirname, "not-app
 const read = (path) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 const functions = (source) => new Set([...source.matchAll(/^\s*(?:async )?fn (\w+)\(/gm)].map((m) => m[1]));
 
+const inTerminal = functions(read(join(testDir, "../terminal/main.rs")));
+
 const missing = {};
 const stale = [];
 const counts = { ported: 0, notApplicable: 0, missing: 0 };
 let table = "";
 for (const [file, tests] of Object.entries(upstream).toSorted(([a], [b]) => a.localeCompare(b))) {
   const module = file.replace(/\.tsx?$/, "").replaceAll("-", "_");
-  const recorded = functions(read(join(testDir, "recorded", `${module}.rs`)));
-  const written = functions(read(join(testDir, `${module}.rs`)));
+  // Tests with examples or real programs are in files of their own.
+  const places = [
+    [`tests/ink/recorded/${module}.rs`, functions(read(join(testDir, "recorded", `${module}.rs`)))],
+    [`tests/ink/${module}.rs`, functions(read(join(testDir, `${module}.rs`)))],
+    [`tests/ink/${module}_examples.rs`, functions(read(join(testDir, `${module}_examples.rs`)))],
+    ["tests/terminal/main.rs", inTerminal],
+  ];
   const reasons = { ...notApplicable[file] };
   const used = new Set();
   const rows = tests.map(({ name }) => {
     const rust = testName(name, used);
     const reason = reasons[name] ?? reasons["*"];
-    const place = recorded.has(rust) ? `recorded/${module}.rs` : written.has(rust) ? `${module}.rs` : undefined;
+    const place = places.find(([, names]) => names.has(rust))?.[0];
     if (reason && place && reasons[name]) stale.push(`${file}: ${name}`);
     let status;
     if (place) {
       counts.ported++;
-      status = `[\`${rust}\`](../crates/ink-tui-rs/tests/ink/${place})`;
+      status = `[\`${rust}\`](../crates/ink-tui-rs/${place})`;
     } else if (reason) {
       counts.notApplicable++;
       status = `Not applicable: ${reason}`;
@@ -67,7 +74,7 @@ test has neither a counterpart nor a reason for not having one.
 - **${counts.ported}** of ${total} tests are ported.
 - **${counts.notApplicable}** don't apply to Rust, each with the reason.
 
-Tests in \`recorded/\` are generated: Ink's test ran with the real Ink, and what it rendered and what came out was
+Tests in \`tests/ink/recorded\` are generated: Ink's test ran with the real Ink, and what it rendered and what came out was
 written down as Rust. The others are translated by hand.
 ${table}`,
 );

@@ -2,6 +2,7 @@
 
 use crate::internals::*;
 
+
 /// standard rendering - renders and updates output
 #[test]
 fn standard_rendering_renders_and_updates_output() {
@@ -86,13 +87,9 @@ fn incremental_rendering_when_output_grows() {
 #[test]
 fn incremental_rendering_single_write_call_with_multiple_surgical_updates() {
     let log_8 = Log::new(100, true, true, true);
-    assert!(
-        log_8.render("Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8\nLine 9\nLine 10\n")
-    );
+    assert!(log_8.render("Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8\nLine 9\nLine 10\n"));
     log_8.expect(["Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8\nLine 9\nLine 10\n"]);
-    assert!(log_8.render(
-        "Line 1\nUpdated 2\nLine 3\nUpdated 4\nLine 5\nUpdated 6\nLine 7\nUpdated 8\nLine 9\nUpdated 10\n"
-    ));
+    assert!(log_8.render("Line 1\nUpdated 2\nLine 3\nUpdated 4\nLine 5\nUpdated 6\nLine 7\nUpdated 8\nLine 9\nUpdated 10\n"));
     log_8.expect(["\x1b[10A\x1b[E\x1b[1G\x1b[KUpdated 2\n\x1b[E\x1b[1G\x1b[KUpdated 4\n\x1b[E\x1b[1G\x1b[KUpdated 6\n\x1b[E\x1b[1G\x1b[KUpdated 8\n\x1b[E\x1b[1G\x1b[KUpdated 10\n"]);
 }
 
@@ -266,8 +263,7 @@ fn incremental_rendering_positions_cursor_after_update() {
     log_24.expect(["Line 1\nLine 2\nLine 3\n\x1b[3A\x1b[3G\x1b[?25h"]);
     log_24.set_cursor_position(Some(CursorPosition { x: 2, y: 0 }));
     assert!(log_24.render("Line 1\nUpdated\nLine 3\n"));
-    log_24
-        .expect(["\x1b[?25l\x1b[3B\x1b[1G\x1b[3A\x1b[E\x1b[1G\x1b[KUpdated\n\x1b[E\x1b[3A\x1b[3G\x1b[?25h"]);
+    log_24.expect(["\x1b[?25l\x1b[3B\x1b[1G\x1b[3A\x1b[E\x1b[1G\x1b[KUpdated\n\x1b[E\x1b[3A\x1b[3G\x1b[?25h"]);
 }
 
 /// standard rendering - repositions cursor when only cursor position changes (same output)
@@ -376,8 +372,7 @@ fn standard_rendering_sync_with_cursor_sets_cursor_was_shown_for_next_render() {
     log_34.sync("Line 1\nLine 2\nLine 3\n");
     log_34.expect(["\x1b[2A\x1b[6G\x1b[?25h"]);
     assert!(log_34.render("Updated\n"));
-    log_34
-        .expect(["\x1b[?25l\x1b[2B\x1b[1G\x1b[2K\x1b[1A\x1b[2K\x1b[1A\x1b[2K\x1b[1A\x1b[2K\x1b[GUpdated\n"]);
+    log_34.expect(["\x1b[?25l\x1b[2B\x1b[1G\x1b[2K\x1b[1A\x1b[2K\x1b[1A\x1b[2K\x1b[1A\x1b[2K\x1b[GUpdated\n"]);
 }
 
 /// incremental rendering - sync() with cursor sets cursorWasShown for next render
@@ -388,9 +383,7 @@ fn incremental_rendering_sync_with_cursor_sets_cursor_was_shown_for_next_render(
     log_35.sync("Line 1\nLine 2\nLine 3\n");
     log_35.expect(["\x1b[2A\x1b[6G\x1b[?25h"]);
     assert!(log_35.render("Updated\n"));
-    log_35.expect([
-        "\x1b[?25l\x1b[2B\x1b[1G\x1b[2K\x1b[1A\x1b[2K\x1b[1A\x1b[2K\x1b[G\x1b[1A\x1b[1G\x1b[KUpdated\n",
-    ]);
+    log_35.expect(["\x1b[?25l\x1b[2B\x1b[1G\x1b[2K\x1b[1A\x1b[2K\x1b[1A\x1b[2K\x1b[G\x1b[1A\x1b[1G\x1b[KUpdated\n"]);
 }
 
 /// standard rendering - sync() hides cursor when previous render showed cursor

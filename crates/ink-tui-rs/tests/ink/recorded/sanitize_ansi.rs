@@ -2,6 +2,7 @@
 
 use crate::internals::*;
 
+
 /// preserve plain text
 #[test]
 fn preserve_plain_text() {
@@ -47,10 +48,7 @@ fn normalize_colon_color_parameters_38_2_255_0_0_2() {
 /// normalize colon color parameters 1;38:5:196;48:2::0:0:255
 #[test]
 fn normalize_colon_color_parameters_1_38_5_196_48_2_0_0_255() {
-    assert_eq!(
-        sanitize_ansi("\x1b[1;38:5:196;48:2::0:0:255mcolor\x1b[0m"),
-        "\x1b[1;38;5;196;48;2;0;0;255mcolor\x1b[0m"
-    );
+    assert_eq!(sanitize_ansi("\x1b[1;38:5:196;48:2::0:0:255mcolor\x1b[0m"), "\x1b[1;38;5;196;48;2;0;0;255mcolor\x1b[0m");
 }
 
 /// normalize underline style 4:1
@@ -134,10 +132,7 @@ fn defer_a_trailing_sgr_sequence_past_a_combining_mark() {
 /// keep deferred SGR sequences before a following hyperlink
 #[test]
 fn keep_deferred_sgr_sequences_before_a_following_hyperlink() {
-    assert_eq!(
-        sanitize_ansi("e\x1b[31m\u{301}\x1b]8;;https://example.com\x1b\\X"),
-        "e\u{301}\x1b[31m\x1b]8;;https://example.com\x1b\\X"
-    );
+    assert_eq!(sanitize_ansi("e\x1b[31m\u{301}\x1b]8;;https://example.com\x1b\\X"), "e\u{301}\x1b[31m\x1b]8;;https://example.com\x1b\\X");
 }
 
 /// strip cursor controls before checking for combining marks
@@ -149,46 +144,31 @@ fn strip_cursor_controls_before_checking_for_combining_marks() {
 /// preserve OSC hyperlinks
 #[test]
 fn preserve_osc_hyperlinks() {
-    assert_eq!(
-        sanitize_ansi("\x1b]8;;https://example.com\x1b\\link\x1b]8;;\x1b\\"),
-        "\x1b]8;;https://example.com\x1b\\link\x1b]8;;\x1b\\"
-    );
+    assert_eq!(sanitize_ansi("\x1b]8;;https://example.com\x1b\\link\x1b]8;;\x1b\\"), "\x1b]8;;https://example.com\x1b\\link\x1b]8;;\x1b\\");
 }
 
 /// preserve OSC hyperlinks terminated by C1 ST
 #[test]
 fn preserve_osc_hyperlinks_terminated_by_c1_st() {
-    assert_eq!(
-        sanitize_ansi("\x1b]8;;https://example.com\u{9c}link\x1b]8;;\u{9c}"),
-        "\x1b]8;;https://example.com\u{9c}link\x1b]8;;\u{9c}"
-    );
+    assert_eq!(sanitize_ansi("\x1b]8;;https://example.com\u{9c}link\x1b]8;;\u{9c}"), "\x1b]8;;https://example.com\u{9c}link\x1b]8;;\u{9c}");
 }
 
 /// preserve C1 OSC hyperlinks terminated by C1 ST
 #[test]
 fn preserve_c1_osc_hyperlinks_terminated_by_c1_st() {
-    assert_eq!(
-        sanitize_ansi("\u{9d}8;;https://example.com\u{9c}link\u{9d}8;;\u{9c}"),
-        "\u{9d}8;;https://example.com\u{9c}link\u{9d}8;;\u{9c}"
-    );
+    assert_eq!(sanitize_ansi("\u{9d}8;;https://example.com\u{9c}link\u{9d}8;;\u{9c}"), "\u{9d}8;;https://example.com\u{9c}link\u{9d}8;;\u{9c}");
 }
 
 /// preserve C1 OSC hyperlinks terminated by ESC ST
 #[test]
 fn preserve_c1_osc_hyperlinks_terminated_by_esc_st() {
-    assert_eq!(
-        sanitize_ansi("\u{9d}8;;https://example.com\x1b\\link\u{9d}8;;\x1b\\"),
-        "\u{9d}8;;https://example.com\x1b\\link\u{9d}8;;\x1b\\"
-    );
+    assert_eq!(sanitize_ansi("\u{9d}8;;https://example.com\x1b\\link\u{9d}8;;\x1b\\"), "\u{9d}8;;https://example.com\x1b\\link\u{9d}8;;\x1b\\");
 }
 
 /// preserve C1 OSC hyperlinks terminated by BEL
 #[test]
 fn preserve_c1_osc_hyperlinks_terminated_by_bel() {
-    assert_eq!(
-        sanitize_ansi("\u{9d}8;;https://example.com\u{7}link\u{9d}8;;\u{7}"),
-        "\u{9d}8;;https://example.com\u{7}link\u{9d}8;;\u{7}"
-    );
+    assert_eq!(sanitize_ansi("\u{9d}8;;https://example.com\u{7}link\u{9d}8;;\u{7}"), "\u{9d}8;;https://example.com\u{7}link\u{9d}8;;\u{7}");
 }
 
 /// strip non-SGR CSI sequences as complete units
@@ -218,12 +198,7 @@ fn strip_private_parameter_m_sequences_that_are_not_sgr() {
 /// strip tmux DCS passthrough wrappers with escaped ST payload terminators
 #[test]
 fn strip_tmux_dcs_passthrough_wrappers_with_escaped_st_payload_terminators() {
-    assert_eq!(
-        sanitize_ansi(
-            "\x1bPtmux;\x1b\x1b]8;;https://example.com\x1b\x1b\\\x1b\\link\x1bPtmux;\x1b\x1b]8;;\x1b\x1b\\\x1b\\"
-        ),
-        "link"
-    );
+    assert_eq!(sanitize_ansi("\x1bPtmux;\x1b\x1b]8;;https://example.com\x1b\x1b\\\x1b\\link\x1bPtmux;\x1b\x1b]8;;\x1b\x1b\\\x1b\\"), "link");
 }
 
 /// strip incomplete DCS passthrough sequences to avoid payload leaks

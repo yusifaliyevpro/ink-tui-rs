@@ -2,134 +2,111 @@
 
 use crate::support::*;
 
+
 /// absolute position with top and left offsets
 #[test]
 fn absolute_position_with_top_and_left_offsets() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={5} height={3}>
-                <Box position="absolute" top={1} left={2}>
-                    <Text>"X"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box width={5} height={3}>
+            <Box position="absolute" top={1} left={2}>
+                <Text>"X"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "\n  X\n");
 }
 
 /// absolute position with bottom and right offsets
 #[test]
 fn absolute_position_with_bottom_and_right_offsets() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={6} height={4}>
-                <Box position="absolute" bottom={1} right={1}>
-                    <Text>"X"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box width={6} height={4}>
+            <Box position="absolute" bottom={1} right={1}>
+                <Text>"X"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "\n\n    X\n");
 }
 
 /// renders visible lines of text positioned above the output area
 #[test]
 fn renders_visible_lines_of_text_positioned_above_the_output_area() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={6} height={2}>
-                <Box position="absolute" top={-1}>
-                    <Text>"Hidden\nFirst\nSecond"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box width={6} height={2}>
+            <Box position="absolute" top={-1}>
+                <Text>"Hidden\nFirst\nSecond"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "First\nSecond");
 }
 
 /// absolute position with percentage offsets
 #[test]
 fn absolute_position_with_percentage_offsets() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={6} height={4}>
-                <Box position="absolute" top="50%" left="50%">
-                    <Text>"X"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box width={6} height={4}>
+            <Box position="absolute" top="50%" left="50%">
+                <Text>"X"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "\n\n   X\n");
 }
 
 /// absolute position with percentage bottom and right offsets
 #[test]
 fn absolute_position_with_percentage_bottom_and_right_offsets() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={6} height={4}>
-                <Box position="absolute" bottom="50%" right="50%">
-                    <Text>"X"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box width={6} height={4}>
+            <Box position="absolute" bottom="50%" right="50%">
+                <Text>"X"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "\n  X\n\n");
 }
 
 /// relative position offsets visual position while keeping flow
 #[test]
 fn relative_position_offsets_visual_position_while_keeping_flow() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={5}>
-                <Box position="relative" left={2}>
-                    <Text>"A"</Text>
-                </Box>
-                <Text>"B"</Text>
+    let output = render_debug(100, jsx! {
+        <Box width={5}>
+            <Box position="relative" left={2}>
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, " BA");
 }
 
 /// static position ignores offsets
 #[test]
 fn static_position_ignores_offsets() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={5}>
-                <Box position="static" left={2}>
-                    <Text>"A"</Text>
-                </Box>
-                <Text>"B"</Text>
+    let output = render_debug(100, jsx! {
+        <Box width={5}>
+            <Box position="static" left={2}>
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "AB");
 }
 
 /// static position ignores percentage offsets
 #[test]
 fn static_position_ignores_percentage_offsets() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={5}>
-                <Box position="static" left="50%">
-                    <Text>"A"</Text>
-                </Box>
-                <Text>"B"</Text>
+    let output = render_debug(100, jsx! {
+        <Box width={5}>
+            <Box position="static" left="50%">
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "AB");
 }
 
@@ -228,15 +205,12 @@ fn clears_bottom_and_right_offsets_on_rerender() {
 /// absolute position with top and left offsets - concurrent
 #[test]
 fn absolute_position_with_top_and_left_offsets_concurrent() {
-    let output = render_concurrent(
-        100,
-        jsx! {
-            <Box width={5} height={3}>
-                <Box position="absolute" top={1} left={2}>
-                    <Text>"X"</Text>
-                </Box>
+    let output = render_concurrent(100, jsx! {
+        <Box width={5} height={3}>
+            <Box position="absolute" top={1} left={2}>
+                <Text>"X"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "\n  X\n");
 }

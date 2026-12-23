@@ -1,5 +1,7 @@
 //! Layout and appearance properties, and the values they accept.
 
+use std::rc::Rc;
+
 use crate::text::color::Color;
 
 /// Converts whatever a prop was given into its value, or `None` to leave it unset.
@@ -38,6 +40,8 @@ into_prop!(Length: Length => |value| value);
 into_prop!(Length: &str => Length::parse);
 into_prop!(Length: String => |value: String| Length::parse(&value));
 into_prop!(Length: &String => |value: &String| Length::parse(value));
+into_prop!(Rc<str>: Rc<str>, &str, String => Rc::from);
+into_prop!(Rc<str>: &String => |value: &String| Rc::from(value.as_str()));
 into_prop!(Color: Color => |value| value);
 into_prop!(Color: &str => Color::parse);
 into_prop!(Color: String => |value: String| Color::parse(&value));

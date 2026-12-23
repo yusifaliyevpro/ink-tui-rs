@@ -2,21 +2,11 @@
 
 use crate::support::*;
 
+
 /// unmount does not restore cleared content (standard)
 #[test]
 fn unmount_does_not_restore_cleared_content_standard() {
-    let app = Session::new(
-        80,
-        8,
-        true,
-        RenderOptions {
-            interactive: Some(true),
-            incremental_rendering: false,
-            is_screen_reader_enabled: Some(false),
-            patch_console: false,
-            ..RenderOptions::default()
-        },
-    );
+    let app = Session::new(80, 8, true, RenderOptions { interactive: Some(true), incremental_rendering: false, is_screen_reader_enabled: Some(false), patch_console: false, ..RenderOptions::default() });
     app.render(jsx! {
         <Text>"Hello"</Text>
     });
@@ -35,18 +25,7 @@ fn unmount_does_not_restore_cleared_content_standard() {
 /// unmount does not restore cleared content (incremental)
 #[test]
 fn unmount_does_not_restore_cleared_content_incremental() {
-    let app = Session::new(
-        80,
-        8,
-        true,
-        RenderOptions {
-            interactive: Some(true),
-            incremental_rendering: true,
-            is_screen_reader_enabled: Some(false),
-            patch_console: false,
-            ..RenderOptions::default()
-        },
-    );
+    let app = Session::new(80, 8, true, RenderOptions { interactive: Some(true), incremental_rendering: true, is_screen_reader_enabled: Some(false), patch_console: false, ..RenderOptions::default() });
     app.render(jsx! {
         <Text>"Hello"</Text>
     });
@@ -65,18 +44,7 @@ fn unmount_does_not_restore_cleared_content_incremental() {
 /// unmount does not restore cleared content (screen-reader)
 #[test]
 fn unmount_does_not_restore_cleared_content_screen_reader() {
-    let app = Session::new(
-        80,
-        8,
-        true,
-        RenderOptions {
-            interactive: Some(true),
-            incremental_rendering: false,
-            is_screen_reader_enabled: Some(true),
-            patch_console: false,
-            ..RenderOptions::default()
-        },
-    );
+    let app = Session::new(80, 8, true, RenderOptions { interactive: Some(true), incremental_rendering: false, is_screen_reader_enabled: Some(true), patch_console: false, ..RenderOptions::default() });
     app.render(jsx! {
         <Text>"Hello"</Text>
     });

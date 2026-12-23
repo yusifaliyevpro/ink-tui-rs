@@ -2,179 +2,126 @@
 
 use crate::support::*;
 
+
 /// raw ANSI foreground continues across explicit newlines
 #[test]
 fn raw_ansi_foreground_continues_across_explicit_newlines() {
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[31mA\nB\x1b[39m"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[31mA\nB\x1b[39m"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[31mA\x1b[39m\n\x1b[31mB\x1b[39m");
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[31mA\x1b[39m\n\x1b[31mB\x1b[39m"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[31mA\x1b[39m\n\x1b[31mB\x1b[39m"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[31mA\x1b[39m\n\x1b[31mB\x1b[39m");
 }
 
 /// raw ANSI foreground survives blank lines and vertical clipping
 #[test]
 fn raw_ansi_foreground_survives_blank_lines_and_vertical_clipping() {
-    let output = render_plain(
-        jsx! {
-            <Box height={1} overflow="hidden" contentOffsetY={2}>
-                <Text>"\x1b[31mA\n\nB\x1b[39m"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box height={1} overflow="hidden" contentOffsetY={2}>
+            <Text>"\x1b[31mA\n\nB\x1b[39m"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[31mB\x1b[39m");
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[31mB\x1b[39m"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[31mB\x1b[39m"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[31mB\x1b[39m");
 }
 
 /// raw ANSI foreground stops at a reset on a later line
 #[test]
 fn raw_ansi_foreground_stops_at_a_reset_on_a_later_line() {
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[31mA\nB\x1b[39m\nC"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[31mA\nB\x1b[39m\nC"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[31mA\x1b[39m\n\x1b[31mB\x1b[39m\nC");
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[31mA\x1b[39m\n\x1b[31mB\x1b[39m\nC"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[31mA\x1b[39m\n\x1b[31mB\x1b[39m\nC"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[31mA\x1b[39m\n\x1b[31mB\x1b[39m\nC");
 }
 
 /// raw ANSI background continues across explicit newlines
 #[test]
 fn raw_ansi_background_continues_across_explicit_newlines() {
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[44mA\nB\x1b[49m"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[44mA\nB\x1b[49m"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[44mA\x1b[49m\n\x1b[44mB\x1b[49m");
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[44mA\x1b[49m\n\x1b[44mB\x1b[49m"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[44mA\x1b[49m\n\x1b[44mB\x1b[49m"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[44mA\x1b[49m\n\x1b[44mB\x1b[49m");
 }
 
 /// raw ANSI background survives blank lines and vertical clipping
 #[test]
 fn raw_ansi_background_survives_blank_lines_and_vertical_clipping() {
-    let output = render_plain(
-        jsx! {
-            <Box height={1} overflow="hidden" contentOffsetY={2}>
-                <Text>"\x1b[44mA\n\nB\x1b[49m"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box height={1} overflow="hidden" contentOffsetY={2}>
+            <Text>"\x1b[44mA\n\nB\x1b[49m"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[44mB\x1b[49m");
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[44mB\x1b[49m"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[44mB\x1b[49m"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[44mB\x1b[49m");
 }
 
 /// raw ANSI background stops at a reset on a later line
 #[test]
 fn raw_ansi_background_stops_at_a_reset_on_a_later_line() {
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[44mA\nB\x1b[49m\nC"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[44mA\nB\x1b[49m\nC"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[44mA\x1b[49m\n\x1b[44mB\x1b[49m\nC");
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[44mA\x1b[49m\n\x1b[44mB\x1b[49m\nC"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[44mA\x1b[49m\n\x1b[44mB\x1b[49m\nC"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[44mA\x1b[49m\n\x1b[44mB\x1b[49m\nC");
 }
 
 /// raw ANSI bold continues across explicit newlines
 #[test]
 fn raw_ansi_bold_continues_across_explicit_newlines() {
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[1mA\nB\x1b[22m"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[1mA\nB\x1b[22m"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[1mA\x1b[22m\n\x1b[1mB\x1b[22m");
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[1mA\x1b[22m\n\x1b[1mB\x1b[22m"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[1mA\x1b[22m\n\x1b[1mB\x1b[22m"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[1mA\x1b[22m\n\x1b[1mB\x1b[22m");
 }
 
 /// raw ANSI bold survives blank lines and vertical clipping
 #[test]
 fn raw_ansi_bold_survives_blank_lines_and_vertical_clipping() {
-    let output = render_plain(
-        jsx! {
-            <Box height={1} overflow="hidden" contentOffsetY={2}>
-                <Text>"\x1b[1mA\n\nB\x1b[22m"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box height={1} overflow="hidden" contentOffsetY={2}>
+            <Text>"\x1b[1mA\n\nB\x1b[22m"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[1mB\x1b[22m");
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[1mB\x1b[22m"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[1mB\x1b[22m"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[1mB\x1b[22m");
 }
 
 /// raw ANSI bold stops at a reset on a later line
 #[test]
 fn raw_ansi_bold_stops_at_a_reset_on_a_later_line() {
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[1mA\nB\x1b[22m\nC"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[1mA\nB\x1b[22m\nC"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[1mA\x1b[22m\n\x1b[1mB\x1b[22m\nC");
-    let output = render_plain(
-        jsx! {
-            <Text>"\x1b[1mA\x1b[22m\n\x1b[1mB\x1b[22m\nC"</Text>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Text>"\x1b[1mA\x1b[22m\n\x1b[1mB\x1b[22m\nC"</Text>
+    }, 80);
     assert_eq!(output.unwrap(), "\x1b[1mA\x1b[22m\n\x1b[1mB\x1b[22m\nC");
 }

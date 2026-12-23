@@ -511,6 +511,10 @@ impl Ink {
         self.exit.borrow().clone()
     }
 
+    pub fn last_frame(&self) -> Option<String> {
+        (!self.options.debug).then(|| self.frames.output.borrow().clone())
+    }
+
     pub fn clear(&self) {
         if self.is_interactive && !self.options.debug {
             self.log.clear();

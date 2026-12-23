@@ -2,6 +2,7 @@
 
 use crate::internals::*;
 
+
 /// cursorPositionChanged - both undefined returns false
 #[test]
 fn cursor_position_changed_both_undefined_returns_false() {
@@ -78,15 +79,7 @@ fn build_return_to_bottom_no_cursor_down_when_cursor_already_at_bottom() {
 /// buildCursorOnlySequence - builds full sequence with hide prefix when cursor was shown
 #[test]
 fn build_cursor_only_sequence_builds_full_sequence_with_hide_prefix_when_cursor_was_shown() {
-    assert_eq!(
-        cursor_only_sequence(
-            true,
-            2,
-            Some(CursorPosition { x: 0, y: 0 }),
-            Some(CursorPosition { x: 3, y: 0 })
-        ),
-        "\x1b[?25l\x1b[1B\x1b[1G\x1b[1A\x1b[4G\x1b[?25h"
-    );
+    assert_eq!(cursor_only_sequence(true, 2, Some(CursorPosition { x: 0, y: 0 }), Some(CursorPosition { x: 3, y: 0 })), "\x1b[?25l\x1b[1B\x1b[1G\x1b[1A\x1b[4G\x1b[?25h");
     assert_eq!(return_to_bottom(2, Some(CursorPosition { x: 0, y: 0 })), "\x1b[1B\x1b[1G");
     assert_eq!(cursor_suffix(1, Some(CursorPosition { x: 3, y: 0 })), "\x1b[1A\x1b[4G\x1b[?25h");
 }
@@ -106,10 +99,7 @@ fn build_return_to_bottom_prefix_returns_empty_string_when_cursor_was_not_shown(
 /// buildReturnToBottomPrefix - returns hide + returnToBottom when cursor was shown
 #[test]
 fn build_return_to_bottom_prefix_returns_hide_return_to_bottom_when_cursor_was_shown() {
-    assert_eq!(
-        return_to_bottom_prefix(true, 4, Some(CursorPosition { x: 0, y: 0 })),
-        "\x1b[?25l\x1b[3B\x1b[1G"
-    );
+    assert_eq!(return_to_bottom_prefix(true, 4, Some(CursorPosition { x: 0, y: 0 })), "\x1b[?25l\x1b[3B\x1b[1G");
     assert_eq!(return_to_bottom(4, Some(CursorPosition { x: 0, y: 0 })), "\x1b[3B\x1b[1G");
 }
 

@@ -1,5 +1,6 @@
 //! Ink's own test suite, ported. `docs/parity.md` maps every upstream test to one in here.
 
+mod alternate_screen_example;
 mod background;
 mod border_backgrounds;
 mod clear_rerender;
@@ -13,6 +14,7 @@ mod focus;
 mod focus_empty_id_regression;
 mod focus_order;
 mod focus_strict_mode;
+mod hooks;
 mod hooks_use_input;
 mod hooks_use_input_kitty;
 mod hooks_use_input_navigation;
@@ -31,6 +33,7 @@ mod reconciler;
 mod recorded;
 mod render;
 mod render_callback;
+mod render_examples;
 mod render_to_string;
 mod rerender_input;
 mod screen;

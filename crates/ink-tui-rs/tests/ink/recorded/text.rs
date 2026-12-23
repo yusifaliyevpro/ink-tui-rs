@@ -2,210 +2,163 @@
 
 use crate::support::*;
 
+
 /// <Text> with undefined children
 #[test]
 fn text_with_undefined_children() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text />
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text />
+    });
     assert_eq!(output, "");
 }
 
 /// <Text> with null children
 #[test]
 fn text_with_null_children() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text />
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text />
+    });
     assert_eq!(output, "");
 }
 
 /// tabs are measured and rendered without overwriting adjacent text
 #[test]
 fn tabs_are_measured_and_rendered_without_overwriting_adjacent_text() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={20}>
-                <Text>
-                    "A"
-                    <Text>"\tB"</Text>
-                </Text>
-                <Text>"!"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box width={20}>
+            <Text>
+                "A"
+                <Text>"\tB"</Text>
+            </Text>
+            <Text>"!"</Text>
+        </Box>
+    });
     assert_eq!(output, "A       B!");
 }
 
 /// expanded tabs participate in text wrapping
 #[test]
 fn expanded_tabs_participate_in_text_wrapping() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={5} flexDirection="column">
-                <Text>"A\tB"</Text>
-                <Text>"!"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box width={5} flexDirection="column">
+            <Text>"A\tB"</Text>
+            <Text>"!"</Text>
+        </Box>
+    });
     assert_eq!(output, "A\n   B\n!");
 }
 
 /// tab stops account for styled wide characters
 #[test]
 fn tab_stops_account_for_styled_wide_characters() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={20}>
-                <Text>
-                    <Text color="red">"界"</Text>
-                    "\tB"
-                </Text>
-                <Text>"!"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box width={20}>
+            <Text>
+                <Text color="red">"界"</Text>
+                "\tB"
+            </Text>
+            <Text>"!"</Text>
+        </Box>
+    });
     assert_eq!(output, "\x1b[31m界\x1b[39m      B!");
 }
 
 /// text with standard color
 #[test]
 fn text_with_standard_color() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text color="green">"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text color="green">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[32mTest\x1b[39m");
 }
 
 /// text with dim+bold
 #[test]
 fn text_with_dim_bold() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text dimColor bold>"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text dimColor bold>"Test"</Text>
+    });
     assert_eq!(output, "\x1b[1m\x1b[2mTest\x1b[22m");
 }
 
 /// text with dimmed color
 #[test]
 fn text_with_dimmed_color() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text dimColor color="green">"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text dimColor color="green">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[32m\x1b[2mTest\x1b[22m\x1b[39m");
 }
 
 /// text with hex color
 #[test]
 fn text_with_hex_color() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text color="#FF8800">"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text color="#FF8800">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[38;2;255;136;0mTest\x1b[39m");
 }
 
 /// text with rgb color
 #[test]
 fn text_with_rgb_color() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text color="rgb(255, 136, 0)">"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text color="rgb(255, 136, 0)">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[38;2;255;136;0mTest\x1b[39m");
 }
 
 /// text with ansi256 color
 #[test]
 fn text_with_ansi256_color() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text color="ansi256(194)">"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text color="ansi256(194)">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[38;5;194mTest\x1b[39m");
 }
 
 /// text with standard background color
 #[test]
 fn text_with_standard_background_color() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text backgroundColor="green">"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text backgroundColor="green">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[42mTest\x1b[49m");
 }
 
 /// text with hex background color
 #[test]
 fn text_with_hex_background_color() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text backgroundColor="#FF8800">"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text backgroundColor="#FF8800">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[48;2;255;136;0mTest\x1b[49m");
 }
 
 /// text with rgb background color
 #[test]
 fn text_with_rgb_background_color() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text backgroundColor="rgb(255, 136, 0)">"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text backgroundColor="rgb(255, 136, 0)">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[48;2;255;136;0mTest\x1b[49m");
 }
 
 /// text with ansi256 background color
 #[test]
 fn text_with_ansi256_background_color() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text backgroundColor="ansi256(194)">"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text backgroundColor="ansi256(194)">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[48;5;194mTest\x1b[49m");
 }
 
 /// text with inversion
 #[test]
 fn text_with_inversion() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text inverse>"Test"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text inverse>"Test"</Text>
+    });
     assert_eq!(output, "\x1b[7mTest\x1b[27m");
 }
 
@@ -278,511 +231,395 @@ fn remeasure_text_when_text_nodes_are_changed() {
 /// text with content "constructor" wraps correctly
 #[test]
 fn text_with_content_constructor_wraps_correctly() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Text>"constructor"</Text>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Text>"constructor"</Text>
+    });
     assert_eq!(output, "constructor");
 }
 
 /// strip ANSI cursor movement sequences from text
 #[test]
 fn strip_ansi_cursor_movement_sequences_from_text() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"\x1b[1A\x1b[2KStarting client ... \x1b[32mdone\x1b[0m\x1b[1B"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"\x1b[1A\x1b[2KStarting client ... \x1b[32mdone\x1b[0m\x1b[1B"</Text>
+        </Box>
+    });
     assert_eq!(output, "Starting client ... \x1b[32mdone\x1b[39m");
 }
 
 /// strip ANSI cursor position and erase sequences from text
 #[test]
 fn strip_ansi_cursor_position_and_erase_sequences_from_text() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"Hello\x1b[5;10HWorld\x1b[2J!"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"Hello\x1b[5;10HWorld\x1b[2J!"</Text>
+        </Box>
+    });
     assert_eq!(output, "HelloWorld!");
 }
 
 /// preserve SGR color sequences in text
 #[test]
 fn preserve_sgr_color_sequences_in_text() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"\x1b[32mgreen\x1b[0m normal"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"\x1b[32mgreen\x1b[0m normal"</Text>
+        </Box>
+    });
     assert_eq!(output, "\x1b[32mgreen\x1b[39m normal");
 }
 
 /// preserve OSC hyperlink sequences in text
 #[test]
 fn preserve_osc_hyperlink_sequences_in_text() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"\x1b]8;;https://example.com\u{7}link\x1b]8;;\u{7}"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"\x1b]8;;https://example.com\u{7}link\x1b]8;;\u{7}"</Text>
+        </Box>
+    });
     assert_eq!(output, "\x1b]8;;https://example.com\u{7}link\x1b]8;;\u{7}");
 }
 
 /// preserve OSC hyperlink sequences with ST terminator in text
 #[test]
 fn preserve_osc_hyperlink_sequences_with_st_terminator_in_text() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"\x1b]8;;https://example.com\x1b\\link\x1b]8;;\x1b\\"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"\x1b]8;;https://example.com\x1b\\link\x1b]8;;\x1b\\"</Text>
+        </Box>
+    });
     assert_eq!(output, "\x1b]8;;https://example.com\x1b\\link\x1b]8;;\x1b\\");
 }
 
 /// preserve C1 OSC sequences in text
 #[test]
 fn preserve_c1_osc_sequences_in_text() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"\u{9d}8;;https://example.com\u{7}link\u{9d}8;;\u{7}"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"\u{9d}8;;https://example.com\u{7}link\u{9d}8;;\u{7}"</Text>
+        </Box>
+    });
     assert_eq!(output, "\x1b]8;;https://example.com\u{7}link\x1b]8;;\u{7}");
 }
 
 /// preserve C1 OSC hyperlink sequences with ST terminator in text
 #[test]
 fn preserve_c1_osc_hyperlink_sequences_with_st_terminator_in_text() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"\u{9d}8;;https://example.com\x1b\\link\u{9d}8;;\x1b\\"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"\u{9d}8;;https://example.com\x1b\\link\u{9d}8;;\x1b\\"</Text>
+        </Box>
+    });
     assert_eq!(output, "\x1b]8;;https://example.com\x1b\\link\x1b]8;;\x1b\\");
 }
 
 /// preserve colors encoded with colon parameters
 #[test]
 fn preserve_colors_encoded_with_colon_parameters() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1b[38:2::255:100:0mcolor\x1b[0mB"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1b[38:2::255:100:0mcolor\x1b[0mB"</Text>
+        </Box>
+    });
     assert_eq!(output, "A\x1b[38;2;255;100;0mcolor\x1b[39mB");
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1b[38;2;255;100;0mcolor\x1b[0mB"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1b[38;2;255;100;0mcolor\x1b[0mB"</Text>
+        </Box>
+    });
     assert_eq!(output, "A\x1b[38;2;255;100;0mcolor\x1b[39mB");
 }
 
 /// strip complete non-SGR CSI sequences without leaking parameters
 #[test]
 fn strip_complete_non_sgr_csi_sequences_without_leaking_parameters() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1b[>4;2mB\x1b[2 qC"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1b[>4;2mB\x1b[2 qC"</Text>
+        </Box>
+    });
     assert_eq!(output, "ABC");
 }
 
 /// strip complete C1 non-SGR CSI sequences without leaking parameters
 #[test]
 fn strip_complete_c1_non_sgr_csi_sequences_without_leaking_parameters() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\u{9b}>4;2mB\u{9b}2 qC"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\u{9b}>4;2mB\u{9b}2 qC"</Text>
+        </Box>
+    });
     assert_eq!(output, "ABC");
 }
 
 /// strip complete ESC control sequences with intermediates
 #[test]
 fn strip_complete_esc_control_sequences_with_intermediates() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1b#8B\x1bcC"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1b#8B\x1bcC"</Text>
+        </Box>
+    });
     assert_eq!(output, "ABC");
 }
 
 /// strip tmux DCS passthrough wrappers without leaking payload
 #[test]
 fn strip_tmux_dcs_passthrough_wrappers_without_leaking_payload() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"\x1bPtmux;\x1b\x1b]8;;https://example.com\u{7}\x1b\\link\x1bPtmux;\x1b\x1b]8;;\u{7}\x1b\\"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"\x1bPtmux;\x1b\x1b]8;;https://example.com\u{7}\x1b\\link\x1bPtmux;\x1b\x1b]8;;\u{7}\x1b\\"</Text>
+        </Box>
+    });
     assert_eq!(output, "link");
 }
 
 /// strip tmux DCS passthrough wrappers with ST-terminated OSC payload
 #[test]
 fn strip_tmux_dcs_passthrough_wrappers_with_st_terminated_osc_payload() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"\x1bPtmux;\x1b\x1b]8;;https://example.com\x1b\x1b\\\x1b\\link\x1bPtmux;\x1b\x1b]8;;\x1b\x1b\\\x1b\\"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"\x1bPtmux;\x1b\x1b]8;;https://example.com\x1b\x1b\\\x1b\\link\x1bPtmux;\x1b\x1b]8;;\x1b\x1b\\\x1b\\"</Text>
+        </Box>
+    });
     assert_eq!(output, "link");
 }
 
 /// strip C1 DCS control strings as complete units
 #[test]
 fn strip_c1_dcs_control_strings_as_complete_units() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\u{90}payload\x1b\\B\u{90}payload\u{9c}C"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\u{90}payload\x1b\\B\u{90}payload\u{9c}C"</Text>
+        </Box>
+    });
     assert_eq!(output, "ABC");
 }
 
 /// strip PM and APC control strings as complete units
 #[test]
 fn strip_pm_and_apc_control_strings_as_complete_units() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1b^pm-payload\x1b\\B\x1b_apc-payload\x1b\\C"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1b^pm-payload\x1b\\B\x1b_apc-payload\x1b\\C"</Text>
+        </Box>
+    });
     assert_eq!(output, "ABC");
 }
 
 /// strip C1 PM and APC control strings as complete units
 #[test]
 fn strip_c1_pm_and_apc_control_strings_as_complete_units() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\u{9e}pm-payload\u{9c}B\u{9f}apc-payload\u{9c}C"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\u{9e}pm-payload\u{9c}B\u{9f}apc-payload\u{9c}C"</Text>
+        </Box>
+    });
     assert_eq!(output, "ABC");
 }
 
 /// strip ESC SOS control strings as complete units
 #[test]
 fn strip_esc_sos_control_strings_as_complete_units() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1bXpayload\x1b\\B"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1bXpayload\x1b\\B"</Text>
+        </Box>
+    });
     assert_eq!(output, "AB");
 }
 
 /// strip C1 SOS control strings as complete units
 #[test]
 fn strip_c1_sos_control_strings_as_complete_units() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\u{98}payload\x1b\\B\u{98}payload\u{9c}C"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\u{98}payload\x1b\\B\u{98}payload\u{9c}C"</Text>
+        </Box>
+    });
     assert_eq!(output, "ABC");
 }
 
 /// strip malformed SOS control strings to avoid payload leaks
 #[test]
 fn strip_malformed_sos_control_strings_to_avoid_payload_leaks() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1bXpayload\u{7}B\u{98}payload"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1bXpayload\u{7}B\u{98}payload"</Text>
+        </Box>
+    });
     assert_eq!(output, "A");
 }
 
 /// preserve SGR sequences around stripped SOS control strings
 #[test]
 fn preserve_sgr_sequences_around_stripped_sos_control_strings() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1b[32mgreen\x1b[0m\x1bXpayload\x1b\\B"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1b[32mgreen\x1b[0m\x1bXpayload\x1b\\B"</Text>
+        </Box>
+    });
     assert_eq!(output, "A\x1b[32mgreen\x1b[39mB");
 }
 
 /// strip tmux DCS passthrough containing BEL until the final ST terminator
 #[test]
 fn strip_tmux_dcs_passthrough_containing_bel_until_the_final_st_terminator() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1bPtmux;\x1b\x1b]0;title\u{7}\x1b\\B"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1bPtmux;\x1b\x1b]0;title\u{7}\x1b\\B"</Text>
+        </Box>
+    });
     assert_eq!(output, "AB");
 }
 
 /// strip incomplete DCS passthrough sequences to avoid payload leaks
 #[test]
 fn strip_incomplete_dcs_passthrough_sequences_to_avoid_payload_leaks() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"\x1bPtmux;\x1blink"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"\x1bPtmux;\x1blink"</Text>
+        </Box>
+    });
     assert_eq!(output, "");
 }
 
 /// strip incomplete C1 DCS control strings to avoid payload leaks
 #[test]
 fn strip_incomplete_c1_dcs_control_strings_to_avoid_payload_leaks() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\u{90}payload"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\u{90}payload"</Text>
+        </Box>
+    });
     assert_eq!(output, "A");
 }
 
 /// strip incomplete OSC control strings to avoid payload leaks
 #[test]
 fn strip_incomplete_osc_control_strings_to_avoid_payload_leaks() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1b]8;;https://example.comlink"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1b]8;;https://example.comlink"</Text>
+        </Box>
+    });
     assert_eq!(output, "A");
 }
 
 /// strip incomplete C1 OSC control strings to avoid payload leaks
 #[test]
 fn strip_incomplete_c1_osc_control_strings_to_avoid_payload_leaks() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\u{9d}8;;https://example.comlink"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\u{9d}8;;https://example.comlink"</Text>
+        </Box>
+    });
     assert_eq!(output, "A");
 }
 
 /// strip incomplete ESC control sequences with intermediates to avoid payload leaks
 #[test]
 fn strip_incomplete_esc_control_sequences_with_intermediates_to_avoid_payload_leaks() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1b#"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1b#"</Text>
+        </Box>
+    });
     assert_eq!(output, "A");
 }
 
 /// strip malformed ESC control sequences with intermediates and non-final bytes
 #[test]
 fn strip_malformed_esc_control_sequences_with_intermediates_and_non_final_bytes() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\x1b#\u{7}payload"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\x1b#\u{7}payload"</Text>
+        </Box>
+    });
     assert_eq!(output, "A");
 }
 
 /// strip standalone ST bytes from text output
 #[test]
 fn strip_standalone_st_bytes_from_text_output() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\u{9c}B"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\u{9c}B"</Text>
+        </Box>
+    });
     assert_eq!(output, "AB");
 }
 
 /// strip standalone C1 control characters from text output
 #[test]
 fn strip_standalone_c1_control_characters_from_text_output() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box>
-                <Text>"A\u{85}B\u{8e}C"</Text>
-            </Box>
-        },
-    );
+    let output = render_debug(100, jsx! {
+        <Box>
+            <Text>"A\u{85}B\u{8e}C"</Text>
+        </Box>
+    });
     assert_eq!(output, "ABC");
 }
 
 /// <Text> with undefined children - concurrent
 #[test]
 fn text_with_undefined_children_concurrent() {
-    let output = render_concurrent(
-        100,
-        jsx! {
-            <Text />
-        },
-    );
+    let output = render_concurrent(100, jsx! {
+        <Text />
+    });
     assert_eq!(output, "");
 }
 
 /// <Text> with null children - concurrent
 #[test]
 fn text_with_null_children_concurrent() {
-    let output = render_concurrent(
-        100,
-        jsx! {
-            <Text />
-        },
-    );
+    let output = render_concurrent(100, jsx! {
+        <Text />
+    });
     assert_eq!(output, "");
 }
 
 /// text with standard color - concurrent
 #[test]
 fn text_with_standard_color_concurrent() {
-    let output = render_concurrent(
-        100,
-        jsx! {
-            <Text color="green">"Test"</Text>
-        },
-    );
+    let output = render_concurrent(100, jsx! {
+        <Text color="green">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[32mTest\x1b[39m");
 }
 
 /// text with dim+bold - concurrent
 #[test]
 fn text_with_dim_bold_concurrent() {
-    let output = render_concurrent(
-        100,
-        jsx! {
-            <Text dimColor bold>"Test"</Text>
-        },
-    );
+    let output = render_concurrent(100, jsx! {
+        <Text dimColor bold>"Test"</Text>
+    });
     assert_eq!(output, "\x1b[1m\x1b[2mTest\x1b[22m");
 }
 
 /// text with hex color - concurrent
 #[test]
 fn text_with_hex_color_concurrent() {
-    let output = render_concurrent(
-        100,
-        jsx! {
-            <Text color="#FF8800">"Test"</Text>
-        },
-    );
+    let output = render_concurrent(100, jsx! {
+        <Text color="#FF8800">"Test"</Text>
+    });
     assert_eq!(output, "\x1b[38;2;255;136;0mTest\x1b[39m");
 }
 
 /// text with inversion - concurrent
 #[test]
 fn text_with_inversion_concurrent() {
-    let output = render_concurrent(
-        100,
-        jsx! {
-            <Text inverse>"Test"</Text>
-        },
-    );
+    let output = render_concurrent(100, jsx! {
+        <Text inverse>"Test"</Text>
+    });
     assert_eq!(output, "\x1b[7mTest\x1b[27m");
 }
 
 /// remeasure text when text is changed - concurrent
 #[test]
 fn remeasure_text_when_text_is_changed_concurrent() {
-    let app = Session::new(
-        100,
-        24,
-        true,
-        RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() },
-    );
+    let app = Session::new(100, 24, true, RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() });
     app.render(jsx! {
         <Box>
             <Text>"abc"</Text>
@@ -803,12 +640,7 @@ fn remeasure_text_when_text_is_changed_concurrent() {
 /// remeasure text when text nodes are changed - concurrent
 #[test]
 fn remeasure_text_when_text_nodes_are_changed_concurrent() {
-    let app = Session::new(
-        100,
-        24,
-        true,
-        RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() },
-    );
+    let app = Session::new(100, 24, true, RenderOptions { debug: true, concurrent: true, ..RenderOptions::default() });
     app.render(jsx! {
         <Box>
             <Text>"abc"</Text>

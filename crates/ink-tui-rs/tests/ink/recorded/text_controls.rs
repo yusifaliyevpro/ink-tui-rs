@@ -3,90 +3,73 @@
 use crate::internals::*;
 use crate::support::*;
 
+
 /// text removes cursor control "\r"
 #[test]
 fn text_removes_cursor_control_r() {
-    let output = render_plain(
-        jsx! {
-            <Box borderStyle="single" width={6}>
-                <Text>"a\rb"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box borderStyle="single" width={6}>
+            <Text>"a\rb"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "┌────┐\n│ab  │\n└────┘");
 }
 
 /// text removes cursor control "\b"
 #[test]
 fn text_removes_cursor_control_b() {
-    let output = render_plain(
-        jsx! {
-            <Box borderStyle="single" width={6}>
-                <Text>"a\u{8}b"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box borderStyle="single" width={6}>
+            <Text>"a\u{8}b"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "┌────┐\n│ab  │\n└────┘");
 }
 
 /// text removes cursor control "\u000b"
 #[test]
 fn text_removes_cursor_control_u000b() {
-    let output = render_plain(
-        jsx! {
-            <Box borderStyle="single" width={6}>
-                <Text>"a\u{b}b"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box borderStyle="single" width={6}>
+            <Text>"a\u{b}b"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "┌────┐\n│ab  │\n└────┘");
 }
 
 /// text removes cursor control "\f"
 #[test]
 fn text_removes_cursor_control_f() {
-    let output = render_plain(
-        jsx! {
-            <Box borderStyle="single" width={6}>
-                <Text>"a\u{c}b"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box borderStyle="single" width={6}>
+            <Text>"a\u{c}b"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "┌────┐\n│ab  │\n└────┘");
 }
 
 /// text removes NUL inside a bordered box
 #[test]
 fn text_removes_nul_inside_a_bordered_box() {
-    let output = render_plain(
-        jsx! {
-            <Box borderStyle="single" width={6}>
-                <Text>"a\0b"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box borderStyle="single" width={6}>
+            <Text>"a\0b"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "┌────┐\n│ab  │\n└────┘");
 }
 
 /// text with NUL keeps the sibling in the next column
 #[test]
 fn text_with_nul_keeps_the_sibling_in_the_next_column() {
-    let output = render_plain(
-        jsx! {
-            <Box>
-                <Box width={10}>
-                    <Text>"a\0b"</Text>
-                </Box>
-                <Text>"|"</Text>
+    let output = render_plain(jsx! {
+        <Box>
+            <Box width={10}>
+                <Text>"a\0b"</Text>
             </Box>
-        },
-        80,
-    );
+            <Text>"|"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "ab        |");
 }
 
@@ -99,31 +82,25 @@ fn sanitize_ansi_strips_nul() {
 /// text removes SOH inside a bordered box
 #[test]
 fn text_removes_soh_inside_a_bordered_box() {
-    let output = render_plain(
-        jsx! {
-            <Box borderStyle="single" width={6}>
-                <Text>"a\u{1}b"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box borderStyle="single" width={6}>
+            <Text>"a\u{1}b"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "┌────┐\n│ab  │\n└────┘");
 }
 
 /// text with SOH keeps the sibling in the next column
 #[test]
 fn text_with_soh_keeps_the_sibling_in_the_next_column() {
-    let output = render_plain(
-        jsx! {
-            <Box>
-                <Box width={10}>
-                    <Text>"a\u{1}b"</Text>
-                </Box>
-                <Text>"|"</Text>
+    let output = render_plain(jsx! {
+        <Box>
+            <Box width={10}>
+                <Text>"a\u{1}b"</Text>
             </Box>
-        },
-        80,
-    );
+            <Text>"|"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "ab        |");
 }
 
@@ -136,31 +113,25 @@ fn sanitize_ansi_strips_soh() {
 /// text removes BEL inside a bordered box
 #[test]
 fn text_removes_bel_inside_a_bordered_box() {
-    let output = render_plain(
-        jsx! {
-            <Box borderStyle="single" width={6}>
-                <Text>"a\u{7}b"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box borderStyle="single" width={6}>
+            <Text>"a\u{7}b"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "┌────┐\n│ab  │\n└────┘");
 }
 
 /// text with BEL keeps the sibling in the next column
 #[test]
 fn text_with_bel_keeps_the_sibling_in_the_next_column() {
-    let output = render_plain(
-        jsx! {
-            <Box>
-                <Box width={10}>
-                    <Text>"a\u{7}b"</Text>
-                </Box>
-                <Text>"|"</Text>
+    let output = render_plain(jsx! {
+        <Box>
+            <Box width={10}>
+                <Text>"a\u{7}b"</Text>
             </Box>
-        },
-        80,
-    );
+            <Text>"|"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "ab        |");
 }
 
@@ -173,31 +144,25 @@ fn sanitize_ansi_strips_bel() {
 /// text removes SUB inside a bordered box
 #[test]
 fn text_removes_sub_inside_a_bordered_box() {
-    let output = render_plain(
-        jsx! {
-            <Box borderStyle="single" width={6}>
-                <Text>"a\u{1a}b"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box borderStyle="single" width={6}>
+            <Text>"a\u{1a}b"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "┌────┐\n│ab  │\n└────┘");
 }
 
 /// text with SUB keeps the sibling in the next column
 #[test]
 fn text_with_sub_keeps_the_sibling_in_the_next_column() {
-    let output = render_plain(
-        jsx! {
-            <Box>
-                <Box width={10}>
-                    <Text>"a\u{1a}b"</Text>
-                </Box>
-                <Text>"|"</Text>
+    let output = render_plain(jsx! {
+        <Box>
+            <Box width={10}>
+                <Text>"a\u{1a}b"</Text>
             </Box>
-        },
-        80,
-    );
+            <Text>"|"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "ab        |");
 }
 
@@ -210,31 +175,25 @@ fn sanitize_ansi_strips_sub() {
 /// text removes US inside a bordered box
 #[test]
 fn text_removes_us_inside_a_bordered_box() {
-    let output = render_plain(
-        jsx! {
-            <Box borderStyle="single" width={6}>
-                <Text>"a\u{1f}b"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box borderStyle="single" width={6}>
+            <Text>"a\u{1f}b"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "┌────┐\n│ab  │\n└────┘");
 }
 
 /// text with US keeps the sibling in the next column
 #[test]
 fn text_with_us_keeps_the_sibling_in_the_next_column() {
-    let output = render_plain(
-        jsx! {
-            <Box>
-                <Box width={10}>
-                    <Text>"a\u{1f}b"</Text>
-                </Box>
-                <Text>"|"</Text>
+    let output = render_plain(jsx! {
+        <Box>
+            <Box width={10}>
+                <Text>"a\u{1f}b"</Text>
             </Box>
-        },
-        80,
-    );
+            <Text>"|"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "ab        |");
 }
 
@@ -247,31 +206,25 @@ fn sanitize_ansi_strips_us() {
 /// text removes DEL inside a bordered box
 #[test]
 fn text_removes_del_inside_a_bordered_box() {
-    let output = render_plain(
-        jsx! {
-            <Box borderStyle="single" width={6}>
-                <Text>"a\u{7f}b"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box borderStyle="single" width={6}>
+            <Text>"a\u{7f}b"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "┌────┐\n│ab  │\n└────┘");
 }
 
 /// text with DEL keeps the sibling in the next column
 #[test]
 fn text_with_del_keeps_the_sibling_in_the_next_column() {
-    let output = render_plain(
-        jsx! {
-            <Box>
-                <Box width={10}>
-                    <Text>"a\u{7f}b"</Text>
-                </Box>
-                <Text>"|"</Text>
+    let output = render_plain(jsx! {
+        <Box>
+            <Box width={10}>
+                <Text>"a\u{7f}b"</Text>
             </Box>
-        },
-        80,
-    );
+            <Text>"|"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "ab        |");
 }
 
@@ -290,8 +243,5 @@ fn sanitizing_cursor_controls_preserves_tabs_newlines_and_styles() {
 /// cursor controls inside OSC payloads remain untouched
 #[test]
 fn cursor_controls_inside_osc_payloads_remain_untouched() {
-    assert_eq!(
-        sanitize_ansi("\x1b]8;;https://example.com/\rpath\u{7}a\rb\x1b]8;;\u{7}"),
-        "\x1b]8;;https://example.com/\rpath\u{7}ab\x1b]8;;\u{7}"
-    );
+    assert_eq!(sanitize_ansi("\x1b]8;;https://example.com/\rpath\u{7}a\rb\x1b]8;;\u{7}"), "\x1b]8;;https://example.com/\rpath\u{7}ab\x1b]8;;\u{7}");
 }

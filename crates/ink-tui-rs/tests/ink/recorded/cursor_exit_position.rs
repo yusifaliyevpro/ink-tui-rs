@@ -2,6 +2,7 @@
 
 use crate::internals::*;
 
+
 /// done returns the cursor once without erasing output (incremental: false)
 #[test]
 fn done_returns_the_cursor_once_without_erasing_output_incremental_false() {

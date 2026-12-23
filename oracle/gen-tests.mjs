@@ -236,7 +236,7 @@ const body = (steps, test) => {
 };
 
 const imports = (source) => {
-  const code = source.replace(/"(?:\\.|[^"\\])*"/gs, '""');
+  const code = source.replace(/"(?:\\.|[^"\\])*"|fn \w+/gs, '""');
   const uses = (names) => new RegExp(`(^|[^\\w.:"])(${names})(?!\\w)`, "m").test(code);
   const internals = uses("key\\(|paste\\(\"|sanitize_ansi|tokenize_ansi|AnsiToken|parse_keypress|InputParser|is_complete_control_sequence|line_update|colorize|wrap_text|measure_text|should_synchronize|has_moved|cursor_suffix|return_to_bottom|return_to_bottom_prefix|cursor_only_sequence|erase_frame|Log");
   const support = uses("jsx|TestStdout|set_color_level|CursorPosition") && !(internals && !uses("jsx|TestStdout|set_color_level"));

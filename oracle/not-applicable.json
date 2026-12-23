@@ -26,5 +26,29 @@
   },
   "style-types.ts": {
     "*": "checks TypeScript types; `tests/ui` checks what `jsx!` accepts"
+  },
+  "render-to-string.tsx": {
+    "preserves component errors from another realm": "Rust has no realms"
+  },
+  "render.tsx": {
+    "waitUntilExit after unmount does not retain a beforeExit listener": "the app runs inside of `wait_until_exit`, so there is no such event",
+    "waitUntilRenderFlush after unmount does not register beforeExit listener": "the app runs inside of `wait_until_exit`, so there is no such event"
+  },
+  "flex-justify-content.tsx": {
+    "row - align two text nodes with equal space around them": "skipped by Ink too, because of a bug in Yoga",
+    "column - align two text nodes with equal space around them": "skipped by Ink too, because of a bug in Yoga"
+  },
+  "width-height.tsx": {
+    "set min width in percent": "skipped by Ink too, because Yoga doesn't support it",
+    "set max width in percent": "skipped by Ink too, because Yoga doesn't support it"
+  },
+  "error-overview.tsx": {
+    "does not emit duplicate key warnings for repeated stack lines": "there are no warnings about keys"
+  },
+  "measure-text.tsx": {
+    "evicts old cached results": "results are copies, so a cached one can't be told apart; the cache has its own tests"
+  },
+  "wrap-text.tsx": {
+    "evicts old cached results": "results are copies, so a cached one can't be told apart; the cache has its own tests"
   }
 }

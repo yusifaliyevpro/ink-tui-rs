@@ -19,7 +19,7 @@ impl Cursor {
 ///
 /// ```
 /// use ink_tui::prelude::*;
-/// use ink_tui::string_width;
+/// use ink_tui::ansi::string_width;
 ///
 /// #[component]
 /// fn Prompt(text: String) -> Element {

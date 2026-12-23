@@ -6,6 +6,7 @@ extern crate self as ink_tui;
 #[doc(hidden)]
 #[path = "private.rs"]
 pub mod __private;
+pub mod ansi;
 mod app;
 pub mod components;
 mod dom;
@@ -52,4 +53,3 @@ pub use runtime::{
 };
 pub use terminal::{CursorPosition, InputListener, InputStream, OutputStream, WindowSize};
 pub use text::color::{Color, ColorLevel, color_level, set_color_level};
-pub use text::width::string_width;

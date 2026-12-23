@@ -120,8 +120,11 @@ fn parse_prop(input: &FnArg) -> Result<Prop> {
             "give the prop a name; it can be taken apart in the function",
         ));
     };
-    if let Type::Reference(reference) = &*input.ty {
-        let message = "props can't be references; use an owned type such as `String`, `Vec<T>` or `Rc<T>`";
+    if let Type::Reference(reference) = &*input.ty
+        && reference.lifetime.as_ref().is_none_or(|lifetime| lifetime.ident != "static")
+    {
+        let message =
+            "props can't be borrowed; use an owned type such as `String`, `Vec<T>` or `Rc<T>`, or `&'static`";
         return Err(Error::new(reference.span(), message));
     }
 

@@ -2,153 +2,127 @@
 
 use crate::support::*;
 
+
 /// row - align text to center
 #[test]
 fn row_align_text_to_center() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box height={3}>
-                <Box alignSelf="center">
-                    <Text>"Test"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box height={3}>
+            <Box alignSelf="center">
+                <Text>"Test"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "\nTest\n");
 }
 
 /// row - align multiple text nodes to center
 #[test]
 fn row_align_multiple_text_nodes_to_center() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box height={3}>
-                <Box alignSelf="center">
-                    <Text>"A"</Text>
-                    <Text>"B"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box height={3}>
+            <Box alignSelf="center">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "\nAB\n");
 }
 
 /// row - align text to bottom
 #[test]
 fn row_align_text_to_bottom() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box height={3}>
-                <Box alignSelf="flex-end">
-                    <Text>"Test"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box height={3}>
+            <Box alignSelf="flex-end">
+                <Text>"Test"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "\n\nTest");
 }
 
 /// row - align multiple text nodes to bottom
 #[test]
 fn row_align_multiple_text_nodes_to_bottom() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box height={3}>
-                <Box alignSelf="flex-end">
-                    <Text>"A"</Text>
-                    <Text>"B"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box height={3}>
+            <Box alignSelf="flex-end">
+                <Text>"A"</Text>
+                <Text>"B"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "\n\nAB");
 }
 
 /// column - align text to center
 #[test]
 fn column_align_text_to_center() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box flexDirection="column" width={10}>
-                <Box alignSelf="center">
-                    <Text>"Test"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box flexDirection="column" width={10}>
+            <Box alignSelf="center">
+                <Text>"Test"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "   Test");
 }
 
 /// column - align text to right
 #[test]
 fn column_align_text_to_right() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box flexDirection="column" width={10}>
-                <Box alignSelf="flex-end">
-                    <Text>"Test"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box flexDirection="column" width={10}>
+            <Box alignSelf="flex-end">
+                <Text>"Test"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "      Test");
 }
 
 /// column - align self stretch
 #[test]
 fn column_align_self_stretch() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box flexDirection="column" width={7}>
-                <Box alignSelf="stretch" borderStyle="single">
-                    <Text>"X"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box flexDirection="column" width={7}>
+            <Box alignSelf="stretch" borderStyle="single">
+                <Text>"X"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "┌─────┐\n│X    │\n└─────┘");
 }
 
 /// row - align self stretch
 #[test]
 fn row_align_self_stretch() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box height={5}>
-                <Box alignSelf="stretch" borderStyle="single">
-                    <Text>"X"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box height={5}>
+            <Box alignSelf="stretch" borderStyle="single">
+                <Text>"X"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "┌─┐\n│X│\n│ │\n│ │\n└─┘");
 }
 
 /// row - align self baseline
 #[test]
 fn row_align_self_baseline() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box alignItems="flex-end" height={3}>
-                <Text>
-                    "A"
-                    <Newline />
-                    "B"
-                </Text>
-                <Box alignSelf="baseline">
-                    <Text>"X"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box alignItems="flex-end" height={3}>
+            <Text>
+                "A"
+                <Newline />
+                "B"
+            </Text>
+            <Box alignSelf="baseline">
+                <Text>"X"</Text>
             </Box>
-        },
-    );
+        </Box>
+    });
     assert_eq!(output, "AX\nB\n");
 }

@@ -2,141 +2,115 @@
 
 use crate::support::*;
 
+
 /// truncate keeps wide characters that fit
 #[test]
 fn truncate_keeps_wide_characters_that_fit() {
-    let output = render_plain(
-        jsx! {
-            <Box width={4}>
-                <Text wrap="truncate">"你好世界"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box width={4}>
+            <Text wrap="truncate">"你好世界"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "你…");
 }
 
 /// truncate preserves the adjacent column
 #[test]
 fn truncate_preserves_the_adjacent_column() {
-    let output = render_plain(
-        jsx! {
-            <Box width={5}>
-                <Text wrap="truncate">"你好世界"</Text>
-                <Box flexShrink={0}>
-                    <Text>"|"</Text>
-                </Box>
+    let output = render_plain(jsx! {
+        <Box width={5}>
+            <Text wrap="truncate">"你好世界"</Text>
+            <Box flexShrink={0}>
+                <Text>"|"</Text>
             </Box>
-        },
-        80,
-    );
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "你… |");
 }
 
 /// truncate-end keeps wide characters that fit
 #[test]
 fn truncate_end_keeps_wide_characters_that_fit() {
-    let output = render_plain(
-        jsx! {
-            <Box width={4}>
-                <Text wrap="truncate-end">"你好世界"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box width={4}>
+            <Text wrap="truncate-end">"你好世界"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "你…");
 }
 
 /// truncate-end preserves the adjacent column
 #[test]
 fn truncate_end_preserves_the_adjacent_column() {
-    let output = render_plain(
-        jsx! {
-            <Box width={5}>
-                <Text wrap="truncate-end">"你好世界"</Text>
-                <Box flexShrink={0}>
-                    <Text>"|"</Text>
-                </Box>
+    let output = render_plain(jsx! {
+        <Box width={5}>
+            <Text wrap="truncate-end">"你好世界"</Text>
+            <Box flexShrink={0}>
+                <Text>"|"</Text>
             </Box>
-        },
-        80,
-    );
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "你… |");
 }
 
 /// truncate-middle keeps wide characters that fit
 #[test]
 fn truncate_middle_keeps_wide_characters_that_fit() {
-    let output = render_plain(
-        jsx! {
-            <Box width={4}>
-                <Text wrap="truncate-middle">"你好世界"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box width={4}>
+            <Text wrap="truncate-middle">"你好世界"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "你…");
 }
 
 /// truncate-middle preserves the adjacent column
 #[test]
 fn truncate_middle_preserves_the_adjacent_column() {
-    let output = render_plain(
-        jsx! {
-            <Box width={5}>
-                <Text wrap="truncate-middle">"你好世界"</Text>
-                <Box flexShrink={0}>
-                    <Text>"|"</Text>
-                </Box>
+    let output = render_plain(jsx! {
+        <Box width={5}>
+            <Text wrap="truncate-middle">"你好世界"</Text>
+            <Box flexShrink={0}>
+                <Text>"|"</Text>
             </Box>
-        },
-        80,
-    );
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "你… |");
 }
 
 /// truncate-start keeps wide characters that fit
 #[test]
 fn truncate_start_keeps_wide_characters_that_fit() {
-    let output = render_plain(
-        jsx! {
-            <Box width={4}>
-                <Text wrap="truncate-start">"你好世界"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box width={4}>
+            <Text wrap="truncate-start">"你好世界"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "…界");
 }
 
 /// truncate-start preserves the adjacent column
 #[test]
 fn truncate_start_preserves_the_adjacent_column() {
-    let output = render_plain(
-        jsx! {
-            <Box width={5}>
-                <Text wrap="truncate-start">"你好世界"</Text>
-                <Box flexShrink={0}>
-                    <Text>"|"</Text>
-                </Box>
+    let output = render_plain(jsx! {
+        <Box width={5}>
+            <Text wrap="truncate-start">"你好世界"</Text>
+            <Box flexShrink={0}>
+                <Text>"|"</Text>
             </Box>
-        },
-        80,
-    );
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "…界 |");
 }
 
 /// text that fits does not reserve extra width
 #[test]
 fn text_that_fits_does_not_reserve_extra_width() {
-    let output = render_plain(
-        jsx! {
-            <Box width={10}>
-                <Text wrap="truncate-middle">"你好"</Text>
-                <Text>"|"</Text>
-            </Box>
-        },
-        80,
-    );
+    let output = render_plain(jsx! {
+        <Box width={10}>
+            <Text wrap="truncate-middle">"你好"</Text>
+            <Text>"|"</Text>
+        </Box>
+    }, 80);
     assert_eq!(output.unwrap(), "你好|");
 }

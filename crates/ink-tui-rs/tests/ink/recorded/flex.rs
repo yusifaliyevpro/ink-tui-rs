@@ -2,148 +2,125 @@
 
 use crate::support::*;
 
+
 /// grow equally
 #[test]
 fn grow_equally() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={6}>
-                <Box flexGrow={1}>
-                    <Text>"A"</Text>
-                </Box>
-                <Box flexGrow={1}>
-                    <Text>"B"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box width={6}>
+            <Box flexGrow={1}>
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Box flexGrow={1}>
+                <Text>"B"</Text>
+            </Box>
+        </Box>
+    });
     assert_eq!(output, "A  B");
 }
 
 /// grow one element
 #[test]
 fn grow_one_element() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={6}>
-                <Box flexGrow={1}>
-                    <Text>"A"</Text>
-                </Box>
-                <Text>"B"</Text>
+    let output = render_debug(100, jsx! {
+        <Box width={6}>
+            <Box flexGrow={1}>
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "A    B");
 }
 
 /// do not shrink
 #[test]
 fn do_not_shrink() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={16}>
-                <Box flexShrink={0} width={6}>
-                    <Text>"A"</Text>
-                </Box>
-                <Box flexShrink={0} width={6}>
-                    <Text>"B"</Text>
-                </Box>
-                <Box width={6}>
-                    <Text>"C"</Text>
-                </Box>
+    let output = render_debug(100, jsx! {
+        <Box width={16}>
+            <Box flexShrink={0} width={6}>
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Box flexShrink={0} width={6}>
+                <Text>"B"</Text>
+            </Box>
+            <Box width={6}>
+                <Text>"C"</Text>
+            </Box>
+        </Box>
+    });
     assert_eq!(output, "A     B     C");
 }
 
 /// shrink equally
 #[test]
 fn shrink_equally() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={10}>
-                <Box flexShrink={1} width={6}>
-                    <Text>"A"</Text>
-                </Box>
-                <Box flexShrink={1} width={6}>
-                    <Text>"B"</Text>
-                </Box>
-                <Text>"C"</Text>
+    let output = render_debug(100, jsx! {
+        <Box width={10}>
+            <Box flexShrink={1} width={6}>
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Box flexShrink={1} width={6}>
+                <Text>"B"</Text>
+            </Box>
+            <Text>"C"</Text>
+        </Box>
+    });
     assert_eq!(output, "A    B   C");
 }
 
 /// set flex basis with flexDirection="row" container
 #[test]
 fn set_flex_basis_with_flex_direction_row_container() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={6}>
-                <Box flexBasis={3}>
-                    <Text>"A"</Text>
-                </Box>
-                <Text>"B"</Text>
+    let output = render_debug(100, jsx! {
+        <Box width={6}>
+            <Box flexBasis={3}>
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "A  B");
 }
 
 /// set flex basis in percent with flexDirection="row" container
 #[test]
 fn set_flex_basis_in_percent_with_flex_direction_row_container() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box width={6}>
-                <Box flexBasis="50%">
-                    <Text>"A"</Text>
-                </Box>
-                <Text>"B"</Text>
+    let output = render_debug(100, jsx! {
+        <Box width={6}>
+            <Box flexBasis="50%">
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "A  B");
 }
 
 /// set flex basis with flexDirection="column" container
 #[test]
 fn set_flex_basis_with_flex_direction_column_container() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box height={6} flexDirection="column">
-                <Box flexBasis={3}>
-                    <Text>"A"</Text>
-                </Box>
-                <Text>"B"</Text>
+    let output = render_debug(100, jsx! {
+        <Box height={6} flexDirection="column">
+            <Box flexBasis={3}>
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "A\n\n\nB\n\n");
 }
 
 /// set flex basis in percent with flexDirection="column" container
 #[test]
 fn set_flex_basis_in_percent_with_flex_direction_column_container() {
-    let output = render_debug(
-        100,
-        jsx! {
-            <Box height={6} flexDirection="column">
-                <Box flexBasis="50%">
-                    <Text>"A"</Text>
-                </Box>
-                <Text>"B"</Text>
+    let output = render_debug(100, jsx! {
+        <Box height={6} flexDirection="column">
+            <Box flexBasis="50%">
+                <Text>"A"</Text>
             </Box>
-        },
-    );
+            <Text>"B"</Text>
+        </Box>
+    });
     assert_eq!(output, "A\n\n\nB\n\n");
 }

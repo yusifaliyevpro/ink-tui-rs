@@ -3,40 +3,23 @@
 use crate::internals::*;
 use crate::support::*;
 
+
 /// RGB foreground colors allow whitespace around components
 #[test]
 fn rgb_foreground_colors_allow_whitespace_around_components() {
     set_color_level(ColorLevel::TrueColor);
-    assert_eq!(
-        colorize("Test", Color::parse("rgb(232 , 131 , 136)"), Layer::Foreground),
-        "\x1b[38;2;232;131;136mTest\x1b[39m"
-    );
-    assert_eq!(
-        colorize("Test", Color::parse("rgb(  232,  131,  136  )"), Layer::Foreground),
-        "\x1b[38;2;232;131;136mTest\x1b[39m"
-    );
-    assert_eq!(
-        colorize("Test", Color::parse("rgb(\t232\t,\n131\n,\t136\t)"), Layer::Foreground),
-        "\x1b[38;2;232;131;136mTest\x1b[39m"
-    );
+    assert_eq!(colorize("Test", Color::parse("rgb(232 , 131 , 136)"), Layer::Foreground), "\x1b[38;2;232;131;136mTest\x1b[39m");
+    assert_eq!(colorize("Test", Color::parse("rgb(  232,  131,  136  )"), Layer::Foreground), "\x1b[38;2;232;131;136mTest\x1b[39m");
+    assert_eq!(colorize("Test", Color::parse("rgb(\t232\t,\n131\n,\t136\t)"), Layer::Foreground), "\x1b[38;2;232;131;136mTest\x1b[39m");
 }
 
 /// RGB background colors allow whitespace around components
 #[test]
 fn rgb_background_colors_allow_whitespace_around_components() {
     set_color_level(ColorLevel::TrueColor);
-    assert_eq!(
-        colorize("Test", Color::parse("rgb(232 , 131 , 136)"), Layer::Background),
-        "\x1b[48;2;232;131;136mTest\x1b[49m"
-    );
-    assert_eq!(
-        colorize("Test", Color::parse("rgb(  232,  131,  136  )"), Layer::Background),
-        "\x1b[48;2;232;131;136mTest\x1b[49m"
-    );
-    assert_eq!(
-        colorize("Test", Color::parse("rgb(\t232\t,\n131\n,\t136\t)"), Layer::Background),
-        "\x1b[48;2;232;131;136mTest\x1b[49m"
-    );
+    assert_eq!(colorize("Test", Color::parse("rgb(232 , 131 , 136)"), Layer::Background), "\x1b[48;2;232;131;136mTest\x1b[49m");
+    assert_eq!(colorize("Test", Color::parse("rgb(  232,  131,  136  )"), Layer::Background), "\x1b[48;2;232;131;136mTest\x1b[49m");
+    assert_eq!(colorize("Test", Color::parse("rgb(\t232\t,\n131\n,\t136\t)"), Layer::Background), "\x1b[48;2;232;131;136mTest\x1b[49m");
 }
 
 /// ignores invalid foreground color level
