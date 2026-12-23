@@ -11,7 +11,7 @@ use crate::text::color::Color;
 ///
 /// let greeting = jsx! { <Text color="green" bold>"I am green"</Text> };
 /// ```
-#[derive(Default)]
+#[derive(Clone, Default)]
 #[must_use]
 pub struct Text {
     props: TextProps,
@@ -115,6 +115,7 @@ impl IntoElement for Text {
 }
 
 /// Adds one or more line breaks inside [`Text`].
+#[derive(Clone)]
 #[must_use]
 pub struct Newline {
     count: usize,
@@ -148,7 +149,7 @@ impl IntoElement for Newline {
 ///
 /// The function gets each line with its styles and its index. It must not change the text's
 /// dimensions, or the layout will be off.
-#[derive(Default)]
+#[derive(Clone, Default)]
 #[must_use]
 pub struct Transform {
     transform: Option<TransformFn>,

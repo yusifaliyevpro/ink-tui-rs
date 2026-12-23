@@ -19,7 +19,7 @@ use crate::style::{BoxStyle, IntoProp};
 ///
 /// The standard library's `Box` is not affected by this one: `jsx!` finds it on its own, and the
 /// prelude does not export it. Without the macro, write `ink_tui::Box::new()`.
-#[derive(Default)]
+#[derive(Clone, Default)]
 #[must_use]
 pub struct Box {
     pub(crate) props: BoxProps,
@@ -178,7 +178,7 @@ impl IntoElement for Box {
 }
 
 /// Fills the space left along the main axis of its parent.
-#[derive(Default)]
+#[derive(Clone, Copy, Default)]
 pub struct Spacer;
 
 impl Spacer {

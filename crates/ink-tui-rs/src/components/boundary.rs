@@ -20,7 +20,7 @@ use std::rc::Rc;
 ///     </Suspense>
 /// };
 /// ```
-#[derive(Default)]
+#[derive(Clone, Default)]
 #[must_use]
 pub struct Suspense {
     fallback: Element,
@@ -98,7 +98,7 @@ impl IntoElement for ErrorBoundary {
 
 /// Finds mistakes in the components inside. In debug builds it renders them twice and runs their
 /// effects twice, which shows side effects while rendering and missing cleanups.
-#[derive(Default)]
+#[derive(Clone, Default)]
 #[must_use]
 pub struct StrictMode {
     children: Vec<Element>,
@@ -122,7 +122,7 @@ impl IntoElement for StrictMode {
 }
 
 /// Groups children without a box around them. `<>...</>` is short for it.
-#[derive(Default)]
+#[derive(Clone, Default)]
 #[must_use]
 pub struct Fragment {
     children: Vec<Element>,

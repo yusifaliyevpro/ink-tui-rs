@@ -8,6 +8,7 @@ use super::fiber::{FiberId, flags};
 use super::handle::{self, Handle, RawHandle};
 use super::lanes::Lanes;
 use super::{Runtime, runtime};
+use crate::error::Result;
 
 /// One hook call of a component. Cloning only copies pointers.
 #[derive(Clone)]
@@ -299,14 +300,14 @@ type Cleanup = std::boxed::Box<dyn FnOnce()>;
 
 /// Runs an effect and returns its cleanup.
 pub(crate) enum Create {
-    Once(Option<std::boxed::Box<dyn FnOnce() -> Option<Cleanup>>>),
-    Repeatable(std::boxed::Box<dyn FnMut() -> Option<Cleanup>>),
+    Once(Option<std::boxed::Box<dyn FnOnce() -> Result<Option<Cleanup>>>>),
+    Repeatable(std::boxed::Box<dyn FnMut() -> Result<Option<Cleanup>>>),
 }
 
 impl Create {
-    fn run(&mut self) -> Option<Cleanup> {
+    fn run(&mut self) -> Result<Option<Cleanup>> {
         match self {
-            Self::Once(create) => create.take()?(),
+            Self::Once(create) => create.take().map_or(Ok(None), |create| create()),
             Self::Repeatable(create) => create(),
         }
     }
@@ -325,20 +326,22 @@ pub(crate) struct Effect {
 }
 
 impl Effect {
-    pub fn mount(&self) {
+    pub fn mount(&self) -> Result {
         let create = self.spare.borrow_mut().take();
         let cleanup = match create {
             Some(mut create) => create.run(),
             None => self.create.borrow_mut().run(),
         };
-        *self.cleanup.borrow_mut() = cleanup;
+        *self.cleanup.borrow_mut() = cleanup?;
+        Ok(())
     }
 
-    pub fn unmount(&self) {
+    pub fn unmount(&self) -> Result {
         let cleanup = self.cleanup.borrow_mut().take();
         if let Some(cleanup) = cleanup {
             cleanup();
         }
+        Ok(())
     }
 }
 
@@ -348,24 +351,31 @@ impl Effect {
     note = "end the effect with `;` to return nothing, or return a closure that cleans up"
 )]
 pub trait IntoCleanup {
-    fn into_cleanup(self) -> Option<std::boxed::Box<dyn FnOnce()>>;
+    fn into_cleanup(self) -> Result<Option<std::boxed::Box<dyn FnOnce()>>>;
 }
 
 impl IntoCleanup for () {
-    fn into_cleanup(self) -> Option<Cleanup> {
-        None
+    fn into_cleanup(self) -> Result<Option<Cleanup>> {
+        Ok(None)
     }
 }
 
 impl<F: FnOnce() + 'static> IntoCleanup for F {
-    fn into_cleanup(self) -> Option<Cleanup> {
-        Some(std::boxed::Box::new(self))
+    fn into_cleanup(self) -> Result<Option<Cleanup>> {
+        Ok(Some(std::boxed::Box::new(self)))
     }
 }
 
 impl<F: FnOnce() + 'static> IntoCleanup for Option<F> {
-    fn into_cleanup(self) -> Option<Cleanup> {
-        self.map(|cleanup| std::boxed::Box::new(cleanup) as Cleanup)
+    fn into_cleanup(self) -> Result<Option<Cleanup>> {
+        Ok(self.map(|cleanup| std::boxed::Box::new(cleanup) as Cleanup))
+    }
+}
+
+/// An error is handled like one of the component itself.
+impl<C: IntoCleanup> IntoCleanup for Result<C> {
+    fn into_cleanup(self) -> Result<Option<Cleanup>> {
+        self?.into_cleanup()
     }
 }
 
@@ -705,6 +715,15 @@ pub fn use_callback_prop<S: 'static>(prop: &CallbackProp<S>) -> Callback<S> {
             *callback
         }
     }
+}
+
+#[doc(hidden)]
+pub fn use_optional_callback_prop<S: 'static>(prop: Option<&CallbackProp<S>>) -> Option<Callback<S>> {
+    if prop.is_none() {
+        // Keeps the number of hooks the same when the prop comes and goes.
+        use_callback_hook::<S>(Rc::new(()));
+    }
+    prop.map(use_callback_prop)
 }
 
 // ── Transitions ──────────────────────────────────────────────────────

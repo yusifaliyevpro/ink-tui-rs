@@ -1,0 +1,37 @@
+error: components can't be `async`; load data in `use_effect` or with a `Resource`
+ --> tests/ui/component_definitions.rs:4:1
+  |
+4 | async fn Loading() -> Element {
+  | ^^^^^
+
+error: components return `Element` or `Result<Element>`
+ --> tests/ui/component_definitions.rs:9:4
+  |
+9 | fn Nothing() {}
+  |    ^^^^^^^
+
+error: props can't be references; use an owned type such as `String`, `Vec<T>` or `Rc<T>`
+  --> tests/ui/component_definitions.rs:12:19
+   |
+12 | fn Borrowed(name: &str) -> Element {
+   |                   ^
+
+error: `#[component(memoized)]` is not supported; only `#[component(memo)]` is
+  --> tests/ui/component_definitions.rs:16:13
+   |
+16 | #[component(memoized)]
+   |             ^^^^^^^^
+
+error: give the prop a name; it can be taken apart in the function
+  --> tests/ui/component_definitions.rs:22:12
+   |
+22 | fn Pattern((a, b): (i32, i32)) -> Element {
+   |            ^^^^^^
+
+error[E0308]: mismatched types
+  --> tests/ui/component_definitions.rs:28:5
+   |
+27 | fn Number() -> Element {
+   |                ------- expected `ink_tui::Element` because of return type
+28 |     1
+   |     ^ expected `Element`, found integer

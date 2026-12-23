@@ -13,7 +13,7 @@ use super::lanes::Lanes;
 use super::work::{release_hooks, text_kind};
 use super::{Root, Runtime, defer, runtime};
 use crate::dom::{DomElement, NodeId};
-use crate::error::Error;
+use crate::error::{Error, Result};
 
 /// Effects that still have to run for the last commit.
 pub(super) struct PendingPassive {
@@ -348,7 +348,10 @@ impl Runtime {
             (element.node().map(|node| &node.kind), error)
         {
             if let Some(on_error) = &boundary.on_error {
-                self.run_effect(id, || on_error(error));
+                self.run_effect(id, || {
+                    on_error(error);
+                    Ok(())
+                });
             }
         }
     }
@@ -378,13 +381,13 @@ impl Runtime {
     // ── Running effects ──────────────────────────────────────────────
 
     /// Run user code that belongs to a fiber, passing a panic on to the closest error boundary.
-    fn run_effect(&self, id: FiberId, run: impl FnOnce()) {
-        if let Err(error) = self.guard(run) {
+    fn run_effect(&self, id: FiberId, run: impl FnOnce() -> Result) {
+        if let Err(error) = self.guard(run).flatten() {
             self.capture_commit_error(id, error);
         }
     }
 
-    fn for_effects(&self, id: FiberId, phase: Phase, only_due: bool, run: impl Fn(&Effect)) {
+    fn for_effects(&self, id: FiberId, phase: Phase, only_due: bool, run: impl Fn(&Effect) -> Result) {
         let hooks = Rc::clone(&self.fibers.borrow()[id].hooks);
         for hook in hooks.iter() {
             if let Hook::Effect(effect) = hook {

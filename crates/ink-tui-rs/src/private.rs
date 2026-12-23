@@ -1,0 +1,111 @@
+//! What the macros' output needs. Not part of the public API.
+
+pub use crate::runtime::use_optional_callback_prop;
+use crate::runtime::{Callback, CallbackFn, CallbackProp, Element};
+
+pub fn children(children: Vec<Element>) -> Element {
+    Element::from_children(children)
+}
+
+/// A required prop that was given.
+pub struct Provided<T>(pub T);
+
+#[diagnostic::on_unimplemented(
+    message = "the required prop `{Self}` is missing",
+    label = "the prop `{Self}` is missing here",
+    note = "props can be made optional with `Option<T>` or `#[prop(default)]`"
+)]
+pub trait IsProvided<T> {
+    fn take(self) -> T;
+}
+
+impl<T> IsProvided<T> for Provided<T> {
+    fn take(self) -> T {
+        self.0
+    }
+}
+
+/// Markers that tell apart implementations which would overlap otherwise.
+pub struct Direct;
+pub struct Wrapped;
+pub struct Existing;
+
+/// `T` or `Option<T>`, for optional props.
+#[diagnostic::on_unimplemented(message = "expected `{T}` or `Option<{T}>`, found `{Self}`")]
+pub trait Optional<T, Marker> {
+    fn optional(self) -> Option<T>;
+}
+
+impl<T> Optional<T, Direct> for T {
+    fn optional(self) -> Option<T> {
+        Some(self)
+    }
+}
+
+impl<T> Optional<T, Wrapped> for Option<T> {
+    fn optional(self) -> Option<T> {
+        self
+    }
+}
+
+/// Like [`Optional`], for types with useful conversions such as `&str` to `String`.
+#[diagnostic::on_unimplemented(message = "expected `{T}` or `Option<{T}>`, found `{Self}`")]
+pub trait IntoOptional<T, Marker> {
+    fn into_optional(self) -> Option<T>;
+}
+
+impl<T, U: Into<T>> IntoOptional<T, Direct> for U {
+    fn into_optional(self) -> Option<T> {
+        Some(self.into())
+    }
+}
+
+impl<T, U: Into<T>> IntoOptional<T, Wrapped> for Option<U> {
+    fn into_optional(self) -> Option<T> {
+        self.map(Into::into)
+    }
+}
+
+#[diagnostic::on_unimplemented(
+    message = "expected a function or a `Callback` with the signature `{S}`, found `{Self}`"
+)]
+pub trait IntoCallbackProp<S: 'static, Marker> {
+    fn into_callback_prop(self) -> CallbackProp<S>;
+}
+
+impl<S: 'static, F: CallbackFn<S>> IntoCallbackProp<S, Direct> for F {
+    fn into_callback_prop(self) -> CallbackProp<S> {
+        CallbackProp::new(self)
+    }
+}
+
+impl<S: 'static> IntoCallbackProp<S, Existing> for Callback<S> {
+    fn into_callback_prop(self) -> CallbackProp<S> {
+        self.into()
+    }
+}
+
+#[diagnostic::on_unimplemented(
+    message = "expected a function or a `Callback` with the signature `{S}`, or an `Option` of one, found `{Self}`"
+)]
+pub trait IntoOptionalCallbackProp<S: 'static, Marker> {
+    fn into_optional_callback_prop(self) -> Option<CallbackProp<S>>;
+}
+
+impl<S: 'static, F: CallbackFn<S>> IntoOptionalCallbackProp<S, Direct> for F {
+    fn into_optional_callback_prop(self) -> Option<CallbackProp<S>> {
+        Some(CallbackProp::new(self))
+    }
+}
+
+impl<S: 'static> IntoOptionalCallbackProp<S, Existing> for Callback<S> {
+    fn into_optional_callback_prop(self) -> Option<CallbackProp<S>> {
+        Some(self.into())
+    }
+}
+
+impl<S: 'static, C: Into<CallbackProp<S>>> IntoOptionalCallbackProp<S, Wrapped> for Option<C> {
+    fn into_optional_callback_prop(self) -> Option<CallbackProp<S>> {
+        self.map(Into::into)
+    }
+}

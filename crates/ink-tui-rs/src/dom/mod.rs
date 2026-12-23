@@ -1,5 +1,6 @@
 //! The tree of boxes and text that components render into, with a layout node for each.
 
+mod host;
 mod measure;
 pub(crate) mod render;
 mod styles;
@@ -10,6 +11,7 @@ use std::rc::Rc;
 
 use ink_tui_yoga as yoga;
 
+pub(crate) use host::{Host, after_commit};
 pub use measure::{BoxMetrics, DomElement, ElementMetrics, measure_element};
 
 use crate::components::{BoxProps, TextProps, TransformFn};

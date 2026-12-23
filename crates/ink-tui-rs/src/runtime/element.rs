@@ -214,6 +214,14 @@ impl fmt::Debug for Element {
 )]
 pub trait IntoElement {
     fn into_element(self) -> Element;
+
+    /// Render a value without giving it up. `jsx!` does this for variables.
+    fn to_element(&self) -> Element
+    where
+        Self: Clone + Sized,
+    {
+        self.clone().into_element()
+    }
 }
 
 impl IntoElement for Element {
@@ -222,9 +230,9 @@ impl IntoElement for Element {
     }
 }
 
-impl IntoElement for &Element {
+impl<T: IntoElement + Clone> IntoElement for &T {
     fn into_element(self) -> Element {
-        self.clone()
+        self.to_element()
     }
 }
 
@@ -264,39 +272,31 @@ impl IntoElement for Rc<str> {
     }
 }
 
-macro_rules! text_elements {
-    ($($type:ty),+) => {$(
-        impl IntoElement for $type {
-            fn into_element(self) -> Element {
-                Element::new(Kind::Text(Rc::from(self)))
-            }
-        }
-    )+};
+impl IntoElement for &str {
+    fn into_element(self) -> Element {
+        Element::new(Kind::Text(Rc::from(self)))
+    }
 }
 
-text_elements!(&str, String, Cow<'_, str>);
-
-impl IntoElement for &String {
+impl IntoElement for String {
     fn into_element(self) -> Element {
+        self.as_str().into_element()
+    }
+
+    fn to_element(&self) -> Element {
         self.as_str().into_element()
     }
 }
 
-impl IntoElement for &Rc<str> {
+impl IntoElement for Cow<'_, str> {
     fn into_element(self) -> Element {
-        Rc::clone(self).into_element()
+        (*self).into_element()
     }
 }
 
 macro_rules! display_elements {
     ($($type:ty),+) => {$(
         impl IntoElement for $type {
-            fn into_element(self) -> Element {
-                self.to_string().into_element()
-            }
-        }
-
-        impl IntoElement for &$type {
             fn into_element(self) -> Element {
                 self.to_string().into_element()
             }

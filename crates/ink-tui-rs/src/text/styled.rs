@@ -164,6 +164,28 @@ pub struct Cell {
 impl Cell {
     pub const BLANK: Self = Self { glyph: Glyph::SPACE, style: StyleId(0), width: 1, is_ignorable: false };
 
+    /// Marks a column that nothing was drawn to, past the end of a row.
+    pub const HOLE: Self =
+        Self { glyph: Glyph::CONTINUATION, style: StyleId(u32::MAX), width: 0, is_ignorable: true };
+
+    pub fn is_hole(self) -> bool {
+        self.style == StyleId(u32::MAX)
+    }
+
+    pub fn is_unstyled(self) -> bool {
+        self.style == StyleId::default()
+    }
+
+    /// Covered by the wide character before it.
+    pub fn is_continuation(self) -> bool {
+        self.glyph == Glyph::CONTINUATION && !self.is_hole()
+    }
+
+    /// The cell for a column that this wide character covers after its first one.
+    pub fn continuation(self) -> Self {
+        Self { glyph: Glyph::CONTINUATION, width: 0, is_ignorable: false, ..self }
+    }
+
     /// A space with this cell's style, for when only half of a wide character is visible.
     pub fn blanked(self) -> Self {
         Self { glyph: Glyph::SPACE, width: 1, is_ignorable: false, ..self }
@@ -180,6 +202,8 @@ pub struct StyleTable {
     styles: Vec<Style>,
     ids: FastMap<Rc<[Code]>, StyleId>,
     transitions: FastMap<(StyleId, StyleId), Rc<str>>,
+    /// What a style turns into when it is printed after another style and parsed again.
+    settled: FastMap<(StyleId, StyleId, StyleId), StyleId>,
     long_glyphs: Vec<Rc<str>>,
 }
 
@@ -189,6 +213,7 @@ impl Default for StyleTable {
             styles: Vec::new(),
             ids: FastMap::default(),
             transitions: FastMap::default(),
+            settled: FastMap::default(),
             long_glyphs: Vec::new(),
         };
         table.intern(Rc::from([]));
@@ -334,6 +359,32 @@ impl StyleTable {
         let codes: Rc<str> = Rc::from(diff(self.codes(from), self.codes(to)));
         self.transitions.insert((from, to), Rc::clone(&codes));
         codes
+    }
+
+    /// Change the styles of a line to what they are after [`StyleTable::write`] and
+    /// [`StyleTable::parse`]. Only the order of their codes can differ.
+    pub fn settle(&mut self, cells: &mut [Cell]) {
+        let (mut from, mut settled) = (StyleId::default(), StyleId::default());
+        for cell in cells {
+            if cell.style != from {
+                let to = cell.style;
+                settled = match self.settled.get(&(settled, from, to)) {
+                    Some(&settled) => settled,
+                    None => {
+                        let codes = self.transition(from, to);
+                        let mut style = settled;
+                        let mut i = 0;
+                        while let Some(end) = self.parse_code(&codes, i, &mut style) {
+                            i = end;
+                        }
+                        self.settled.insert((settled, from, to), style);
+                        style
+                    }
+                };
+                from = to;
+            }
+            cell.style = settled;
+        }
     }
 
     pub fn push_glyph(&self, glyph: Glyph, out: &mut String) {

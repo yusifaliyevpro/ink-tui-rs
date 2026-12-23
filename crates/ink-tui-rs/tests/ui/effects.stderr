@@ -1,0 +1,49 @@
+error[E0277]: an effect can't return `{integer}`
+ --> tests/ui/effects.rs:5:5
+  |
+5 |     use_effect(|| 5, ());
+  |     ^^^^^^^^^^^^^^^^^^^^ the trait `FnOnce()` is not implemented for `{integer}`
+  |
+  = note: end the effect with `;` to return nothing, or return a closure that cleans up
+help: the following other types implement trait `IntoCleanup`
+ --> src/runtime/hooks.rs
+  |
+  | impl IntoCleanup for () {
+  | ^^^^^^^^^^^^^^^^^^^^^^^ `()`
+...
+  | impl<F: FnOnce() + 'static> IntoCleanup for Option<F> {
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `std::option::Option<F>`
+...
+  | impl<C: IntoCleanup> IntoCleanup for Result<C> {
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Result<C, ink_tui::Error>`
+  = note: required for `{integer}` to implement `IntoCleanup`
+note: required by a bound in `ink_tui::use_effect`
+ --> src/runtime/hooks.rs
+  |
+  | pub fn use_effect<C: IntoCleanup>(effect: impl FnOnce() -> C + 'static, deps: impl PartialEq + 'static) {
+  |                      ^^^^^^^^^^^ required by this bound in `use_effect`
+
+error[E0277]: the trait bound `std::io::Error: Clone` is not satisfied
+ --> tests/ui/effects.rs:6:22
+  |
+6 |     let (value, _) = use_state(|| std::io::Error::other("not comparable"));
+  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Clone` is not implemented for `std::io::Error`
+  |
+note: required by a bound in `ink_tui::use_state`
+ --> src/runtime/hooks.rs
+  |
+  | pub fn use_state<T: Clone + PartialEq + 'static>(initial: impl FnOnce() -> T) -> (T, SetState<T>) {
+  |                     ^^^^^ required by this bound in `use_state`
+
+error[E0277]: can't compare `std::io::Error` with `std::io::Error`
+ --> tests/ui/effects.rs:6:22
+  |
+6 |     let (value, _) = use_state(|| std::io::Error::other("not comparable"));
+  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no implementation for `std::io::Error == std::io::Error`
+  |
+  = help: the trait `PartialEq` is not implemented for `std::io::Error`
+note: required by a bound in `ink_tui::use_state`
+ --> src/runtime/hooks.rs
+  |
+  | pub fn use_state<T: Clone + PartialEq + 'static>(initial: impl FnOnce() -> T) -> (T, SetState<T>) {
+  |                             ^^^^^^^^^ required by this bound in `use_state`

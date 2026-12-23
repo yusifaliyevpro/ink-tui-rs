@@ -1,0 +1,65 @@
+error: text has to be in quotes: "Hello world,"
+ --> tests/ui/syntax.rs:6:26
+  |
+6 |     let _ = jsx! { <Text>Hello world, {1}</Text> };
+  |                          ^^^^^
+
+error: expected `</Text>` to close `<Text>`
+ --> tests/ui/syntax.rs:7:31
+  |
+7 |     let _ = jsx! { <Text>"a"</Box> };
+  |                               ^^^
+
+error: `<Text>` has no closing tag `</Text>`
+ --> tests/ui/syntax.rs:8:21
+  |
+8 |     let _ = jsx! { <Text>"a" };
+  |                     ^^^^
+
+error: only one element is possible here; wrap several in `<>...</>`
+ --> tests/ui/syntax.rs:9:37
+  |
+9 |     let _ = jsx! { <Text>"a"</Text> <Text>"b"</Text> };
+  |                                     ^
+
+error: `&&` can't be used to render something; write `if condition { <...> }` without the braces around it
+  --> tests/ui/syntax.rs:10:34
+   |
+10 |     let _ = jsx! { <Box>{is_open && <Text>"a"</Text>}</Box> };
+   |                                  ^
+
+error: Rust has no `?:`; write `if condition { <...> } else { <...> }` without the braces around it
+  --> tests/ui/syntax.rs:11:34
+   |
+11 |     let _ = jsx! { <Box>{is_open ? <Text>"a"</Text> : <Text>"b"</Text>}</Box> };
+   |                                  ^
+
+error: write `for item in items { <...> }` without the braces around it, or use `jsx!` inside of `map`
+  --> tests/ui/syntax.rs:12:39
+   |
+12 |     let _ = jsx! { <Box>{items.iter().map(|item| <Text>{item}</Text>)}</Box> };
+   |                                       ^^^
+
+error: `<div>` is not a component; component names start with a capital letter
+  --> tests/ui/syntax.rs:13:21
+   |
+13 |     let _ = jsx! { <div>"a"</div> };
+   |                     ^^^
+
+error: `<Spacer>` has no children; write `<Spacer />`
+  --> tests/ui/syntax.rs:14:21
+   |
+14 |     let _ = jsx! { <Spacer>"a"</Spacer> };
+   |                     ^^^^^^
+
+error: `<Static>` needs a function that renders an item: `<Static items={items}>{|item, index| jsx! { ... }}</Static>`
+  --> tests/ui/syntax.rs:15:21
+   |
+15 |     let _ = jsx! { <Static items={items}><Text>"a"</Text></Static> };
+   |                     ^^^^^^
+
+error: `fallback` is an element: `fallback={<Text>"Loading"</Text>}`
+  --> tests/ui/syntax.rs:16:39
+   |
+16 |     let _ = jsx! { <Suspense fallback="Loading"><Text>"a"</Text></Suspense> };
+   |                                       ^^^^^^^^^

@@ -1,0 +1,120 @@
+error: "colum" is not a valid `flexDirection`; did you mean "column"?
+       possible values: "row", "column", "row-reverse", "column-reverse"
+ --> tests/ui/props.rs:4:39
+  |
+4 |     let _ = jsx! { <Box flexDirection="colum" /> };
+  |                                       ^^^^^^^
+
+error: `<Box>` has no prop `flex_direction`; did you mean `flexDirection`?
+ --> tests/ui/props.rs:5:25
+  |
+5 |     let _ = jsx! { <Box flex_direction="column" /> };
+  |                         ^^^^^^^^^^^^^^
+
+error: `<Box>` has no prop `paddin`; did you mean `padding`?
+ --> tests/ui/props.rs:6:25
+  |
+6 |     let _ = jsx! { <Box paddin={1} /> };
+  |                         ^^^^^^
+
+error: `<Box>` has no prop `onClick`
+ --> tests/ui/props.rs:7:25
+  |
+7 |     let _ = jsx! { <Box onClick={1} /> };
+  |                         ^^^^^^^
+
+error: `padding` is a number: `padding={1}`
+ --> tests/ui/props.rs:8:33
+  |
+8 |     let _ = jsx! { <Box padding="1" /> };
+  |                                 ^^^
+
+error: this value has to be in braces: `padding={1}`
+ --> tests/ui/props.rs:9:33
+  |
+9 |     let _ = jsx! { <Box padding=1 /> };
+  |                                 ^
+
+error: `width` is a number, `width={10}`, or a percentage, `width="50%"`
+  --> tests/ui/props.rs:10:31
+   |
+10 |     let _ = jsx! { <Box width="wide" /> };
+   |                               ^^^^^^
+
+error: `padding` is set twice
+  --> tests/ui/props.rs:11:37
+   |
+11 |     let _ = jsx! { <Box padding={1} padding={2} /> };
+   |                                     ^^^^^^^
+
+error: `bold` is either true or false: write `bold` or `bold={condition}`
+  --> tests/ui/props.rs:12:31
+   |
+12 |     let _ = jsx! { <Text bold="true">"x"</Text> };
+   |                               ^^^^^^
+
+error: "gren" is not a valid `color`; did you mean "green"?
+       possible values: "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "gray", "grey", "blackBright", "redBright", "greenBright", "yellowBright", "blueBright", "magentaBright", "cyanBright", "whiteBright"
+       or "#rrggbb", "rgb(r, g, b)" and "ansi256(n)"
+  --> tests/ui/props.rs:13:32
+   |
+13 |     let _ = jsx! { <Text color="gren">"x"</Text> };
+   |                                ^^^^^^
+
+error: "#12345" is not a valid color; use "#rrggbb" or "#rgb"
+  --> tests/ui/props.rs:14:32
+   |
+14 |     let _ = jsx! { <Text color="#12345">"x"</Text> };
+   |                                ^^^^^^^^
+
+error: "bleu" is not a valid `color`; did you mean "blue"?
+       possible values: "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "gray", "grey", "blackBright", "redBright", "greenBright", "yellowBright", "blueBright", "magentaBright", "cyanBright", "whiteBright"
+       or "#rrggbb", "rgb(r, g, b)" and "ansi256(n)"
+  --> tests/ui/props.rs:15:59
+   |
+15 |     let _ = jsx! { <Text color={if true { "blue" } else { "bleu" }}>"x"</Text> };
+   |                                                           ^^^^^^
+
+error: `color` needs a value
+  --> tests/ui/props.rs:16:26
+   |
+16 |     let _ = jsx! { <Text color>"x"</Text> };
+   |                          ^^^^^
+
+error: "rounded" is not a valid `borderStyle`; did you mean "round"?
+       possible values: "single", "double", "round", "bold", "singleDouble", "doubleSingle", "classic", "arrow"
+  --> tests/ui/props.rs:17:37
+   |
+17 |     let _ = jsx! { <Box borderStyle="rounded" /> };
+   |                                     ^^^^^^^^^
+
+error: `borderStyle` has no `tpo`; did you mean `top`?
+  --> tests/ui/props.rs:18:54
+   |
+18 |     let _ = jsx! { <Box borderStyle={{ topLeft: "+", tpo: "-" }} /> };
+   |                                                      ^^^
+
+error: a custom border also needs: top, topRight, right, bottomRight, bottom, bottomLeft, left
+  --> tests/ui/props.rs:19:38
+   |
+19 |     let _ = jsx! { <Box borderStyle={{ topLeft: "+" }} /> };
+   |                                      ^^^^^^^^^^^^^^^^
+
+error: "buton" is not a valid `aria-role`; did you mean "button"?
+       possible values: "button", "checkbox", "combobox", "list", "listbox", "listitem", "menu", "menuitem", "option", "progressbar", "radio", "radiogroup", "tab", "tablist", "table", "textbox", "timer", "toolbar"
+  --> tests/ui/props.rs:20:35
+   |
+20 |     let _ = jsx! { <Box aria-role="buton" /> };
+   |                                   ^^^^^^^
+
+error: `aria-state` has no `cheked`; did you mean `checked`?
+  --> tests/ui/props.rs:21:39
+   |
+21 |     let _ = jsx! { <Box aria-state={{ cheked: true }} /> };
+   |                                       ^^^^^^
+
+error: props can't be spread; pass them one by one
+  --> tests/ui/props.rs:22:26
+   |
+22 |     let _ = jsx! { <Text {...props}>"x"</Text> };
+   |                          ^

@@ -33,8 +33,8 @@ pub(crate) use element::{ErrorBoundaryProps, Kind};
 pub use hooks::{
     Callback, CallbackFn, CallbackProp, Dispatch, EveryRender, IntoCleanup, Ref, SetState, StartTransition,
     start_transition, use_callback, use_callback_prop, use_deferred_value, use_effect, use_effect_event,
-    use_id, use_insertion_effect, use_layout_effect, use_memo, use_reducer, use_ref, use_state,
-    use_transition,
+    use_id, use_insertion_effect, use_layout_effect, use_memo, use_optional_callback_prop, use_reducer,
+    use_ref, use_state, use_transition,
 };
 pub use resource::Resource;
 
@@ -434,6 +434,10 @@ pub struct Shared<T: ?Sized>(Rc<T>);
 impl<T> Shared<T> {
     pub fn new(value: T) -> Self {
         Self(Rc::new(value))
+    }
+
+    pub fn into_rc(self) -> Rc<T> {
+        self.0
     }
 }
 
