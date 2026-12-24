@@ -41,35 +41,30 @@ pub trait IntoItems<T> {
 }
 
 impl<T> IntoItems<T> for Vec<T> {
-    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>> {
         Rc::new(self)
     }
 }
 
 impl<T: Clone> IntoItems<T> for &Vec<T> {
-    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>> {
         Rc::new(self.clone())
     }
 }
 
 impl<T, const N: usize> IntoItems<T> for [T; N] {
-    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>> {
         Rc::new(self.into())
     }
 }
 
 impl<T> IntoItems<T> for Rc<Vec<T>> {
-    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>> {
         self
     }
 }
 
 impl<T> IntoItems<T> for Shared<Vec<T>> {
-    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>> {
         self.into_rc()
     }

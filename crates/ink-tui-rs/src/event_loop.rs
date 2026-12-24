@@ -306,15 +306,43 @@ impl Wake for FutureWaker {
 }
 
 /// Run a future on this thread's event loop. It may use state setters and other handles freely.
-pub fn spawn(future: impl Future<Output = ()> + 'static) {
-    spawn_task(future);
+///
+/// An effect can return the task, and it is cancelled when the effect runs again. That way, an old answer
+/// never replaces a newer one:
+///
+/// ```
+/// # use ink_tui::prelude::*;
+/// # fn search(query: &str) -> String { query.to_uppercase() }
+/// #[component]
+/// fn Search(query: String) -> Element {
+///     let (result, set_result) = use_state(String::new);
+///     let wanted = query.clone();
+///     use_effect(
+///         move || {
+///             spawn(async move {
+///                 set_result.set(spawn_blocking(move || search(&wanted)).await);
+///             })
+///         },
+///         [query],
+///     );
+///     jsx! { <Text>{result}</Text> }
+/// }
+/// # let app = ink_tui::testing::render(jsx! { <Search query="crab" /> });
+/// # app.wait_until_exit().unwrap();
+/// # assert_eq!(app.last_frame(), "CRAB");
+/// ```
+pub fn spawn(future: impl Future<Output = ()> + 'static) -> Task {
+    spawn_task(future)
 }
 
-/// A future that is running on the event loop.
-pub(crate) struct Task(u64);
+/// A future that is running on the event loop. Returned by [`spawn`].
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub struct Task(u64);
 
 impl Task {
-    /// Drop the future without finishing it.
+    /// Drop the future without finishing it. Does nothing if it is done already.
+    ///
+    /// Work that [`spawn_blocking`] started still finishes, but nobody gets the result.
     pub fn cancel(self) {
         let _future = with(|events| events.futures.borrow_mut().remove(&self.0));
         with(|events| {

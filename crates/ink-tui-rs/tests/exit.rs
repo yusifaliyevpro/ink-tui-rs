@@ -24,7 +24,9 @@ fn Busy() -> Element {
 #[test]
 fn threads_can_end_while_something_is_pending() {
     let end_with = |work: fn()| std::thread::spawn(work).join().unwrap();
-    end_with(|| spawn(pending()));
+    end_with(|| {
+        spawn(pending());
+    });
     end_with(|| {
         let _data = Resource::<String>::new(pending());
     });

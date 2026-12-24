@@ -9,6 +9,7 @@ use super::handle::{self, Handle, RawHandle};
 use super::lanes::Lanes;
 use super::{Runtime, runtime};
 use crate::error::Result;
+use crate::event_loop::Task;
 
 /// One hook call of a component. Cloning only copies pointers.
 #[derive(Clone)]
@@ -346,7 +347,7 @@ impl Effect {
     }
 }
 
-/// What an effect returns: nothing, or a function that cleans up after it.
+/// What an effect returns: nothing, a function that cleans up after it, or a [`Task`] to cancel.
 #[diagnostic::on_unimplemented(
     message = "an effect can't return `{Self}`",
     note = "end the effect with `;` to return nothing, or return a closure that cleans up"
@@ -357,29 +358,32 @@ pub trait IntoCleanup {
 }
 
 impl IntoCleanup for () {
-    /// The function to call before the effect runs again and when the component goes away.
     fn into_cleanup(self) -> Result<Option<Cleanup>> {
         Ok(None)
     }
 }
 
 impl<F: FnOnce() + 'static> IntoCleanup for F {
-    /// The function to call before the effect runs again and when the component goes away.
     fn into_cleanup(self) -> Result<Option<Cleanup>> {
         Ok(Some(std::boxed::Box::new(self)))
     }
 }
 
 impl<F: FnOnce() + 'static> IntoCleanup for Option<F> {
-    /// The function to call before the effect runs again and when the component goes away.
     fn into_cleanup(self) -> Result<Option<Cleanup>> {
         Ok(self.map(|cleanup| std::boxed::Box::new(cleanup) as Cleanup))
     }
 }
 
+/// The task is cancelled.
+impl IntoCleanup for Task {
+    fn into_cleanup(self) -> Result<Option<Cleanup>> {
+        Ok(Some(std::boxed::Box::new(move || self.cancel())))
+    }
+}
+
 /// An error is handled like one of the component itself.
 impl<C: IntoCleanup> IntoCleanup for Result<C> {
-    /// The function to call before the effect runs again and when the component goes away.
     fn into_cleanup(self) -> Result<Option<Cleanup>> {
         self?.into_cleanup()
     }

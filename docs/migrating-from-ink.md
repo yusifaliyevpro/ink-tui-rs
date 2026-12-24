@@ -533,7 +533,10 @@ assert_eq!(app.last_frame(), "[package]");
 - To report progress from another thread, create a sender with `channel(move |value| set_progress.set(value))` and move it
   into the thread. [`examples/subprocess_output.rs`](../crates/ink-tui-rs/examples/subprocess_output.rs) shows the output
   of a command that way.
-- Setting state after the component is gone does nothing, so you rarely need the `isCancelled` pattern.
+- Setting state after the component is gone does nothing. The `isCancelled` pattern is only needed when a component stays
+  and starts new work, as in a search while typing, where an old answer could replace a newer one. For that, leave out
+  the `;` after `spawn(…)`: the effect then returns the task, and it is cancelled before the effect runs again.
+  `spawn(…).cancel()` works anywhere else.
 - `Promise.all`: start all of them first, then `await` one after the other. The work runs at the same time.
 - There is no runtime to choose. Libraries that need Tokio work too: keep a `tokio::runtime::Handle` around, start work
   with `handle.spawn(…)`, and `await` the returned `JoinHandle` inside of `spawn`.
@@ -743,6 +746,8 @@ fn main() -> Result {
 - `std::process::exit` ends the process at once and leaves the terminal as it is. Inside of an app, use
   `app.exit()` or `ink_tui::exit_process(code)`, which cleans up first.
 - `useApp().suspendTerminal(async () => {…})` is `app.suspend_terminal(|| Command::new("vim").status())`.
+- Where Ink code passes `unmount` of the returned instance into the app, call `use_app().exit()` inside of the app instead.
+  `app.exit_with_error(error)` ends it with an error, for example from an input handler, which can't return one.
 
 ## Errors
 
@@ -814,14 +819,19 @@ assert_eq!(app.last_frame(), "Count: 1");
 Time stands still until a test moves it, so there is nothing to wait for and tests don't depend on how fast the computer
 is. For components without input or effects, `render_to_string` is enough.
 
+`testing::render` ignores Ctrl+C, unlike `render`. To test that, use `testing::render_with` and
+`RenderOptions { exit_on_ctrl_c: true, debug: true, ..Default::default() }`.
+
 ## Recipes for popular packages
 
 There are no Rust versions of the npm component packages, but the common ones are short.
 
 ### Text input
 
-In place of `ink-text-input`. It handles emoji and other characters that consist of several code points, with the
-`unicode-segmentation` crate.
+In place of `ink-text-input`, with the same props except for `highlightPastedText`. It handles emoji and other characters
+that consist of several code points, with the `unicode-segmentation` crate. It also does a few things that the original
+doesn't: Home and End move the cursor, Delete removes the character after the cursor instead of the one before it, and
+Ctrl or Alt with a letter doesn't type the letter. Change `use_input_with` if your app needs exactly the old keys.
 
 ```rust
 use ink_tui::prelude::*;
@@ -835,6 +845,7 @@ fn TextInput(
     placeholder: Option<String>,
     mask: Option<String>,
     #[prop(default = true)] focus: bool,
+    #[prop(default = true)] show_cursor: bool,
 ) -> Element {
     // Counted from the end, so that it stays there while typing.
     let (from_end, set_from_end) = use_state(|| 0);
@@ -875,16 +886,19 @@ fn TextInput(
         InputOptions { is_active: focus },
     );
 
-    if characters.is_empty() {
-        return jsx! { <Text dimColor>if focus { <Text inverse>" "</Text> } {placeholder}</Text> };
-    }
-    let show = |character: &String| mask.clone().unwrap_or_else(|| character.clone());
-    let shown: Vec<String> = characters.iter().map(show).collect();
+    let is_empty = characters.is_empty();
+    let shown: Vec<String> = if is_empty {
+        placeholder.unwrap_or_default().graphemes(true).map(str::to_string).collect()
+    } else {
+        characters.into_iter().map(|character| mask.clone().unwrap_or(character)).collect()
+    };
+    let has_cursor = focus && show_cursor;
+    let color = is_empty.then_some("gray");
     jsx! {
         <Text>
-            {shown[..cursor].concat()}
-            if focus { <Text inverse>{shown.get(cursor).map_or(" ", |character| character)}</Text> }
-            {shown[(cursor + usize::from(focus)).min(shown.len())..].concat()}
+            <Text color={color}>{shown[..cursor].concat()}</Text>
+            if has_cursor { <Text inverse>{shown.get(cursor).map_or(" ", |character| character)}</Text> }
+            <Text color={color}>{shown[(cursor + usize::from(has_cursor)).min(shown.len())..].concat()}</Text>
         </Text>
     }
 }
@@ -946,7 +960,7 @@ assert_eq!(app.last_frame(), "⠹");
 | `chalk` inside of `<Transform>` | `<Text>` props, or crates like `owo-colors` |
 | `string-width`, `strip-ansi`, `wrap-ansi`, `slice-ansi`, `cli-truncate` | `ink_tui::ansi` |
 | `react-router` | a context, see [`examples/router.rs`](../crates/ink-tui-rs/examples/router.rs) |
-| `meow`, `commander` | `clap` |
+| `meow`, `commander` | `clap`. It rejects options it doesn't know, which `meow` accepts |
 | `execa` | `std::process::Command` in `spawn_blocking` |
 | `got`, `fetch` | `ureq` in `spawn_blocking`, or `reqwest` with Tokio |
 | `Intl.Segmenter` | `unicode-segmentation` |

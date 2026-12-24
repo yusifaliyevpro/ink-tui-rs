@@ -37,7 +37,7 @@ pub use components::{
 };
 pub use dom::{BoxMetrics, DomElement, ElementMetrics, measure_element};
 pub use error::{Error, Origin, Result};
-pub use event_loop::{Sender, Timer, channel, set_interval, set_timeout, sleep, spawn, spawn_blocking};
+pub use event_loop::{Sender, Task, Timer, channel, set_interval, set_timeout, sleep, spawn, spawn_blocking};
 pub use hooks::{
     Animation, AnimationOptions, Cursor, Focus, FocusManager, FocusOptions, InputOptions, PasteOptions,
     Stderr, Stdin, Stdout, use_animation, use_animation_with, use_box_metrics, use_cursor, use_focus,

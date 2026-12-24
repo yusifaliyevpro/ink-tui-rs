@@ -22,6 +22,10 @@ Read all of it before writing any Rust. Then write `PORTING.md` in the new proje
 
 Run the original once, and its tests, to know that it works.
 
+**Look at its version of Ink.** `ink-tui-rs` behaves like Ink 8.0.0. If the app uses an older one, install Ink 8 in a copy of
+the original, and compare with that copy. Otherwise, changes that Ink made itself look like mistakes in your port, for example
+in the width of emoji. List what these changes mean for the user.
+
 **Ask the user now**, all at once, about whatever you can't decide on your own:
 
 - packages with no good equivalent, especially if a big one would have to be rewritten;
@@ -50,12 +54,12 @@ Keep one Rust file for each file of the original, with the same name in `snake_c
 
 | npm | Rust |
 | --- | --- |
-| `meow`, `commander`, `yargs` | `clap`, or `std::env::args` for a few options |
+| `meow`, `commander`, `yargs` | `clap`, or `std::env::args` for a few options. `clap` is stricter: `meow` ignores unknown options and accepts `--limit` without a value or `--no-limit` |
 | `got`, `axios`, `fetch` | `ureq` in `spawn_blocking`, or `reqwest` if the app needs Tokio anyway |
 | `execa`, `child_process` | `std::process::Command` in `spawn_blocking` |
-| `conf`, `configstore` | `serde_json` and the `dirs` crate. Keep the path and format, so that settings survive |
+| `conf`, `configstore` | `serde_json`. Keep the file, so that settings survive. `conf` uses `%APPDATA%\<name>-nodejs\Config\config.json` on Windows, `~/Library/Preferences/<name>-nodejs/config.json` on macOS, and `$XDG_CONFIG_HOME` or `~/.config`, then `<name>-nodejs/config.json`, on Linux. The `dirs` crate has other folders |
 | `chalk` | props of `<Text>` |
-| `clipboardy` | `arboard` |
+| `clipboardy` | `arboard`. On Linux, its text can be lost when the program ends, so an app that copies and exits needs `wl-copy`, `xclip` or `xsel` there |
 | `open` | the `open` crate |
 | `date-fns`, `dayjs` | `jiff` |
 | `zod` | `serde` with types |
@@ -78,6 +82,9 @@ Translate line by line. Keep props, component names and the order of hooks. Thes
 - Blocking work freezes the screen. Put it into `spawn_blocking`, and set state when the result arrives.
 - Print with `ink_tui::println!` while the app runs, not with the one from std.
 - `key.return` is `key.return_`.
+- `jsx!` has one element at the top. Wrap several in `<>…</>`.
+- When an effect starts a request again and again, let it return the task: `spawn(…)` without `;` at the end. An old answer
+  can't replace a newer one then.
 - Clone what a closure needs before `move`, or use `Rc` and `Shared` for bigger data.
 
 Don't write `unsafe`, don't silence warnings, and don't leave `todo!()` behind.
@@ -87,9 +94,17 @@ Don't write `unsafe`, don't silence warnings, and don't leave `todo!()` behind.
 - **Test each screen** with `ink_tui::testing`, which works like `ink-testing-library`: render, press keys with
   `app.stdin.write("\x1b[B")`, and compare `app.last_frame()`. Port the existing tests, and add one for each screen
   and key in `PORTING.md`.
-- **Compare with the original.** Where possible, let the original print its frames for the same input, save them as files,
-  and compare the Rust version with those. Layout, wrapping and colors should be identical. If they aren't, it is a mistake
-  in the port, or something listed in [the differences](differences.md).
+- **Compare with the original**, running on Ink 8. Record its frames for the same input, save them as files, and compare the
+  Rust version with those. Layout, wrapping and colors should be identical. If they aren't, it is a mistake in the port, or
+  something listed in [the differences](differences.md).
+  - In Node.js, call `render(<App />, {debug: true, stdout, stdin})` with streams of your own, `FORCE_COLOR=3`, and fake
+    timers. `stdout` is an `EventEmitter` with `columns`, `rows`, `isTTY: true`, and a `write(text, callback)` that keeps the
+    text and calls the callback, or Ink never exits. Every write is a whole frame.
+  - In Rust, use `testing::set_color_level(ColorLevel::TrueColor)` and `testing::render_to`, with the same size, and
+    `testing::advance` for the time.
+  - Ignore repeated frames. `ink-tui-rs` doesn't render again when a state gets an equal value.
+- **Don't touch the user's things.** Replace the clipboard, requests and the config folder in tests, and use a temporary home
+  folder when you run the program.
 - **Try the real program** in a terminal, as far as you can.
 - `cargo test`, `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` have to pass.
 
