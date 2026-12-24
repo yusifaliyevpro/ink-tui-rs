@@ -18,7 +18,7 @@ without Node.js.
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/app-dark.svg">
-  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/app-light.svg" alt="ripen moved from Ink to ink-tui-rs: first screen in 63 instead of 232 ms, key presses in 2 instead of 31 ms, 14 instead of 113 MB of memory">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/app-light.svg" alt="ripen moved from Ink to ink-tui-rs: first screen in 62 instead of 250 ms, key presses in 2 instead of 16 ms, 14 instead of 113 MB of memory">
 </picture>
 </p>
 

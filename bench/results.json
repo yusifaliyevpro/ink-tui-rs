@@ -23,19 +23,19 @@
   },
   "ripen": {
     "version (ms)": {
-      "typescript": 150,
-      "rust": 11
+      "typescript": 158,
+      "rust": 10
     },
     "first screen (ms)": {
-      "typescript": 232,
-      "rust": 63
+      "typescript": 250,
+      "rust": 62
     },
     "list (ms)": {
-      "typescript": 403,
-      "rust": 235
+      "typescript": 406,
+      "rust": 173
     },
     "key press (ms)": {
-      "typescript": 31,
+      "typescript": 16,
       "rust": 2
     },
     "peak memory (MB)": {
@@ -43,8 +43,8 @@
       "rust": 14
     },
     "processor (s)": {
-      "typescript": 0.75,
-      "rust": 0.08
+      "typescript": 0.7,
+      "rust": 0.12
     }
   }
 }
