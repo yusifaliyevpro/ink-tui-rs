@@ -36,7 +36,8 @@ fn main() -> Result {
 - **The same output.** Ink's own test suite is ported ([1,617 of 1,646 tests](docs/parity.md), the rest can't exist in
   Rust), and layout is a port of the same Yoga version.
 - **Mistakes are compile errors.** `flexDirection="colum"` asks whether you meant `"column"`.
-- **Fast.** About six times as fast as Ink and twice as fast as `iocraft` in [our benchmark](docs/benchmarks.md).
+- **Fast.** About 8 times as fast as Ink for a first render and 14 times for an update, and three times as fast as
+  `iocraft` in [our benchmark](docs/benchmarks.md).
 - **No `unsafe` code**, no async runtime to choose, and handles that are `Copy`, so closures don't need clones.
 
 ## Use it
