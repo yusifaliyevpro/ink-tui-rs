@@ -46,6 +46,7 @@ pub fn is_input_supported() -> bool {
 }
 
 /// Remembers the console's mode from before.
+#[derive(Clone)]
 pub struct RawMode(u32);
 
 impl RawMode {

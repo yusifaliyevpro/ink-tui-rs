@@ -18,6 +18,9 @@ use unix as platform;
 #[cfg(windows)]
 use windows as platform;
 
+use super::escapes::{
+    DISABLE_PASTE, ENABLE_PASTE, ENTER_ALTERNATE_SCREEN, EXIT_ALTERNATE_SCREEN, HIDE_CURSOR, SHOW_CURSOR,
+};
 use super::{InputListener, InputStream, OutputStream};
 use crate::event_loop::{Remote, Task, remote, spawn_task};
 
@@ -88,6 +91,58 @@ impl Target {
     }
 }
 
+/// The modes that this process has put the terminal into.
+static MODES: Mutex<Modes> = Mutex::new(Modes::NONE);
+
+struct Modes {
+    raw: Option<platform::RawMode>,
+    kitty: bool,
+    paste: bool,
+    alternate_screen: bool,
+    hidden_cursor: bool,
+}
+
+impl Modes {
+    const NONE: Self =
+        Self { raw: None, kitty: false, paste: false, alternate_screen: false, hidden_cursor: false };
+
+    /// Sequences that change modes are always written on their own.
+    fn track(data: &str) {
+        let change: fn(&mut Self) = match data {
+            HIDE_CURSOR => |modes| modes.hidden_cursor = true,
+            SHOW_CURSOR => |modes| modes.hidden_cursor = false,
+            ENTER_ALTERNATE_SCREEN => |modes| modes.alternate_screen = true,
+            EXIT_ALTERNATE_SCREEN => |modes| modes.alternate_screen = false,
+            ENABLE_PASTE => |modes| modes.paste = true,
+            DISABLE_PASTE => |modes| modes.paste = false,
+            _ if data.starts_with("\x1b[>") && data.ends_with('u') => |modes| modes.kitty = true,
+            _ if data.starts_with("\x1b[<") && data.ends_with('u') => |modes| modes.kitty = false,
+            _ => return,
+        };
+        change(&mut MODES.lock().unwrap_or_else(PoisonError::into_inner));
+    }
+}
+
+/// Put the terminal back in order when the process is about to abort, and no app can do it anymore.
+pub fn restore() {
+    // Whoever holds the lock will not get to release it.
+    let Ok(mut modes) = MODES.try_lock() else { return };
+    let modes = std::mem::replace(&mut *modes, Modes::NONE);
+    for (is_on, sequence) in [
+        (modes.kitty, "\x1b[<u"),
+        (modes.paste, DISABLE_PASTE),
+        (modes.alternate_screen, EXIT_ALTERNATE_SCREEN),
+        (modes.hidden_cursor, SHOW_CURSOR),
+    ] {
+        if is_on {
+            print(sequence);
+        }
+    }
+    if let Some(raw_mode) = modes.raw {
+        let _ = raw_mode.disable();
+    }
+}
+
 /// Collects what is written until it is flushed, so that a frame reaches the terminal at once.
 struct Output {
     target: Target,
@@ -112,6 +167,9 @@ impl Output {
 
 impl OutputStream for Output {
     fn write(&self, data: &str) -> io::Result<()> {
+        if self.is_tty {
+            Modes::track(data);
+        }
         self.buffer.borrow_mut().push_str(data);
         Ok(())
     }
@@ -165,10 +223,13 @@ impl InputStream for Input {
     fn set_raw_mode(&self, is_enabled: bool) -> io::Result<()> {
         let mut raw_mode = self.raw_mode.borrow_mut();
         if !is_enabled {
+            MODES.lock().unwrap_or_else(PoisonError::into_inner).raw = None;
             return raw_mode.take().map_or(Ok(()), platform::RawMode::disable);
         }
         if raw_mode.is_none() {
-            *raw_mode = Some(platform::RawMode::enable()?);
+            let enabled = platform::RawMode::enable()?;
+            MODES.lock().unwrap_or_else(PoisonError::into_inner).raw = Some(enabled.clone());
+            *raw_mode = Some(enabled);
         }
         Ok(())
     }

@@ -67,7 +67,7 @@ These don't:
 ## Errors
 
 - Components return a `Result` to fail. A panic counts as an error too, except in programs built with
-  `panic = "abort"`. There the terminal isn't restored after a panic.
+  `panic = "abort"`. There the terminal is put back in order, and the message is printed below the last frame.
 - The error screen shows places in Rust files. The part of the source is only shown where the source is available, so
   usually not on other people's computers. It needs debug information; without it only the message is shown.
 

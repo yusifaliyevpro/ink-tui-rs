@@ -430,6 +430,10 @@ pub(crate) mod panics {
         HOOK.call_once(|| {
             let default_hook = std::panic::take_hook();
             std::panic::set_hook(std::boxed::Box::new(move |info| {
+                if cfg!(panic = "abort") {
+                    // The process ends right after this.
+                    crate::terminal::system::restore();
+                }
                 if cfg!(panic = "abort") || DEPTH.get() == 0 {
                     default_hook(info);
                     return;

@@ -40,6 +40,7 @@ pub fn is_input_supported() -> bool {
 }
 
 /// Remembers the terminal's settings from before.
+#[derive(Clone)]
 pub struct RawMode(Termios);
 
 impl RawMode {
