@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { panels, save, saveThemes, testChart } from "./draw.mjs";
+import { list, panels, save, saveThemes, testChart } from "./draw.mjs";
 import { drawLogos, rainbow } from "./logo.mjs";
 import { animate } from "./terminal.mjs";
 
@@ -23,17 +23,26 @@ const compare = (title, metric, unit, word) => {
   ];
   return { title, result: times(typescript, rust), word, bars };
 };
-saveThemes(dir, "app", (theme) =>
-  panels(theme, {
-    accent,
-    glow,
-    panels: [
-      compare("First screen", "first screen (ms)", "ms", "faster"),
-      compare("Key press", "key press (ms)", "ms", "faster"),
-      compare("Memory", "peak memory (MB)", "MB", "less"),
-    ],
-    caption: "The same app, before and after. Windows 11, i7-12700H, Node.js 26.",
+const app = [
+  compare("First screen", "first screen (ms)", "ms", "faster"),
+  compare("Key press", "key press (ms)", "ms", "faster"),
+  compare("Memory", "peak memory (MB)", "MB", "less"),
+];
+/** The slowest first, as in a race. */
+const asGroups = (all, titles) =>
+  all.map(({ title, result, word, bars }, index) => ({ title: titles?.[index] ?? title, note: `${result} ${word}`, bars: bars.toReversed() }));
+save(
+  join(dir, "app.svg"),
+  list({
+    title: "The same app, moved from Ink to ink-tui-rs",
+    subtitle: "ripen, a dependency updater with lists, dialogs and network requests",
+    accent: "#e0521f",
+    groups: asGroups(app, ["Time to the first screen", "Key press to updated screen", "Peak memory"]),
+    caption: "Medians in a real terminal. Windows 11, i7-12700H, Node.js 26. Shorter is better.",
   }),
+);
+saveThemes(dir, "app", (theme) =>
+  panels(theme, { accent, glow, panels: app, caption: "The same app, before and after. Windows 11, i7-12700H, Node.js 26." }),
 );
 
 const milliseconds = (value) => `${(value / 1000).toFixed(value < 1000 ? 2 : 1)} ms`;
@@ -44,13 +53,19 @@ const library = (title, metric) => {
     .map((name) => ({ name, value: all[name], label: milliseconds(all[name]), isOurs: name === "ink-tui-rs" }));
   return { title, result: times(all.Ink, all["ink-tui-rs"]), word: "faster than Ink", bars };
 };
-saveThemes(dir, "library", (theme) =>
-  panels(theme, {
-    accent,
-    glow,
-    panels: [library("Draw a list of 40 rows", "render to string"), library("Update it", "update")],
-    caption: "Windows 11, i7-12700H, Node.js 26. A single update can't be measured in iocraft.",
+const drawing = [library("Draw a list of 40 rows", "render to string"), library("Update it", "update")];
+save(
+  join(dir, "library.svg"),
+  list({
+    title: "Drawing a list with 40 rows",
+    subtitle: "Only the library, without starting a program or a terminal",
+    accent: "#e0521f",
+    groups: asGroups(drawing, ["First render", "Update"]),
+    caption: "A single update can't be measured in iocraft. Windows 11, i7-12700H, Node.js 26. Shorter is better.",
   }),
+);
+saveThemes(dir, "library", (theme) =>
+  panels(theme, { accent, glow, panels: drawing, caption: "Windows 11, i7-12700H, Node.js 26. A single update can't be measured in iocraft." }),
 );
 
 // The parity check knows best: "1617 ported, 29 not applicable, 0 missing of 1646"
