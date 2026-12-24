@@ -2,52 +2,54 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { barChart, save, saveThemes, testChart } from "./draw.mjs";
+import { panels, save, saveThemes, testChart } from "./draw.mjs";
 import { drawLogos, rainbow } from "./logo.mjs";
 import { animate } from "./terminal.mjs";
 
 const dir = import.meta.dirname;
 const read = (file) => JSON.parse(readFileSync(join(dir, "..", file), "utf8"));
 const { microseconds, ripen } = read("bench/results.json");
-const times = (before, after) => `${before / after < 10 ? Number((before / after).toFixed(1)) : Math.round(before / after)}×`;
+const times = (before, after) => `${before / after < 5 ? Number((before / after).toFixed(1)) : Math.round(before / after)}×`;
 
 drawLogos(dir);
 
+const accent = "#ff6a3d";
+const glow = [rainbow[0], rainbow[7]];
 const compare = (title, metric, unit, word) => {
   const { typescript, rust } = ripen[metric];
   const bars = [
-    { name: "TypeScript, Ink", value: typescript, label: `${typescript} ${unit}` },
-    { name: "Rust, ink-tui-rs", value: rust, label: `${rust} ${unit}`, isOurs: true },
+    { name: "ink-tui-rs", value: rust, label: `${rust} ${unit}`, isOurs: true },
+    { name: "Ink", value: typescript, label: `${typescript} ${unit}` },
   ];
-  return { title, note: `${times(typescript, rust)} ${word}`, bars };
+  return { title, result: times(typescript, rust), word, bars };
 };
 saveThemes(dir, "app", (theme) =>
-  barChart(theme, {
-    title: "The same app, moved from Ink to ink-tui-rs",
-    subtitle: "ripen, a dependency updater with lists, dialogs and network requests",
-    groups: [
-      compare("Time to the first screen", "first screen (ms)", "ms", "faster"),
-      compare("Key press to updated screen", "key press (ms)", "ms", "faster"),
-      compare("Peak memory", "peak memory (MB)", "MB", "less"),
+  panels(theme, {
+    accent,
+    glow,
+    panels: [
+      compare("First screen", "first screen (ms)", "ms", "faster"),
+      compare("Key press", "key press (ms)", "ms", "faster"),
+      compare("Memory", "peak memory (MB)", "MB", "less"),
     ],
-    caption: "Medians in a real terminal. Windows 11, i7-12700H, Node.js 26. Shorter is better.",
+    caption: "The same app, before and after. Windows 11, i7-12700H, Node.js 26.",
   }),
 );
 
 const milliseconds = (value) => `${(value / 1000).toFixed(value < 1000 ? 2 : 1)} ms`;
 const library = (title, metric) => {
   const all = microseconds[metric];
-  const bars = ["Ink", "iocraft", "ink-tui-rs"]
+  const bars = ["ink-tui-rs", "iocraft", "Ink"]
     .filter((name) => all[name])
     .map((name) => ({ name, value: all[name], label: milliseconds(all[name]), isOurs: name === "ink-tui-rs" }));
-  return { title, note: `${times(all.Ink, all["ink-tui-rs"])} faster than Ink`, bars };
+  return { title, result: times(all.Ink, all["ink-tui-rs"]), word: "faster than Ink", bars };
 };
 saveThemes(dir, "library", (theme) =>
-  barChart(theme, {
-    title: "Drawing a list with 40 rows",
-    subtitle: "Only the library, without starting a program or a terminal",
-    groups: [library("First render", "render to string"), library("Update", "update")],
-    caption: "iocraft has no way to wait for a single update. Windows 11, i7-12700H, Node.js 26. Shorter is better.",
+  panels(theme, {
+    accent,
+    glow,
+    panels: [library("Draw a list of 40 rows", "render to string"), library("Update it", "update")],
+    caption: "Windows 11, i7-12700H, Node.js 26. A single update can't be measured in iocraft.",
   }),
 );
 
@@ -58,9 +60,9 @@ if (missing > 0) throw new Error(parity);
 const number = (value) => value.toLocaleString("en-US");
 saveThemes(dir, "tests", (theme) =>
   testChart(theme, {
-    title: `${number(ported)} of Ink's ${number(total)} tests pass in Rust`,
-    subtitle: "Each square is one test from Ink's own test suite.",
-    caption: `Gray: ${impossible} tests about things that don't exist in Rust, like React DevTools and the npm package.`,
+    result: number(ported),
+    word: `of Ink's ${number(total)} tests pass in Rust`,
+    caption: `Each square is a test. The ${impossible} gray ones are about things that don't exist in Rust.`,
     total,
     done: ported,
     colors: rainbow,
