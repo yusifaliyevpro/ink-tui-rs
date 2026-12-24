@@ -15,10 +15,12 @@
 to Rust, made for people who already have an Ink app: it starts at once, needs little memory, and ships as one file
 without Node.js.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/app-dark.svg">
   <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/app-light.svg" alt="ripen moved from Ink to ink-tui-rs: first screen in 63 instead of 232 ms, key presses in 2 instead of 31 ms, 14 instead of 113 MB of memory">
 </picture>
+</p>
 
 ## You know this already
 
@@ -138,7 +140,9 @@ fn main() -> Result {
 }
 ```
 
-<img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/demo.svg" alt="A project generator with a menu, spinners and progress bars">
+<p>
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/demo.svg" alt="A project generator with a menu, spinners and progress bars">
+</p>
 
 That is [`examples/showcase.rs`](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/crates/ink-tui-rs/examples/showcase.rs). All of
 [Ink's examples](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/crates/ink-tui-rs/examples) are ported, too:
@@ -154,10 +158,12 @@ cargo run --example showcase
 incremental rendering and the alternate screen. And the parts of React that matter in a terminal: effects, context, memo,
 Suspense, transitions, error boundaries and strict mode.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/tests-dark.svg">
   <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/tests-light.svg" alt="1,617 of Ink's 1,646 tests pass in Rust">
 </picture>
+</p>
 
 What you see is the same down to the byte. Layouts come from [`yoga-layout-rs`](https://github.com/yusifaliyevpro/yoga-layout-rs),
 a port of the engine that Ink uses. Text is compared with Ink's npm packages, with thousands of random strings in every CI
@@ -165,10 +171,12 @@ run. The tests run on Linux, macOS and Windows. [Every test of Ink](https://gith
 
 ## Fast
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/library-dark.svg">
   <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/library-light.svg" alt="Drawing a list with 40 rows: Ink 6.8 ms, iocraft 2.4 ms, ink-tui-rs 0.61 ms. Updating it: Ink 3.8 ms, ink-tui-rs 0.19 ms">
 </picture>
+</p>
 
 A program with a box and a text is 1.3 MB. [How this is measured](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/docs/benchmarks.md), and how to make your app faster.
 
