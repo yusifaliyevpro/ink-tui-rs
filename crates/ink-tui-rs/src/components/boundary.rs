@@ -1,5 +1,5 @@
 use crate::error::Error;
-use crate::runtime::{Element, ErrorBoundaryProps, IntoElement, Kind};
+use crate::runtime::{ChildList, Element, ErrorBoundaryProps, IntoElement, Kind};
 use std::rc::Rc;
 
 /// Shows a fallback while something inside waits for a [`Resource`](crate::Resource).
@@ -24,7 +24,7 @@ use std::rc::Rc;
 #[must_use]
 pub struct Suspense {
     fallback: Element,
-    children: Vec<Element>,
+    children: ChildList,
 }
 
 impl Suspense {
@@ -45,7 +45,7 @@ impl Suspense {
 
 impl IntoElement for Suspense {
     fn into_element(self) -> Element {
-        let children = Element::from_children(self.children);
+        let children = self.children.into_element();
         Element::new(Kind::Suspense { fallback: self.fallback, children })
     }
 }
@@ -56,13 +56,13 @@ impl IntoElement for Suspense {
 #[must_use]
 pub struct ErrorBoundary {
     props: ErrorBoundaryProps,
-    children: Vec<Element>,
+    children: ChildList,
 }
 
 impl Default for ErrorBoundary {
     fn default() -> Self {
         let props = ErrorBoundaryProps { fallback: std::boxed::Box::new(|_| Element::EMPTY), on_error: None };
-        Self { props, children: Vec::new() }
+        Self { props, children: ChildList::default() }
     }
 }
 
@@ -91,7 +91,7 @@ impl ErrorBoundary {
 
 impl IntoElement for ErrorBoundary {
     fn into_element(self) -> Element {
-        let children = Element::from_children(self.children);
+        let children = self.children.into_element();
         Element::new(Kind::ErrorBoundary { boundary: Rc::new(self.props), children })
     }
 }
@@ -101,7 +101,7 @@ impl IntoElement for ErrorBoundary {
 #[derive(Clone, Default)]
 #[must_use]
 pub struct StrictMode {
-    children: Vec<Element>,
+    children: ChildList,
 }
 
 impl StrictMode {
@@ -117,7 +117,7 @@ impl StrictMode {
 
 impl IntoElement for StrictMode {
     fn into_element(self) -> Element {
-        Element::new(Kind::StrictMode(Element::from_children(self.children)))
+        Element::new(Kind::StrictMode(self.children.into_element()))
     }
 }
 
@@ -125,7 +125,7 @@ impl IntoElement for StrictMode {
 #[derive(Clone, Default)]
 #[must_use]
 pub struct Fragment {
-    children: Vec<Element>,
+    children: ChildList,
 }
 
 impl Fragment {
@@ -141,6 +141,6 @@ impl Fragment {
 
 impl IntoElement for Fragment {
     fn into_element(self) -> Element {
-        Element::fragment(Element::from_children(self.children))
+        Element::fragment(self.children.into_element())
     }
 }

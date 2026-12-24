@@ -10,6 +10,13 @@ use crate::style::{
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct NodeId(u32);
 
+impl NodeId {
+    /// Small and unique among the nodes of a tree, for keeping other data in a list.
+    pub fn index(self) -> usize {
+        self.0 as usize
+    }
+}
+
 #[derive(Default)]
 pub struct Node {
     pub(crate) style: Style,
@@ -74,7 +81,8 @@ impl Tree {
         for child in std::mem::take(&mut self[id].children) {
             self.free_subtree(child);
         }
-        self[id] = Node::default();
+        // Everything else is overwritten when the slot is used again.
+        self[id].parent = None;
         self.free.push(id);
     }
 

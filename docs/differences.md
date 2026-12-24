@@ -44,6 +44,11 @@ For how to translate code, see [the migration guide](migrating-from-ink.md).
   processes in a cleanup function and don't rely on them being dropped.
 - `use_animation` uses `Duration` for `interval`, `time` and `delta`.
 
+## Layout
+
+- **Boxes are drawn up to 10,000 cells wide.** When a row has far too little room, Yoga can calculate a width of many
+  millions for one of its boxes. Ink runs out of memory drawing the border of it.
+
 ## React features
 
 These exist: `useState`, `useReducer`, `useEffect`, `useLayoutEffect`, `useInsertionEffect`, `useEffectEvent`, `useRef`,

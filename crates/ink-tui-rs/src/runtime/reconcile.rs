@@ -41,40 +41,42 @@ impl Runtime {
     /// The fiber that will take over from `current`, ready to be worked on.
     pub(super) fn create_work_in_progress(&self, current: FiberId, element: Element) -> FiberId {
         let mut fibers = self.fibers.borrow_mut();
-        let source = &fibers[current];
-        let is_strict = source.is_strict;
-        let alternate = source.alternate;
-        let mut fiber = Fiber::new(element, source.key.clone(), source.lanes);
-        fiber.memoized = source.memoized.clone();
+        let id = fibers[current].alternate.unwrap_or_else(|| {
+            let id = fibers.insert(Fiber::new(Element::EMPTY, None, Lanes::NONE));
+            fibers[current].alternate = Some(id);
+            id
+        });
+        let (source, fiber) = fibers.pair(current, id);
+        // User values are only dropped after the borrow ends.
+        let _old = (
+            std::mem::replace(&mut fiber.element, element),
+            std::mem::replace(&mut fiber.memoized, source.memoized.clone()),
+            std::mem::replace(&mut fiber.hooks, source.hooks.clone()),
+            std::mem::replace(&mut fiber.contexts, source.contexts.clone()),
+            std::mem::replace(&mut fiber.error, source.error.clone()),
+            std::mem::take(&mut fiber.suspenders),
+        );
+        // Offscreen content keeps its tag even though it may render an empty element.
+        fiber.tag = source.tag;
+        fiber.key.clone_from(&source.key);
+        fiber.parent = None;
         fiber.child = source.child;
         fiber.sibling = source.sibling;
-        fiber.index = source.index;
         fiber.alternate = Some(current);
+        fiber.index = source.index;
+        fiber.flags = 0;
+        fiber.subtree_flags = 0;
+        fiber.deletions.clear();
+        fiber.lanes = source.lanes;
         fiber.child_lanes = source.child_lanes;
-        fiber.hooks = Rc::clone(&source.hooks);
-        fiber.contexts = Rc::clone(&source.contexts);
         fiber.context_changed = source.context_changed;
         fiber.node = source.node;
         fiber.background = source.background;
         fiber.is_suspended = source.is_suspended;
-        fiber.error = source.error.clone();
         fiber.has_reported_error = source.has_reported_error;
-        fiber.token = Rc::clone(&source.token);
-        fiber.is_strict = is_strict;
-        // Offscreen content keeps its tag even though it may render an empty element.
-        fiber.tag = source.tag;
-
-        let (id, old) = match alternate {
-            Some(id) => (id, Some(std::mem::replace(&mut fibers[id], fiber))),
-            None => {
-                let id = fibers.insert(fiber);
-                fibers[current].alternate = Some(id);
-                (id, None)
-            }
-        };
-        // Dropped only after the borrow ends, since it may hold user values.
+        fiber.is_strict = source.is_strict;
+        fiber.token.clone_from(&source.token);
         drop(fibers);
-        drop(old);
         id
     }
 

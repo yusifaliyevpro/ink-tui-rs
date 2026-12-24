@@ -130,17 +130,17 @@ pub struct StyleId(u32);
 pub struct Glyph {
     /// Byte length, or [`Glyph::INTERNED`] when the bytes hold an index into the table.
     len: u8,
-    bytes: [u8; 15],
+    bytes: [u8; 7],
 }
 
 impl Glyph {
     const INTERNED: u8 = u8::MAX;
     /// Marks the columns that a wide character covers after its first one.
-    pub const CONTINUATION: Self = Self { len: 0, bytes: [0; 15] };
+    pub const CONTINUATION: Self = Self { len: 0, bytes: [0; 7] };
     pub const SPACE: Self = Self::ascii(b' ');
 
     const fn ascii(b: u8) -> Self {
-        let mut bytes = [0; 15];
+        let mut bytes = [0; 7];
         bytes[0] = b;
         Self { len: 1, bytes }
     }
@@ -205,6 +205,9 @@ pub struct StyleTable {
     /// What a style turns into when it is printed after another style and parsed again.
     settled: FastMap<(StyleId, StyleId, StyleId), StyleId>,
     long_glyphs: Vec<Rc<str>>,
+    long_glyph_ids: FastMap<Rc<str>, u32>,
+    /// Changes when all cells made before become invalid.
+    generation: u32,
 }
 
 impl Default for StyleTable {
@@ -215,6 +218,8 @@ impl Default for StyleTable {
             transitions: FastMap::default(),
             settled: FastMap::default(),
             long_glyphs: Vec::new(),
+            long_glyph_ids: FastMap::default(),
+            generation: 0,
         };
         table.intern(Rc::from([]));
         table
@@ -222,11 +227,16 @@ impl Default for StyleTable {
 }
 
 impl StyleTable {
-    /// Forget everything if the table grew large. Call only when no cells are in use.
+    /// Forget everything if the table grew large. Cells from before can't be used anymore, which
+    /// [`StyleTable::generation`] tells.
     pub fn recycle(&mut self) {
         if self.styles.len() > MAX_STYLES || self.long_glyphs.len() > MAX_STYLES {
-            *self = Self::default();
+            *self = Self { generation: self.generation.wrapping_add(1), ..Self::default() };
         }
+    }
+
+    pub fn generation(&self) -> u32 {
+        self.generation
     }
 
     fn intern(&mut self, codes: Rc<[Code]>) -> StyleId {
@@ -257,16 +267,19 @@ impl StyleTable {
     }
 
     fn glyph(&mut self, grapheme: &str) -> Glyph {
-        let mut bytes = [0; 15];
+        let mut bytes = [0; 7];
         if let Some(inline) = bytes.get_mut(..grapheme.len()) {
             inline.copy_from_slice(grapheme.as_bytes());
             return Glyph { len: grapheme.len() as u8, bytes };
         }
-        let index = self.long_glyphs.iter().position(|g| &**g == grapheme).unwrap_or_else(|| {
-            self.long_glyphs.push(Rc::from(grapheme));
-            self.long_glyphs.len() - 1
+        let index = self.long_glyph_ids.get(grapheme).copied().unwrap_or_else(|| {
+            let glyph: Rc<str> = Rc::from(grapheme);
+            self.long_glyphs.push(Rc::clone(&glyph));
+            let index = self.long_glyphs.len() as u32 - 1;
+            self.long_glyph_ids.insert(glyph, index);
+            index
         });
-        bytes[..4].copy_from_slice(&(index as u32).to_le_bytes());
+        bytes[..4].copy_from_slice(&index.to_le_bytes());
         Glyph { len: Glyph::INTERNED, bytes }
     }
 

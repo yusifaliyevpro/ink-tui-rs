@@ -6,7 +6,7 @@ use std::rc::Rc;
 use super::{Dom, Node, NodeKind, TextKind};
 use crate::components::TextProps;
 use crate::style::TextWrap;
-use crate::text::color::{Color, Layer, Modifier, colorize};
+use crate::text::color::{Color, Layer, Modifier, color_level, colorize};
 use crate::text::sanitize::sanitize_ansi;
 use crate::text::wrap::{WrapMode, wrap_ansi};
 
@@ -69,13 +69,14 @@ fn style_line<'a>(props: &TextProps, background: Color, line: &'a str) -> Cow<'a
 impl Dom {
     /// The content of a text node with the styles of nested text, but not its own.
     pub(crate) fn squash(&self, node: &Node) -> Rc<str> {
-        if let Some(text) = &*node.squashed.borrow() {
+        let level = color_level();
+        if let Some((_, text)) = node.squashed.borrow().as_ref().filter(|(known, _)| *known == level) {
             return Rc::clone(text);
         }
         let mut can_cache = true;
         let text: Rc<str> = Rc::from(self.squash_uncached(node, &mut can_cache));
         if can_cache {
-            *node.squashed.borrow_mut() = Some(Rc::clone(&text));
+            *node.squashed.borrow_mut() = Some((level, Rc::clone(&text)));
         }
         text
     }

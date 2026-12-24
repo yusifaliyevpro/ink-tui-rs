@@ -8,6 +8,11 @@ fn inexact_eq(a: f64, b: f64) -> bool {
 }
 
 pub fn round_to_grid(value: f64, force_ceil: bool, force_floor: bool) -> f32 {
+    // Most values are whole already, and the remainder takes a while to compute.
+    let whole = value as i32;
+    if f64::from(whole) == value {
+        return whole as f32;
+    }
     let mut fraction = value % 1.0;
     if fraction < 0.0 {
         fraction += 1.0;
@@ -34,7 +39,9 @@ pub fn round_layout(tree: &mut Tree, id: NodeId, parent_left: f64, parent_top: f
 
     // Measured text is never rounded down, so that it isn't truncated.
     let is_text = node.is_measured;
-    let has_fraction = |size: f64| !inexact_eq(size % 1.0, 0.0) && !inexact_eq(size % 1.0, 1.0);
+    let has_fraction = |size: f64| {
+        f64::from(size as i32) != size && !inexact_eq(size % 1.0, 0.0) && !inexact_eq(size % 1.0, 1.0)
+    };
     let round_size = |start: f64, size: f64| {
         let fractional = has_fraction(size);
         round_to_grid(start + size, is_text && fractional, is_text && !fractional)

@@ -11,11 +11,15 @@ use ink_tui_yoga::PhysicalEdge;
 use super::{Dom, Node, NodeId, NodeKind, TextKind};
 use crate::components::BoxProps;
 use crate::style::{BorderStyle, FlexDirection, Overflow};
-use crate::text::color::{Color, Layer, Modifier, colorize};
-use crate::text::styled::{Cell, StyleTable};
+use crate::text::color::{Color, ColorLevel, Layer, Modifier, color_level, colorize};
+use crate::text::styled::{Cell, StyleId, StyleTable};
 use crate::text::unicode::js_trim_end;
 use crate::text::width::widest_line;
 use crate::text::wrap_text::wrap_text;
+
+const MAX_TEXT_STYLES: usize = 16;
+/// Yoga can make a box millions of cells wide when its siblings don't fit. Ink runs out of memory then.
+const MAX_SIZE: i32 = 10_000;
 
 /// One rendered frame.
 #[derive(Debug, Default, PartialEq)]
@@ -31,8 +35,44 @@ pub(crate) struct Frame {
 pub(crate) struct Renderer {
     styles: StyleTable,
     grid: Vec<Vec<Cell>>,
+    /// The rows of the last frame with their text, which mostly stay the same.
+    last_rows: Vec<(Vec<Cell>, String)>,
+    /// What plain text looks like in the styles that were used last. Most apps only have a few.
+    text_styles: Vec<(TextKind, StyleId)>,
+    /// What `last_rows` and `text_styles` belong to.
+    last_generation: u32,
+    last_color_level: Option<ColorLevel>,
+    /// Draws everything from scratch, to check the frames of another renderer.
+    is_reference: bool,
     line: Vec<Cell>,
     text: Vec<Cell>,
+}
+
+thread_local! {
+    static CHECKS_FRAMES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// For tests: panic when reusing parts of the last frame leads to another result than drawing all of it.
+pub fn check_frames() {
+    CHECKS_FRAMES.set(true);
+}
+
+/// The finished lines of a text node, and everything they depend on besides its props.
+pub(super) struct Drawn {
+    /// Replaced when the content or the color level changes.
+    text: Rc<str>,
+    max_width: f32,
+    generation: u32,
+    cells: Vec<Cell>,
+    /// Where each line ends in `cells`, and how wide it is.
+    lines: Vec<(usize, i32)>,
+}
+
+impl Drawn {
+    /// Whether all of it is visible, so that there is nothing to cut off.
+    fn fits(&self, Position { x, clip, .. }: Position) -> bool {
+        clip.x.is_none_or(|(x1, x2)| x >= x1 && self.lines.iter().all(|(_, width)| x + width <= x2))
+    }
 }
 
 /// The visible part of the grid. Unset sides are not limited.
@@ -67,6 +107,15 @@ struct Position {
 
 impl Renderer {
     pub fn render(&mut self, dom: &Dom, is_screen_reader_enabled: bool) -> Frame {
+        let frame = self.render_frame(dom, is_screen_reader_enabled);
+        if CHECKS_FRAMES.get() {
+            let mut reference = Self { is_reference: true, ..Self::default() };
+            assert_eq!(frame, reference.render_frame(dom, is_screen_reader_enabled));
+        }
+        frame
+    }
+
+    fn render_frame(&mut self, dom: &Dom, is_screen_reader_enabled: bool) -> Frame {
         let static_node = dom.static_node.filter(|&node| is_displayed_with_parents(dom, node));
         if is_screen_reader_enabled {
             let output = screen_reader_output(dom, dom.root, None, true);
@@ -80,6 +129,13 @@ impl Renderer {
         }
 
         self.styles.recycle();
+        let color_level = Some(color_level());
+        if self.last_generation != self.styles.generation() || self.last_color_level != color_level {
+            self.last_generation = self.styles.generation();
+            self.last_color_level = color_level;
+            self.last_rows.clear();
+            self.text_styles.clear();
+        }
         let Some(layout) = dom.layout(dom.root) else { return Frame::default() };
         let height = layout.height() as usize;
         let output = self.draw(dom, dom.root, layout.width() as usize, height, true);
@@ -105,16 +161,21 @@ impl Renderer {
         }
         self.draw_node(dom, node, Position { x: 0, y: 0, clip: Clip::default(), skips_static });
 
+        self.last_rows.resize_with(height.max(self.last_rows.len()), Default::default);
         let mut out = String::with_capacity(width * height);
-        for (index, row) in self.grid.iter().enumerate() {
+        for (index, (row, (last_row, text))) in self.grid.iter_mut().zip(&mut self.last_rows).enumerate() {
             if index > 0 {
                 out.push('\n');
             }
-            let start = out.len();
-            // Unstyled spaces at the end would only be trimmed again.
-            let len = row.iter().rposition(|cell| *cell != Cell::BLANK).map_or(0, |last| last + 1);
-            self.styles.write(row[..len].iter().copied().filter(|cell| !cell.is_hole()), &mut out);
-            out.truncate(start + js_trim_end(&out[start..]).len());
+            if row != last_row {
+                text.clear();
+                // Unstyled spaces at the end would only be trimmed again.
+                let len = row.iter().rposition(|cell| *cell != Cell::BLANK).map_or(0, |last| last + 1);
+                self.styles.write(row[..len].iter().copied().filter(|cell| !cell.is_hole()), text);
+                text.truncate(js_trim_end(text).len());
+                std::mem::swap(row, last_row);
+            }
+            out.push_str(text);
         }
         out
     }
@@ -130,7 +191,11 @@ impl Renderer {
             y: position.y + layout.top() as i32,
             ..position
         };
+        if position.x > MAX_SIZE || position.y > self.grid.len() as i32 + MAX_SIZE {
+            return;
+        }
         let (width, height) = (layout.width() as i32, layout.height() as i32);
+        let (width, height) = (width.min(MAX_SIZE), height.min(self.grid.len() as i32 + MAX_SIZE));
 
         match &node.kind {
             NodeKind::Text { props, .. } => {
@@ -143,12 +208,38 @@ impl Renderer {
                     - layout.padding(PhysicalEdge::Right)
                     - layout.border(PhysicalEdge::Left)
                     - layout.border(PhysicalEdge::Right);
-                let text = if widest_line(&text) as f32 > max_width {
-                    wrap_text(&text, f64::from(max_width), props.wrap())
-                } else {
-                    text
+                let wrap = |text: Rc<str>| {
+                    if widest_line(&text) as f32 > max_width {
+                        wrap_text(&text, f64::from(max_width), props.wrap())
+                    } else {
+                        text
+                    }
                 };
-                self.draw_text(position, &text, Some(props));
+                // A transform may return something else every time.
+                if self.is_reference || matches!(props, TextKind::Transform(Some(_))) {
+                    self.draw_text(position, &wrap(text), Some(props));
+                    return;
+                }
+                let mut drawn = node.drawn.borrow_mut();
+                let is_same = |drawn: &&mut Drawn| {
+                    Rc::ptr_eq(&drawn.text, &text)
+                        && drawn.max_width == max_width
+                        && drawn.generation == self.styles.generation()
+                };
+                let drawn = match drawn.as_mut().filter(is_same) {
+                    Some(drawn) => drawn,
+                    None => {
+                        let (cells, lines) = self.finish_text(&wrap(Rc::clone(&text)), props);
+                        let generation = self.styles.generation();
+                        let text = Rc::clone(&text);
+                        drawn.insert(Drawn { text, max_width, generation, cells, lines })
+                    }
+                };
+                if drawn.fits(position) {
+                    self.draw_finished(position, drawn);
+                } else {
+                    self.draw_text(position, &wrap(text), Some(props));
+                }
                 return;
             }
             NodeKind::Raw(_) => return,
@@ -191,10 +282,8 @@ impl Renderer {
             return;
         }
         let line = colorize(&" ".repeat(width as usize), color, Layer::Background).into_owned();
-        for row in 0..height {
-            let position = Position { x: position.x + left, y: position.y + top + row, ..position };
-            self.draw_text(position, &line, None);
-        }
+        let position = Position { x: position.x + left, y: position.y + top, ..position };
+        self.draw_rows(position, height, &line);
     }
 
     fn draw_border(&mut self, position: Position, props: &BoxProps, width: i32, height: i32) {
@@ -235,7 +324,7 @@ impl Renderer {
             );
             self.draw_text(position, &line, None);
         }
-        let rows = i32::from(top)..height - i32::from(bottom);
+        let rows = height - i32::from(top) - i32::from(bottom);
         for (is_shown, x, char, color, background, dim) in [
             (
                 left,
@@ -256,9 +345,7 @@ impl Renderer {
         ] {
             if is_shown {
                 let char = paint(char, color, background, dim);
-                for row in rows.clone() {
-                    self.draw_text(Position { x, y: position.y + row, ..position }, &char, None);
-                }
+                self.draw_rows(Position { x, y: position.y + i32::from(top), ..position }, rows, &char);
             }
         }
         if bottom {
@@ -273,9 +360,63 @@ impl Renderer {
         }
     }
 
+    /// Draw the same single line on several rows.
+    fn draw_rows(&mut self, position: Position, rows: i32, line: &str) {
+        let mut cells = std::mem::take(&mut self.text);
+        cells.clear();
+        self.parse(line, &mut cells);
+        if cells.iter().any(|cell| cell.glyph.is_newline()) {
+            for row in 0..rows {
+                self.draw_text(Position { y: position.y + row, ..position }, line, None);
+            }
+        } else if !cells.is_empty() && !position.clip.is_empty() {
+            for row in 0..rows {
+                self.draw_cells(Position { y: position.y + row, ..position }, &cells, 1, line, None);
+            }
+        }
+        self.text = cells;
+    }
+
+    /// Get the lines of a text ready to be put on the grid.
+    fn finish_text(&mut self, text: &str, style: &TextKind) -> (Vec<Cell>, Vec<(usize, i32)>) {
+        let (mut all, mut lines) = (Vec::new(), Vec::new());
+        let mut parsed = std::mem::take(&mut self.text);
+        parsed.clear();
+        self.parse(text, &mut parsed);
+        for (index, line) in parsed.split(|cell| cell.glyph.is_newline()).enumerate() {
+            let mut cells = line.to_vec();
+            self.settle(&mut cells);
+            let width = cells.iter().map(|cell| i32::from(cell.width)).sum();
+            if style.has_effect() {
+                self.apply_style(&mut cells, style, index);
+            }
+            all.append(&mut cells);
+            lines.push((all.len(), width));
+        }
+        self.text = parsed;
+        (all, lines)
+    }
+
+    fn draw_finished(&mut self, Position { x, y, clip, .. }: Position, drawn: &Drawn) {
+        if clip.is_empty() {
+            return;
+        }
+        let mut start = 0;
+        for (row, &(end, _)) in (y..).zip(&drawn.lines) {
+            let is_visible = clip.y.is_none_or(|(y1, y2)| (y1..y2).contains(&row));
+            if let Some(row) = usize::try_from(row).ok().and_then(|row| self.grid.get_mut(row))
+                && is_visible
+                && start < end
+            {
+                write_cells(row, x, &drawn.cells[start..end]);
+            }
+            start = end;
+        }
+    }
+
     /// Draw text with its top left corner at a position. `style` is applied to each visible line.
-    fn draw_text(&mut self, Position { x, y, clip, .. }: Position, text: &str, style: Option<&TextKind>) {
-        if text.is_empty() || clip.is_empty() {
+    fn draw_text(&mut self, position: Position, text: &str, style: Option<&TextKind>) {
+        if text.is_empty() || position.clip.is_empty() {
             return;
         }
         let mut cells = std::mem::take(&mut self.text);
@@ -283,6 +424,19 @@ impl Renderer {
         self.parse(text, &mut cells);
 
         let line_count = cells.iter().filter(|cell| cell.glyph.is_newline()).count() + 1;
+        self.draw_cells(position, &cells, line_count, text, style);
+        self.text = cells;
+    }
+
+    /// Draw what `text` was parsed into.
+    fn draw_cells(
+        &mut self,
+        Position { x, y, clip, .. }: Position,
+        cells: &[Cell],
+        line_count: usize,
+        text: &str,
+        style: Option<&TextKind>,
+    ) {
         let is_outside = clip.x.is_some_and(|(x1, x2)| x > x2 || x + (widest_line(text) as i32) < x1)
             || clip.y.is_some_and(|(y1, y2)| y > y2 || y + (line_count as i32) < y1);
         if !is_outside {
@@ -294,7 +448,6 @@ impl Renderer {
                 }
             }
         }
-        self.text = cells;
     }
 
     fn parse(&mut self, text: &str, cells: &mut Vec<Cell>) {
@@ -350,18 +503,26 @@ impl Renderer {
         }
     }
 
+    /// The style that every cell of plain text gets.
+    fn text_style(&mut self, style: &TextKind) -> StyleId {
+        if let Some((_, id)) = self.text_styles.iter().find(|(known, _)| known == style) {
+            return *id;
+        }
+        let mut parsed = Vec::with_capacity(1);
+        self.styles.parse(&style.apply("x", 0), &mut parsed);
+        let id = parsed.first().map_or_else(StyleId::default, |cell| cell.style);
+        if self.text_styles.len() == MAX_TEXT_STYLES {
+            self.text_styles.clear();
+        }
+        self.text_styles.push((style.clone(), id));
+        id
+    }
+
     fn apply_style(&mut self, cells: &mut Vec<Cell>, style: &TextKind, index: usize) {
         let is_plain = cells.iter().all(|cell| cell.is_unstyled() && cell.width > 0);
         if is_plain && matches!(style, TextKind::Styled { .. }) {
-            // Every cell gets the same style, so it is enough to find out about one.
-            let sample = style.apply("x", index);
-            let mut parsed = Vec::with_capacity(1);
-            self.styles.parse(&sample, &mut parsed);
-            if let Some(sample) = parsed.first() {
-                for cell in cells {
-                    cell.style = sample.style;
-                }
-            }
+            let style = self.text_style(style);
+            cells.iter_mut().for_each(|cell| cell.style = style);
             return;
         }
         let mut text = String::new();

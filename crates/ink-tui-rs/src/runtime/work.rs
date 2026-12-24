@@ -3,8 +3,8 @@
 
 use std::rc::{Rc, Weak};
 
-use super::element::{Element, Kind};
-use super::fiber::{Fiber, FiberId, Tag, flags};
+use super::element::{Element, IntoElement, Kind};
+use super::fiber::{Fiber, FiberId, SharedList, Tag, flags};
 use super::hooks::{Hook, Rendering};
 use super::lanes::Lanes;
 use super::resource::{Suspended, Suspender};
@@ -211,7 +211,7 @@ impl Runtime {
         let element = next.state.downcast_ref::<Element>().cloned().unwrap_or_default();
         {
             let mut fibers = self.fibers.borrow_mut();
-            fibers[id].hooks = Rc::new(vec![Hook::State(next)]);
+            fibers[id].hooks = vec![Hook::State(next)].into();
             fibers[id].lanes = Lanes::NONE;
         }
         if is_unchanged {
@@ -260,14 +260,14 @@ impl Runtime {
         self.memoize(id);
         let (previous, is_strict) = {
             let fibers = self.fibers.borrow();
-            (current.map(|current| Rc::clone(&fibers[current].hooks)), fibers[id].is_strict)
+            (current.map(|current| fibers[current].hooks.clone()), fibers[id].is_strict)
         };
         let rendered = self.render_component(id, previous, is_strict, &|| component.render())?;
         if current.is_some() && !must_render && !rendered.did_change {
             // The updates cancelled out, so the children are still right.
             let mut fibers = self.fibers.borrow_mut();
             fibers[id].lanes = rendered.lanes;
-            let old = std::mem::replace(&mut fibers[id].hooks, Rc::new(rendered.hooks));
+            let old = std::mem::replace(&mut fibers[id].hooks, rendered.hooks.into());
             drop(fibers);
             drop(old);
             return Ok(self.skip(id, lanes));
@@ -280,8 +280,8 @@ impl Runtime {
             if is_strict && current.is_none() && cfg!(debug_assertions) {
                 fiber.flags |= flags::STRICT;
             }
-            fiber.contexts = Rc::new(rendered.contexts);
-            let old = std::mem::replace(&mut fiber.hooks, Rc::new(rendered.hooks));
+            fiber.contexts = rendered.contexts.into();
+            let old = std::mem::replace(&mut fiber.hooks, rendered.hooks.into());
             drop(fibers);
             drop(old);
         }
@@ -292,7 +292,7 @@ impl Runtime {
     fn render_component(
         &self,
         id: FiberId,
-        previous: Option<Rc<Vec<Hook>>>,
+        previous: Option<SharedList<Hook>>,
         is_strict: bool,
         render: &dyn Fn() -> Result<Element, Error>,
     ) -> Result<Rendered, Error> {
@@ -404,17 +404,15 @@ impl Runtime {
                 // A label takes the place of the content, as text of its own.
                 let label = aria_label(&props.aria.label).map(|label| {
                     let props = Rc::new(TextProps::default());
-                    Element::new(Kind::StyledText { props, children: Element::new(Kind::Text(label)) })
+                    Element::new(Kind::StyledText { props, children: label.into_element() })
                 });
                 (own, children, label)
             }
-            Kind::StyledText { props, children } => (
-                props.background_color,
-                children,
-                aria_label(&props.aria_label).map(|l| Element::new(Kind::Text(l))),
-            ),
+            Kind::StyledText { props, children } => {
+                (props.background_color, children, aria_label(&props.aria_label).map(|l| l.into_element()))
+            }
             Kind::Transform { label: text, children, .. } => {
-                (None, children, label(text).map(|label| Element::new(Kind::Text(label))))
+                (None, children, label(text).map(|label| label.into_element()))
             }
             _ => return Ok(None),
         };
@@ -641,7 +639,7 @@ impl Runtime {
         let root = self.work_root();
         let mut dom = root.dom.borrow_mut();
         let node = match element.node().map(|node| &node.kind) {
-            Some(Kind::Text(text)) => dom.create_raw_text(Rc::clone(text)),
+            Some(Kind::Text(text)) => dom.create_raw_text(text.clone()),
             Some(Kind::Box { props, .. }) => {
                 if props.node_ref.is_some() {
                     self.fibers.borrow_mut()[id].flags |= flags::REF;

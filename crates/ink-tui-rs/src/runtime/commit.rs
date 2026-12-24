@@ -6,7 +6,7 @@
 
 use std::rc::Rc;
 
-use super::element::Kind;
+use super::element::{Kind, Str};
 use super::fiber::{FiberId, Tag, flags};
 use super::hooks::{Effect, Hook, Phase};
 use super::lanes::Lanes;
@@ -89,23 +89,19 @@ impl Runtime {
         self.flush_sync_work();
     }
 
-    fn children(&self, id: FiberId) -> Vec<FiberId> {
-        let fibers = self.fibers.borrow();
-        let mut children = Vec::new();
-        let mut next = fibers[id].child;
+    fn for_children(&self, id: FiberId, mut visit: impl FnMut(FiberId)) {
+        let mut next = self.fibers.borrow()[id].child;
         while let Some(child) = next {
-            children.push(child);
-            next = fibers[child].sibling;
+            // Read first, because the visit may release the child.
+            next = self.fibers.borrow()[child].sibling;
+            visit(child);
         }
-        children
     }
 
     /// Visit the children, if there is any work of this kind below.
-    fn for_children_with(&self, id: FiberId, mask: u16, mut visit: impl FnMut(FiberId)) {
+    fn for_children_with(&self, id: FiberId, mask: u16, visit: impl FnMut(FiberId)) {
         if self.fibers.borrow()[id].subtree_flags & mask != 0 {
-            for child in self.children(id) {
-                visit(child);
-            }
+            self.for_children(id, visit);
         }
     }
 
@@ -113,7 +109,7 @@ impl Runtime {
         self.for_children_with(id, flags::EVENT, |child| self.commit_events(child));
         let (fiber_flags, hooks) = {
             let fibers = self.fibers.borrow();
-            (fibers[id].flags, Rc::clone(&fibers[id].hooks))
+            (fibers[id].flags, fibers[id].hooks.clone())
         };
         if fiber_flags & flags::EVENT != 0 {
             for hook in hooks.iter() {
@@ -179,7 +175,7 @@ impl Runtime {
         };
         let mut dom = commit.root.dom.borrow_mut();
         match element.node().map(|node| &node.kind) {
-            Some(Kind::Text(text)) => dom.set_text(node, Rc::clone(text)),
+            Some(Kind::Text(text)) => dom.set_text(node, text.clone()),
             Some(Kind::Box { props, .. }) => dom.update_box(node, Rc::clone(props)),
             Some(kind) => {
                 if let Some(props) = text_kind(kind, background, commit.root.is_screen_reader_enabled) {
@@ -256,34 +252,32 @@ impl Runtime {
         self.unmount_effects(id, Phase::Insertion, false);
         self.unmount_effects(id, Phase::Layout, false);
         self.detach_ref(id);
-        for child in self.children(id) {
-            self.unmount_subtree(child);
-        }
+        self.for_children(id, |child| self.unmount_subtree(child));
     }
 
     fn set_hidden(&self, commit: &Commit<'_>, id: FiberId, is_hidden: bool) {
-        for child in self.children(id) {
+        self.for_children(id, |child| {
             let (node, element) = {
                 let fibers = self.fibers.borrow();
                 (fibers[child].node, fibers[child].element.clone())
             };
             let Some(node) = node else {
                 self.set_hidden(commit, child, is_hidden);
-                continue;
+                return;
             };
             let mut dom = commit.root.dom.borrow_mut();
             match element.node().map(|node| &node.kind) {
                 Some(Kind::Text(text)) => {
-                    dom.set_text(node, if is_hidden { Rc::from("") } else { Rc::clone(text) });
+                    dom.set_text(node, if is_hidden { Str::Static("") } else { text.clone() });
                 }
                 _ => dom.set_hidden(node, is_hidden),
             }
-        }
+        });
     }
 
     /// Visit everything below a boundary's content, except what another boundary hides.
     fn for_visible_below(&self, id: FiberId, visit: &dyn Fn(FiberId)) {
-        for child in self.children(id) {
+        self.for_children(id, |child| {
             let is_hidden = {
                 let fibers = self.fibers.borrow();
                 fibers[child].tag == Tag::Offscreen && fibers[child].is_suspended
@@ -292,7 +286,7 @@ impl Runtime {
                 self.for_visible_below(child, visit);
                 visit(child);
             }
-        }
+        });
     }
 
     /// Render the content again once the data it waits for has arrived.
@@ -300,13 +294,13 @@ impl Runtime {
         let (suspenders, token) = {
             let mut fibers = self.fibers.borrow_mut();
             let fiber = &mut fibers[id];
-            (std::mem::take(&mut fiber.suspenders), Rc::downgrade(&fiber.token))
+            (std::mem::take(&mut fiber.suspenders), fiber.token.as_ref().map(Rc::downgrade))
         };
         for suspender in suspenders {
             let token = token.clone();
             suspender.on_ready(std::boxed::Box::new(move || {
                 // The token is gone when the boundary was unmounted.
-                if token.upgrade().is_some() {
+                if token.as_ref().is_some_and(|token| token.strong_count() > 0) {
                     runtime().retry(id);
                 }
             }));
@@ -397,7 +391,7 @@ impl Runtime {
     }
 
     fn for_effects(&self, id: FiberId, phase: Phase, only_due: bool, run: impl Fn(&Effect) -> Result) {
-        let hooks = Rc::clone(&self.fibers.borrow()[id].hooks);
+        let hooks = self.fibers.borrow()[id].hooks.clone();
         for hook in hooks.iter() {
             if let Hook::Effect(effect) = hook
                 && effect.phase == phase
@@ -475,9 +469,7 @@ impl Runtime {
 
     fn unmount_passive_subtree(&self, id: FiberId) {
         self.unmount_effects(id, Phase::Passive, false);
-        for child in self.children(id) {
-            self.unmount_passive_subtree(child);
-        }
+        self.for_children(id, |child| self.unmount_passive_subtree(child));
     }
 
     fn commit_passive_unmount(&self, id: FiberId) {
@@ -513,9 +505,7 @@ impl Runtime {
     }
 
     fn release_subtree(&self, id: FiberId) {
-        for child in self.children(id) {
-            self.release_subtree(child);
-        }
+        self.for_children(id, |child| self.release_subtree(child));
         let fiber = self.fibers.borrow_mut().remove(id);
         if let Some(fiber) = fiber {
             release_hooks(&fiber.hooks);

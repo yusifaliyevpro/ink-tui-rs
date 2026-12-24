@@ -32,7 +32,7 @@ fn node(node: &Node) -> TokenStream {
                 Lit::Float(number) => number.base10_digits().to_owned(),
                 _ => String::new(),
             };
-            quote_spanned!(literal.span()=> ::ink_tui::IntoElement::into_element(#text))
+            quote_spanned!(literal.span()=> ::ink_tui::__private::text(#text))
         }
         Node::Expr(expression) => {
             // Variables are only borrowed, so that they can be used again.

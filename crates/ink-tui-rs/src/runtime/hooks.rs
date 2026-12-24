@@ -4,7 +4,7 @@ use std::any::Any;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use super::fiber::{FiberId, flags};
+use super::fiber::{FiberId, SharedList, flags};
 use super::handle::{self, Handle, RawHandle};
 use super::lanes::Lanes;
 use super::{Runtime, runtime};
@@ -789,7 +789,7 @@ pub(crate) struct Rendering {
     /// Hooks of this render so far. A repeated pass starts from those of the pass before.
     pub hooks: Vec<Hook>,
     /// Hooks of the last committed render.
-    pub previous: Option<Rc<Vec<Hook>>>,
+    pub previous: Option<SharedList<Hook>>,
     pub contexts: Vec<usize>,
     pub is_rerender: bool,
     pub is_strict_rerender: bool,

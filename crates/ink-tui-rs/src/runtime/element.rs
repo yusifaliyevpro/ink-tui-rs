@@ -26,8 +26,63 @@ pub(crate) struct Node {
 /// Tells siblings apart when a list changes.
 pub(crate) type Key = Rc<str>;
 
+/// Text that is part of the program, or made while it runs.
+#[derive(Clone)]
+pub(crate) enum Str {
+    Static(&'static str),
+    Shared(Rc<str>),
+}
+
+impl std::ops::Deref for Str {
+    type Target = str;
+
+    fn deref(&self) -> &str {
+        match self {
+            Self::Static(text) => text,
+            Self::Shared(text) => text,
+        }
+    }
+}
+
+impl PartialEq for Str {
+    fn eq(&self, other: &Self) -> bool {
+        **self == **other
+    }
+}
+
+/// Children that a builder collects. Most elements have a single one, which needs no list.
+#[derive(Clone, Default)]
+pub(crate) enum ChildList {
+    #[default]
+    Empty,
+    One(Element),
+    Many(Vec<Element>),
+}
+
+impl ChildList {
+    pub fn push(&mut self, child: Element) {
+        *self = match std::mem::take(self) {
+            Self::Empty => Self::One(child),
+            Self::One(first) => Self::Many(vec![first, child]),
+            Self::Many(mut children) => {
+                children.push(child);
+                Self::Many(children)
+            }
+        };
+    }
+
+    /// One child stays as it is, like in JSX.
+    pub fn into_element(self) -> Element {
+        match self {
+            Self::Empty => Element::EMPTY,
+            Self::One(child) => child,
+            Self::Many(children) => Element::new(Kind::List(children)),
+        }
+    }
+}
+
 pub(crate) enum Kind {
-    Text(Rc<str>),
+    Text(Str),
     /// Children without a wrapper of their own, such as the items of a loop.
     List(Vec<Element>),
     Fragment(Element),
@@ -137,8 +192,8 @@ impl Element {
 
     /// Give the element an identity among its siblings.
     #[must_use]
-    pub fn with_key(self, key: impl ToString) -> Self {
-        let key = Some(Rc::from(key.to_string()));
+    pub fn with_key(self, key: impl fmt::Display) -> Self {
+        let key = Some(display_text(&key));
         match self.0 {
             None => Self::new(Kind::Fragment(Self::EMPTY)).with_key_rc(key),
             Some(_) => self.with_key_rc(key),
@@ -146,12 +201,13 @@ impl Element {
     }
 
     fn with_key_rc(self, key: Option<Key>) -> Self {
-        let Some(node) = self.0 else { return Self(None) };
-        match Rc::try_unwrap(node) {
-            Ok(node) => Self(Some(Rc::new(Node { key, ..node }))),
-            // Shared elements keep their identity inside a keyed fragment.
-            Err(node) => Self(Some(Rc::new(Node { key, kind: Kind::Fragment(Self(Some(node))) }))),
+        let Some(mut node) = self.0 else { return Self(None) };
+        if let Some(own) = Rc::get_mut(&mut node) {
+            own.key = key;
+            return Self(Some(node));
         }
+        // Shared elements keep their identity inside a keyed fragment.
+        Self(Some(Rc::new(Node { key, kind: Kind::Fragment(Self(Some(node))) })))
     }
 
     pub fn is_empty(&self) -> bool {
@@ -194,7 +250,7 @@ impl fmt::Debug for Element {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let Some(node) = &self.0 else { return f.write_str("Empty") };
         match &node.kind {
-            Kind::Text(text) => write!(f, "{text:?}"),
+            Kind::Text(text) => write!(f, "{:?}", &**text),
             Kind::List(items) => f.debug_list().entries(items).finish(),
             Kind::Fragment(children) => f.debug_tuple("Fragment").field(children).finish(),
             Kind::Component(_) => f.write_str("Component"),
@@ -276,13 +332,13 @@ impl<T: IntoElement, const N: usize> IntoElement for [T; N] {
 
 impl IntoElement for Rc<str> {
     fn into_element(self) -> Element {
-        Element::new(Kind::Text(self))
+        Element::new(Kind::Text(Str::Shared(self)))
     }
 }
 
 impl IntoElement for &str {
     fn into_element(self) -> Element {
-        Element::new(Kind::Text(Rc::from(self)))
+        Element::new(Kind::Text(Str::Shared(Rc::from(self))))
     }
 }
 
@@ -302,11 +358,34 @@ impl IntoElement for Cow<'_, str> {
     }
 }
 
+/// Room for the text of nearly every number and key, to do without a `String` in between.
+struct ShortText {
+    bytes: [u8; 40],
+    length: usize,
+}
+
+impl fmt::Write for ShortText {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        let end = self.length + text.len();
+        self.bytes.get_mut(self.length..end).ok_or(fmt::Error)?.copy_from_slice(text.as_bytes());
+        self.length = end;
+        Ok(())
+    }
+}
+
+fn display_text(value: &dyn fmt::Display) -> Rc<str> {
+    let mut text = ShortText { bytes: [0; 40], length: 0 };
+    match fmt::write(&mut text, format_args!("{value}")) {
+        Ok(()) => Rc::from(std::str::from_utf8(&text.bytes[..text.length]).unwrap_or_default()),
+        Err(_) => Rc::from(value.to_string()),
+    }
+}
+
 macro_rules! display_elements {
     ($($type:ty),+) => {$(
         impl IntoElement for $type {
             fn into_element(self) -> Element {
-                self.to_string().into_element()
+                display_text(&self).into_element()
             }
         }
     )+};

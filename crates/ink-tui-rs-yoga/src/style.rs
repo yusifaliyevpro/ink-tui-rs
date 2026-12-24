@@ -222,35 +222,30 @@ impl FlexDirection {
     }
 }
 
-/// One length per [`Edge`].
-#[derive(Clone, Copy, PartialEq, Debug, Default)]
-pub struct Edges {
-    lengths: [Length; 9],
-    /// Whether any of them was ever set. Most boxes have none, and they are looked up all the time.
-    is_used: bool,
-}
+/// One length per [`Edge`]. Most boxes have none, and are smaller and faster to look up that way.
+#[derive(Clone, PartialEq, Debug, Default)]
+pub struct Edges(Option<Box<[Length; 9]>>);
 
 impl Edges {
     pub fn get(&self, edge: Edge) -> Length {
-        self.lengths[edge as usize]
+        self.0.as_ref().map_or(Length::Undefined, |lengths| lengths[edge as usize])
     }
 
     pub(crate) fn set(&mut self, edge: Edge, value: Length) {
-        self.lengths[edge as usize] = value;
-        self.is_used |= value.is_defined();
+        if value.is_defined() || self.0.is_some() {
+            self.0.get_or_insert_default()[edge as usize] = value;
+        }
     }
 
     /// The most specific length that applies to a physical edge.
     pub(crate) fn resolve(&self, edge: PhysicalEdge, direction: Direction) -> Length {
-        if !self.is_used {
-            return Length::Undefined;
-        }
+        let Some(lengths) = &self.0 else { return Length::Undefined };
         let first_defined = |edges: [Edge; 3]| {
             edges
                 .into_iter()
-                .map(|edge| self.get(edge))
+                .map(|edge| lengths[edge as usize])
                 .find(|length| length.is_defined())
-                .unwrap_or_else(|| self.get(Edge::All))
+                .unwrap_or(lengths[Edge::All as usize])
         };
         // `Start` and `End` depend on the direction and only apply once it is known.
         let (at_start, at_end) = match direction {
@@ -267,7 +262,7 @@ impl Edges {
     }
 
     fn any_defined(&self, edges: &[Edge]) -> bool {
-        self.is_used && edges.iter().any(|&edge| self.get(edge).is_defined())
+        self.0.is_some() && edges.iter().any(|&edge| self.get(edge).is_defined())
     }
 }
 
@@ -349,6 +344,9 @@ impl Style {
 
     /// Total margin along an axis, which is the same for every direction.
     pub(crate) fn margin_along(&self, axis: FlexDirection, width: f32) -> f32 {
+        if self.margin.0.is_none() {
+            return 0.0;
+        }
         self.margin_at(axis.inline_start(Direction::Ltr), Direction::Ltr, width)
             + self.margin_at(axis.inline_end(Direction::Ltr), Direction::Ltr, width)
     }
@@ -393,6 +391,9 @@ impl Style {
         direction: Direction,
         width: f32,
     ) -> f32 {
+        if self.padding.0.is_none() && self.border.0.is_none() {
+            return 0.0;
+        }
         self.padding_and_border_at(axis.inline_start(direction), direction, width)
             + self.padding_and_border_at(axis.inline_end(direction), direction, width)
     }

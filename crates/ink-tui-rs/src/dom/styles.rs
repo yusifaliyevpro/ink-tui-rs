@@ -144,14 +144,15 @@ pub fn apply_box(tree: &mut Tree, id: NodeId, style: &BoxStyle) {
         },
     );
 
-    let border_width = if style.border_style.is_some() { 1.0 } else { 0.0 };
+    // Unset instead of zero, because edges that aren't set cost nothing.
+    let border_width = if style.border_style.is_some() { 1.0 } else { f32::NAN };
     for (edge, is_shown) in [
         (Edge::Top, style.border_top),
         (Edge::Bottom, style.border_bottom),
         (Edge::Left, style.border_left),
         (Edge::Right, style.border_right),
     ] {
-        tree.set_border(id, edge, if is_shown == Some(false) { 0.0 } else { border_width });
+        tree.set_border(id, edge, if is_shown == Some(false) { f32::NAN } else { border_width });
     }
 
     tree.set_gap(id, Gutter::All, points(style.gap));

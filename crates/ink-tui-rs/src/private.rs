@@ -5,6 +5,7 @@ pub use crate::app::console::{Console, print};
 /// For the tests ported from Ink, some of which call internal functions.
 pub mod internals {
     pub use crate::app::should_synchronize;
+    pub use crate::dom::render::check_frames;
     pub use crate::input::keypress::{Keypress, parse_keypress};
     pub use crate::input::kitty::resolve_flags;
     pub use crate::input::parser::{InputEvent, InputParser, is_complete_control_sequence};
@@ -16,7 +17,12 @@ pub mod internals {
 }
 
 pub use crate::runtime::use_optional_callback_prop;
-use crate::runtime::{Callback, CallbackFn, CallbackProp, Element};
+use crate::runtime::{Callback, CallbackFn, CallbackProp, Element, Kind, Str};
+
+/// Text that stands in the source code.
+pub fn text(text: &'static str) -> Element {
+    Element::new(Kind::Text(Str::Static(text)))
+}
 
 pub fn children(children: Vec<Element>) -> Element {
     Element::from_children(children)

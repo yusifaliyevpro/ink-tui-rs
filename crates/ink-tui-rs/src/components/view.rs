@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use crate::dom::DomElement;
-use crate::runtime::{Element, IntoElement, Kind, Ref};
+use crate::runtime::{ChildList, Element, IntoElement, Kind, Ref};
 use crate::style::{BoxStyle, IntoProp};
 
 /// The basic building block of layouts, like `<div style="display: flex">` in the browser.
@@ -23,7 +23,7 @@ use crate::style::{BoxStyle, IntoProp};
 #[must_use]
 pub struct Box {
     pub(crate) props: BoxProps,
-    children: Vec<Element>,
+    children: ChildList,
 }
 
 #[derive(Clone, PartialEq, Default)]
@@ -167,16 +167,13 @@ impl Box {
 /// For styles that are put together separately, in place of spreading props.
 impl From<BoxStyle> for Box {
     fn from(style: BoxStyle) -> Self {
-        Self { props: BoxProps { style, ..BoxProps::default() }, children: Vec::new() }
+        Self { props: BoxProps { style, ..BoxProps::default() }, children: ChildList::default() }
     }
 }
 
 impl IntoElement for Box {
     fn into_element(self) -> Element {
-        Element::new(Kind::Box {
-            props: Rc::new(self.props),
-            children: Element::from_children(self.children),
-        })
+        Element::new(Kind::Box { props: Rc::new(self.props), children: self.children.into_element() })
     }
 }
 

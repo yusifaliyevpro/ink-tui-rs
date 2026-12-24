@@ -27,8 +27,8 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 pub use context::{Context, create_context, use_context};
+pub(crate) use element::{ChildList, ErrorBoundaryProps, Kind, Str};
 pub use element::{Children, Component, Element, IntoElement, IntoRender};
-pub(crate) use element::{ErrorBoundaryProps, Kind};
 pub use hooks::{
     Callback, CallbackFn, CallbackProp, Dispatch, EveryRender, IntoCleanup, Ref, SetState, StartTransition,
     start_transition, use_callback, use_callback_prop, use_deferred_value, use_effect, use_effect_event,
@@ -131,7 +131,7 @@ impl Runtime {
             |a, b| matches!((a.downcast_ref(), b.downcast_ref()), (Some(a), Some(b)) if Element::ptr_eq(a, b)),
         );
         let state = Rc::clone(&hook.queue);
-        self.fibers.borrow_mut()[id].hooks = Rc::new(vec![hooks::Hook::State(hook)]);
+        self.fibers.borrow_mut()[id].hooks = vec![hooks::Hook::State(hook)].into();
         let root = Rc::new(Root {
             dom,
             current: Cell::new(id),

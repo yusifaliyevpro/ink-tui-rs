@@ -88,6 +88,35 @@ impl Tag {
     }
 }
 
+/// A list that both fibers of a node share. Most nodes have none, and then it takes no memory.
+pub(crate) struct SharedList<T>(Option<Rc<Vec<T>>>);
+
+impl<T> Clone for SharedList<T> {
+    fn clone(&self) -> Self {
+        Self(self.0.clone())
+    }
+}
+
+impl<T> Default for SharedList<T> {
+    fn default() -> Self {
+        Self(None)
+    }
+}
+
+impl<T> From<Vec<T>> for SharedList<T> {
+    fn from(items: Vec<T>) -> Self {
+        Self((!items.is_empty()).then(|| Rc::new(items)))
+    }
+}
+
+impl<T> std::ops::Deref for SharedList<T> {
+    type Target = [T];
+
+    fn deref(&self) -> &[T] {
+        self.0.as_ref().map_or(&[], |items| items.as_slice())
+    }
+}
+
 pub(crate) struct Fiber {
     pub tag: Tag,
     pub key: Option<Key>,
@@ -109,9 +138,9 @@ pub(crate) struct Fiber {
     pub lanes: Lanes,
     pub child_lanes: Lanes,
 
-    pub hooks: Rc<Vec<Hook>>,
+    pub hooks: SharedList<Hook>,
     /// Contexts this component read, by address.
-    pub contexts: Rc<Vec<usize>>,
+    pub contexts: SharedList<usize>,
     pub context_changed: bool,
 
     pub node: Option<NodeId>,
@@ -127,14 +156,15 @@ pub(crate) struct Fiber {
     /// The boundary's own error handler was told about the error.
     pub has_reported_error: bool,
     pub is_strict: bool,
-    /// Lives as long as the component, for callbacks that may come too late.
-    pub token: Rc<()>,
+    /// Lives as long as a suspense boundary, for callbacks that may come too late.
+    pub token: Option<Rc<()>>,
 }
 
 impl Fiber {
     pub fn new(element: Element, key: Option<Key>, lanes: Lanes) -> Self {
+        let tag = Tag::of(&element);
         Self {
-            tag: Tag::of(&element),
+            tag,
             key,
             element,
             memoized: Element::EMPTY,
@@ -148,8 +178,8 @@ impl Fiber {
             deletions: Vec::new(),
             lanes,
             child_lanes: Lanes::NONE,
-            hooks: Rc::default(),
-            contexts: Rc::default(),
+            hooks: SharedList::default(),
+            contexts: SharedList::default(),
             context_changed: false,
             node: None,
             background: Color::Unset,
@@ -158,7 +188,7 @@ impl Fiber {
             error: None,
             has_reported_error: false,
             is_strict: false,
-            token: Rc::default(),
+            token: (tag == Tag::Suspense).then(Rc::default),
         }
     }
 }
@@ -177,6 +207,15 @@ impl Fibers {
         }
         self.slots.push(Some(fiber));
         FiberId(self.slots.len() as u32 - 1)
+    }
+
+    /// Two different fibers at once, the second one to change it.
+    pub fn pair(&mut self, first: FiberId, second: FiberId) -> (&Fiber, &mut Fiber) {
+        let slots = self.slots.get_disjoint_mut([first.0 as usize, second.0 as usize]);
+        match slots {
+            Ok([Some(first), Some(second)]) => (first, second),
+            _ => panic!("the fibers are in use and different"),
+        }
     }
 
     pub fn remove(&mut self, id: FiberId) -> Option<Fiber> {

@@ -14,9 +14,11 @@ use ink_tui_yoga as yoga;
 pub(crate) use host::{Host, after_commit};
 pub use measure::{BoxMetrics, DomElement, ElementMetrics, measure_element};
 
+use self::render::Drawn;
 use crate::components::{BoxProps, TextProps, TransformFn};
 use crate::error::Error;
-use crate::text::color::Color;
+use crate::runtime::Str;
+use crate::text::color::{Color, ColorLevel};
 use crate::text::wrap_text::measure_text;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -37,7 +39,7 @@ pub(crate) enum NodeKind {
         is_nested: bool,
     },
     /// A piece of plain text.
-    Raw(Rc<str>),
+    Raw(Str),
 }
 
 #[derive(Clone, PartialEq)]
@@ -53,8 +55,10 @@ pub(crate) struct Node {
     pub layout: Option<yoga::NodeId>,
     /// Hidden by a suspended boundary, on top of its own `display`.
     pub is_hidden: bool,
-    /// Text content with nested styles applied, kept until something inside changes.
-    squashed: RefCell<Option<Rc<str>>>,
+    /// Text content with nested styles applied, kept until something inside or the color level changes.
+    squashed: RefCell<Option<(ColorLevel, Rc<str>)>>,
+    /// Text the way it was drawn last, for as long as it stays the same.
+    drawn: RefCell<Option<Drawn>>,
     generation: u32,
 }
 
@@ -67,6 +71,7 @@ impl Node {
             layout: None,
             is_hidden: false,
             squashed: RefCell::new(None),
+            drawn: RefCell::new(None),
             generation,
         }
     }
@@ -86,6 +91,8 @@ pub(crate) struct Dom {
     nodes: Vec<Node>,
     free: Vec<u32>,
     tree: yoga::Tree,
+    /// The text node that each node of the layout belongs to.
+    text_nodes: Vec<u32>,
     pub root: NodeId,
     /// The committed `Static` element, if there is one.
     pub static_node: Option<NodeId>,
@@ -106,6 +113,7 @@ impl Dom {
             nodes: vec![node],
             free: Vec::new(),
             tree,
+            text_nodes: Vec::new(),
             root,
             static_node: None,
             previous_static_node: None,
@@ -166,12 +174,16 @@ impl Dom {
             let layout = self.tree.new_node();
             styles::apply_text(&mut self.tree, layout);
             self.tree.set_measured(layout, true);
+            if self.text_nodes.len() <= layout.index() {
+                self.text_nodes.resize(layout.index() + 1, 0);
+            }
+            self.text_nodes[layout.index()] = id.index;
             self.node_mut(id).layout = Some(layout);
         }
         id
     }
 
-    pub fn create_raw_text(&mut self, text: Rc<str>) -> NodeId {
+    pub fn create_raw_text(&mut self, text: Str) -> NodeId {
         self.insert(NodeKind::Raw(text))
     }
 
@@ -199,12 +211,13 @@ impl Dom {
         // The style of nested text is part of what the text around it measures.
         let is_dirty = *is_nested || old.wrap() != props.wrap();
         *old = props;
+        *self.node_mut(id).drawn.get_mut() = None;
         if is_dirty {
             self.mark_text_dirty(id);
         }
     }
 
-    pub fn set_text(&mut self, id: NodeId, text: Rc<str>) {
+    pub fn set_text(&mut self, id: NodeId, text: Str) {
         self.node_mut(id).kind = NodeKind::Raw(text);
         self.mark_text_dirty(id);
     }
@@ -308,23 +321,14 @@ impl Dom {
         self.tree.set_dimension(root, yoga::Dimension::Width, yoga::Length::points(width as f32));
         // The tree is taken out so that measuring can read the text nodes meanwhile.
         let mut tree = std::mem::take(&mut self.tree);
-        let mut measured = Vec::new();
-        for (index, node) in self.nodes.iter().enumerate() {
-            if let (Some(layout), true) = (node.layout, node.is_text()) {
-                measured.push((layout, index));
-            }
-        }
-        measured.sort_unstable_by_key(|(layout, _)| *layout);
         tree.calculate_layout(
             root,
             f32::NAN,
             f32::NAN,
             yoga::Direction::Ltr,
             &mut |layout, width, mode, _, _| {
-                let Ok(found) = measured.binary_search_by_key(&layout, |(layout, _)| *layout) else {
-                    return yoga::Size::default();
-                };
-                self.measure_text_node(&self.nodes[measured[found].1], width, mode)
+                let node = self.text_nodes[layout.index()];
+                self.measure_text_node(&self.nodes[node as usize], width, mode)
             },
         );
         self.tree = tree;
