@@ -4,7 +4,7 @@ members = ["crates/*"]
 exclude = ["bench"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT"
@@ -12,7 +12,7 @@ authors = ["Yusif Aliyev"]
 repository = "https://github.com/yusifaliyevpro/ink-tui-rs"
 
 [workspace.dependencies]
-ink-tui-rs-macros = { path = "crates/ink-tui-rs-macros", version = "0.1.0" }
+ink-tui-rs-macros = { path = "crates/ink-tui-rs-macros", version = "0.1.1" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
