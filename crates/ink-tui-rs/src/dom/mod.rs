@@ -44,7 +44,7 @@ pub(crate) enum NodeKind {
 
 #[derive(Clone, PartialEq)]
 pub(crate) enum TextKind {
-    Styled { props: Rc<TextProps>, background: Color },
+    Styled { props: TextProps, background: Color },
     Transform(Option<TransformFn>),
 }
 
@@ -58,7 +58,7 @@ pub(crate) struct Node {
     /// Text content with nested styles applied, kept until something inside or the color level changes.
     squashed: RefCell<Option<(ColorLevel, Rc<str>)>>,
     /// Text the way it was drawn last, for as long as it stays the same.
-    drawn: RefCell<Option<Drawn>>,
+    drawn: RefCell<Option<std::boxed::Box<Drawn>>>,
     generation: u32,
 }
 

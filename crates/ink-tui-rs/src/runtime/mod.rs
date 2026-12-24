@@ -9,6 +9,7 @@
 //! borrowed while a component, effect, updater or `Drop` implementation of a user type runs.
 
 mod commit;
+mod constant;
 mod context;
 mod element;
 mod fiber;
@@ -26,9 +27,10 @@ use std::any::Any;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
+pub use constant::Constant;
 pub use context::{Context, create_context, use_context};
-pub(crate) use element::{ChildList, ErrorBoundaryProps, Kind, Str};
 pub use element::{Children, Component, Element, IntoElement, IntoRender};
+pub(crate) use element::{ErrorBoundaryProps, Kind, List, Str};
 pub use hooks::{
     Callback, CallbackFn, CallbackProp, Dispatch, EveryRender, IntoCleanup, Ref, SetState, StartTransition,
     start_transition, use_callback, use_callback_prop, use_deferred_value, use_effect, use_effect_event,
@@ -81,6 +83,10 @@ pub(crate) struct Runtime {
     rendering: RefCell<Vec<Rendering>>,
     /// The render in progress, which may be paused.
     work: RefCell<Option<schedule::Work>>,
+    /// What is read for every fiber: where the render goes on, what it renders and for whom.
+    next_unit: Cell<Option<FiberId>>,
+    work_lanes: Cell<Lanes>,
+    is_screen_reader: Cell<bool>,
     is_rendering: Cell<bool>,
     is_committing: Cell<bool>,
     priority: Cell<Option<Lanes>>,
@@ -121,7 +127,7 @@ impl Runtime {
         is_screen_reader_enabled: bool,
         events: RootEvents,
     ) -> Rc<Root> {
-        let mut fiber = Fiber::new(Element::new(Kind::Root), None, Lanes::NONE);
+        let mut fiber = Fiber::new(Element::new(Kind::Root), Lanes::NONE);
         fiber.node = Some(dom.borrow().root);
         let id = self.fibers.borrow_mut().insert(fiber);
         // The root is like a component whose state is what it renders.
@@ -358,7 +364,7 @@ impl Runtime {
     }
 
     fn render_lanes(&self) -> Lanes {
-        self.work.borrow().as_ref().map_or(Lanes::NONE, |work| work.lanes)
+        self.work_lanes.get()
     }
 
     fn is_rendering_urgently(&self) -> bool {

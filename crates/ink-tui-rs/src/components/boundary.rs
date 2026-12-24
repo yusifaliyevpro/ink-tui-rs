@@ -1,5 +1,5 @@
 use crate::error::Error;
-use crate::runtime::{ChildList, Element, ErrorBoundaryProps, IntoElement, Kind};
+use crate::runtime::{Element, ErrorBoundaryProps, IntoElement, Kind, List};
 use std::rc::Rc;
 
 /// Shows a fallback while something inside waits for a [`Resource`](crate::Resource).
@@ -24,7 +24,7 @@ use std::rc::Rc;
 #[must_use]
 pub struct Suspense {
     fallback: Element,
-    children: ChildList,
+    children: List,
 }
 
 impl Suspense {
@@ -56,13 +56,13 @@ impl IntoElement for Suspense {
 #[must_use]
 pub struct ErrorBoundary {
     props: ErrorBoundaryProps,
-    children: ChildList,
+    children: List,
 }
 
 impl Default for ErrorBoundary {
     fn default() -> Self {
         let props = ErrorBoundaryProps { fallback: std::boxed::Box::new(|_| Element::EMPTY), on_error: None };
-        Self { props, children: ChildList::default() }
+        Self { props, children: List::default() }
     }
 }
 
@@ -101,7 +101,7 @@ impl IntoElement for ErrorBoundary {
 #[derive(Clone, Default)]
 #[must_use]
 pub struct StrictMode {
-    children: ChildList,
+    children: List,
 }
 
 impl StrictMode {
@@ -125,7 +125,7 @@ impl IntoElement for StrictMode {
 #[derive(Clone, Default)]
 #[must_use]
 pub struct Fragment {
-    children: ChildList,
+    children: List,
 }
 
 impl Fragment {

@@ -1,5 +1,7 @@
 //! Turns the syntax tree of `jsx!` into builder calls.
 
+use std::cell::Cell;
+
 use proc_macro2::{Ident, Span, TokenStream};
 use quote::{format_ident, quote, quote_spanned};
 use syn::spanned::Spanned;
@@ -15,9 +17,61 @@ pub fn root(root: &Root) -> TokenStream {
     node(&root.0)
 }
 
+thread_local! {
+    static IN_CONSTANT: Cell<bool> = const { Cell::new(false) };
+}
+
 /// An expression of type `Element`. Errors take the place of the part they are about, so that one
 /// mistake doesn't hide the others.
 fn node(node: &Node) -> TokenStream {
+    // Everything inside of a constant is constant too, so only the outermost one is kept.
+    if !IN_CONSTANT.get() && !matches!(node, Node::Empty) && is_constant(node) {
+        IN_CONSTANT.set(true);
+        let element = expand_node(node);
+        IN_CONSTANT.set(false);
+        return quote! {{
+            static __ELEMENT: ::ink_tui::__private::Constant = ::ink_tui::__private::Constant::new();
+            __ELEMENT.get(|| #element)
+        }};
+    }
+    expand_node(node)
+}
+
+/// Whether a node is the same every time. It is only created once then, and rendering skips it like
+/// any other element that didn't change.
+fn is_constant(node: &Node) -> bool {
+    match node {
+        Node::Text(_) => true,
+        Node::Fragment(nodes) => nodes.iter().all(is_constant),
+        Node::Element(element) => {
+            let is_builtin = element.name.get_ident().is_some_and(|name| {
+                matches!(&*name.to_string(), "Box" | "Text" | "Newline" | "Spacer" | "Fragment")
+            });
+            let is_constant_value = |value: &Value| match value {
+                Value::Flag | Value::Literal(_) => true,
+                Value::Expr(expression) => is_literal(expression),
+                Value::Node(_) | Value::Object(_) => false,
+            };
+            is_builtin
+                && element.attributes.iter().all(|attribute| is_constant_value(&attribute.value))
+                && element.children.iter().all(is_constant)
+        }
+        Node::Empty => true,
+        Node::Expr(_) | Node::If(_) | Node::Match(_) | Node::For(_) => false,
+    }
+}
+
+/// `1`, `-1` or `"text"`.
+fn is_literal(expression: &Expr) -> bool {
+    match expression {
+        Expr::Lit(_) => true,
+        Expr::Unary(unary) => matches!(unary.op, syn::UnOp::Neg(_)) && is_literal(&unary.expr),
+        Expr::Group(group) => is_literal(&group.expr),
+        _ => false,
+    }
+}
+
+fn expand_node(node: &Node) -> TokenStream {
     match node {
         Node::Element(element) => expand_element(element).unwrap_or_else(Error::into_compile_error),
         Node::Fragment(nodes) => {
@@ -56,9 +110,9 @@ fn node(node: &Node) -> TokenStream {
             let Block { statements, nodes } = body;
             let item = children(nodes);
             quote! {{
-                let mut __items = ::std::vec::Vec::new();
                 #[allow(clippy::clone_on_copy)]
-                let __source = #items;
+                let __source = ::core::iter::IntoIterator::into_iter(#items);
+                let mut __items = ::ink_tui::__private::list_for(&__source);
                 for #pattern in __source {
                     #(#statements)*
                     __items.push(#item);
@@ -93,7 +147,7 @@ fn children(nodes: &[Node]) -> TokenStream {
     match &nodes[..] {
         [] => quote!(::ink_tui::Element::EMPTY),
         [node] => node.clone(),
-        nodes => quote!(::ink_tui::__private::children(::std::vec![#(#nodes),*])),
+        nodes => quote!(::ink_tui::__private::children([#(#nodes),*])),
     }
 }
 

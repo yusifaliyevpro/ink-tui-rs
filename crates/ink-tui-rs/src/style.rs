@@ -200,7 +200,7 @@ pub struct BorderChars {
     pub left: &'static str,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum BorderStyle {
     Single,
     Double,
@@ -210,11 +210,11 @@ pub enum BorderStyle {
     DoubleSingle,
     Classic,
     Arrow,
-    Custom(BorderChars),
+    Custom(Rc<BorderChars>),
 }
 
 into_prop!(BorderStyle: BorderStyle => |value| value);
-into_prop!(BorderStyle: BorderChars => BorderStyle::Custom);
+into_prop!(BorderStyle: BorderChars => |chars| BorderStyle::Custom(Rc::new(chars)));
 
 /// Unknown names draw no border.
 impl IntoProp<BorderStyle> for &str {
@@ -238,7 +238,7 @@ impl BorderStyle {
         })
     }
 
-    pub fn chars(self) -> BorderChars {
+    pub fn chars(&self) -> BorderChars {
         // Clockwise from the top left corner.
         let [top_left, top, top_right, right, bottom_right, bottom, bottom_left, left] = match self {
             Self::Single => ["┌", "─", "┐", "│", "┘", "─", "└", "│"],
@@ -249,7 +249,7 @@ impl BorderStyle {
             Self::DoubleSingle => ["╒", "═", "╕", "│", "╛", "═", "╘", "│"],
             Self::Classic => ["+", "-", "+", "|", "+", "-", "+", "|"],
             Self::Arrow => ["↘", "↓", "↙", "←", "↖", "↑", "↗", "→"],
-            Self::Custom(chars) => return chars,
+            Self::Custom(chars) => return **chars,
         };
         BorderChars { top_left, top, top_right, right, bottom_right, bottom, bottom_left, left }
     }
@@ -278,7 +278,7 @@ macro_rules! box_style {
             $($(#[$meta])*
             #[must_use]
             pub fn $name(mut self, value: impl IntoProp<$type>) -> Self {
-                self.props.style.$name = value.into_prop();
+                self.props().style.$name = value.into_prop();
                 self
             })+
         }

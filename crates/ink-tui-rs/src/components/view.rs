@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use crate::dom::DomElement;
-use crate::runtime::{ChildList, Element, IntoElement, Kind, Ref};
+use crate::runtime::{Element, IntoElement, Kind, List, Ref};
 use crate::style::{BoxStyle, IntoProp};
 
 /// The basic building block of layouts, like `<div style="display: flex">` in the browser.
@@ -22,8 +22,9 @@ use crate::style::{BoxStyle, IntoProp};
 #[derive(Clone, Default)]
 #[must_use]
 pub struct Box {
-    pub(crate) props: BoxProps,
-    children: ChildList,
+    /// Shared from the start, so that this large struct never has to be moved.
+    props: Rc<BoxProps>,
+    children: List,
 }
 
 #[derive(Clone, PartialEq, Default)]
@@ -124,8 +125,12 @@ impl Box {
         Self::default()
     }
 
+    pub(crate) fn props(&mut self) -> &mut BoxProps {
+        Rc::make_mut(&mut self.props)
+    }
+
     pub(crate) fn into_static(mut self) -> Self {
-        self.props.is_static = true;
+        self.props().is_static = true;
         self
     }
 
@@ -137,29 +142,29 @@ impl Box {
     /// Store the rendered element in a ref, for [`measure_element`](crate::measure_element) and
     /// [`use_box_metrics`](crate::use_box_metrics).
     pub fn node_ref(mut self, node_ref: impl Into<Option<Ref<Option<DomElement>>>>) -> Self {
-        self.props.node_ref = node_ref.into();
+        self.props().node_ref = node_ref.into();
         self
     }
 
     /// Text that screen readers get instead of the content.
     pub fn aria_label(mut self, label: impl IntoProp<Rc<str>>) -> Self {
-        self.props.aria.label = label.into_prop();
+        self.props().aria.label = label.into_prop();
         self
     }
 
     /// Hide the element from screen readers.
     pub fn aria_hidden(mut self, is_hidden: impl IntoProp<bool>) -> Self {
-        self.props.aria.is_hidden = is_hidden.into_prop().unwrap_or(false);
+        self.props().aria.is_hidden = is_hidden.into_prop().unwrap_or(false);
         self
     }
 
     pub fn aria_role(mut self, role: impl IntoProp<AriaRole>) -> Self {
-        self.props.aria.role = role.into_prop();
+        self.props().aria.role = role.into_prop();
         self
     }
 
     pub fn aria_state(mut self, state: AriaState) -> Self {
-        self.props.aria.state = state;
+        self.props().aria.state = state;
         self
     }
 }
@@ -167,13 +172,13 @@ impl Box {
 /// For styles that are put together separately, in place of spreading props.
 impl From<BoxStyle> for Box {
     fn from(style: BoxStyle) -> Self {
-        Self { props: BoxProps { style, ..BoxProps::default() }, children: ChildList::default() }
+        Self { props: Rc::new(BoxProps { style, ..BoxProps::default() }), children: List::default() }
     }
 }
 
 impl IntoElement for Box {
     fn into_element(self) -> Element {
-        Element::new(Kind::Box { props: Rc::new(self.props), children: self.children.into_element() })
+        Element::new(Kind::Box { props: self.props, children: self.children.into_element() })
     }
 }
 

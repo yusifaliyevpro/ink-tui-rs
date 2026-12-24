@@ -11,7 +11,7 @@ use super::fiber::{FiberId, Tag, flags};
 use super::hooks::{Effect, Hook, Phase};
 use super::lanes::Lanes;
 use super::work::{release_hooks, text_kind};
-use super::{Root, Runtime, defer, runtime};
+use super::{Root, Runtime, constant, defer, runtime};
 use crate::dom::{DomElement, NodeId};
 use crate::error::{Error, Result};
 
@@ -37,7 +37,7 @@ struct Commit<'a> {
 
 impl Runtime {
     pub(super) fn commit(&self, root: &Rc<Root>, lanes: Lanes) {
-        let Some(work) = self.work.borrow_mut().take() else { return };
+        let Some(work) = self.take_work() else { return };
         let tree = work.tree;
         let (remaining, all_flags) = {
             let fibers = self.fibers.borrow();
@@ -59,7 +59,7 @@ impl Runtime {
             if all_flags & flags::EVENT != 0 {
                 self.commit_events(tree);
             }
-            if all_flags & flags::MUTATION != 0 {
+            if constant::take_was_used() || all_flags & flags::MUTATION != 0 {
                 self.commit_mutation(&mut commit, tree);
                 root.current.set(tree);
                 (root.events.on_commit)();
@@ -124,7 +124,7 @@ impl Runtime {
 
     fn commit_mutation(&self, commit: &mut Commit<'_>, id: FiberId) {
         let deletions = std::mem::take(&mut self.fibers.borrow_mut()[id].deletions);
-        for child in deletions {
+        for child in deletions.into_iter().flat_map(|deletions| *deletions) {
             self.commit_deletion(commit, child);
         }
         self.for_children_with(id, flags::MUTATION, |child| self.commit_mutation(commit, child));
@@ -293,14 +293,14 @@ impl Runtime {
     fn attach_retry(&self, id: FiberId) {
         let (suspenders, token) = {
             let mut fibers = self.fibers.borrow_mut();
-            let fiber = &mut fibers[id];
-            (std::mem::take(&mut fiber.suspenders), fiber.token.as_ref().map(Rc::downgrade))
+            let fiber = fibers[id].boundary_mut();
+            (std::mem::take(&mut fiber.suspenders), Rc::downgrade(&fiber.token))
         };
         for suspender in suspenders {
             let token = token.clone();
             suspender.on_ready(std::boxed::Box::new(move || {
                 // The token is gone when the boundary was unmounted.
-                if token.as_ref().is_some_and(|token| token.strong_count() > 0) {
+                if token.strong_count() > 0 {
                     runtime().retry(id);
                 }
             }));
@@ -345,8 +345,10 @@ impl Runtime {
     fn report_to_boundary(&self, id: FiberId) {
         let (element, error) = {
             let mut fibers = self.fibers.borrow_mut();
-            fibers[id].has_reported_error = true;
-            (fibers[id].element.clone(), fibers[id].error.clone())
+            let boundary = fibers[id].boundary_mut();
+            boundary.has_reported_error = true;
+            let error = boundary.error.clone();
+            (fibers[id].element.clone(), error)
         };
         if let (Some(Kind::ErrorBoundary { boundary, .. }), Some(error)) =
             (element.node().map(|node| &node.kind), error)
@@ -415,10 +417,10 @@ impl Runtime {
         let mut next = self.fibers.borrow()[source].parent;
         while let Some(id) = next {
             let mut fibers = self.fibers.borrow_mut();
-            if fibers[id].tag == Tag::ErrorBoundary && fibers[id].error.is_none() {
+            if fibers[id].tag == Tag::ErrorBoundary && fibers[id].error().is_none() {
                 let alternate = fibers[id].alternate;
                 for id in std::iter::once(id).chain(alternate) {
-                    fibers[id].error = Some(error.clone());
+                    fibers[id].boundary_mut().error = Some(error.clone());
                 }
                 drop(fibers);
                 self.add_lane(id, Lanes::SYNC);

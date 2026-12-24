@@ -58,7 +58,7 @@ fn truncate_lines(text: &str, max_width: f64, position: TruncatePosition) -> Str
     let mut cells: Vec<Cell> = Vec::new();
     table.parse(text, &mut cells);
     let lines: Vec<String> = cells
-        .split(|cell| cell.glyph.is_newline())
+        .split(|cell| cell.is_newline())
         .map(|line| {
             let mut styled = String::new();
             table.write(line.iter().copied(), &mut styled);

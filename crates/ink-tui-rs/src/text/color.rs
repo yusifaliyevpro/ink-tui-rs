@@ -82,8 +82,8 @@ pub enum Color {
     MagentaBright,
     CyanBright,
     WhiteBright,
-    Ansi256(u32),
-    Rgb(u32, u32, u32),
+    Ansi256(u16),
+    Rgb(u16, u16, u16),
 }
 
 /// Every color name with its color, for the macro's compile-time checks and error messages.
@@ -160,7 +160,9 @@ impl Color {
             (Self::Rgb(r, g, b), _) => {
                 format!("\x1b[{}m", ansi256_to_basic(rgb_to_ansi256(r, g, b)) + offset)
             }
-            (Self::Ansi256(code), ColorLevel::Basic) => format!("\x1b[{}m", ansi256_to_basic(code) + offset),
+            (Self::Ansi256(code), ColorLevel::Basic) => {
+                format!("\x1b[{}m", ansi256_to_basic(code.into()) + offset)
+            }
             (Self::Ansi256(code), _) => format!("\x1b[{extended};5;{code}m"),
             _ => return None,
         })
@@ -197,7 +199,7 @@ fn parse_hex(color: &str) -> Color {
     let hex = |i: usize, len: usize| {
         bytes.get(i..i + len).filter(|digits| digits.iter().all(u8::is_ascii_hexdigit))
     };
-    let digit = |b: u8| char::from(b).to_digit(16).unwrap_or(0);
+    let digit = |b: u8| char::from(b).to_digit(16).unwrap_or(0) as u16;
     for i in 0..bytes.len() {
         if let Some(d) = hex(i, 6) {
             let channel = |n: usize| digit(d[n]) * 16 + digit(d[n + 1]);
@@ -210,8 +212,8 @@ fn parse_hex(color: &str) -> Color {
     Color::Rgb(0, 0, 0)
 }
 
-fn parse_number(s: &str) -> Option<u32> {
-    (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())).then(|| s.parse().unwrap_or(u32::MAX))
+fn parse_number(s: &str) -> Option<u16> {
+    (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())).then(|| s.parse().unwrap_or(u16::MAX))
 }
 
 /// `ansi256(n)`, with at most one space on each side of the number.
@@ -236,7 +238,7 @@ fn js_round(n: f64) -> f64 {
     (n + 0.5).floor()
 }
 
-fn rgb_to_ansi256(r: u32, g: u32, b: u32) -> u32 {
+fn rgb_to_ansi256(r: u16, g: u16, b: u16) -> u32 {
     if r == g && g == b {
         return match r {
             0..=7 => 16,
@@ -244,7 +246,7 @@ fn rgb_to_ansi256(r: u32, g: u32, b: u32) -> u32 {
             _ => js_round((f64::from(r) - 8.0) / 247.0 * 24.0) as u32 + 232,
         };
     }
-    let channel = |c: u32| js_round(f64::from(c) / 255.0 * 5.0) as u32;
+    let channel = |c: u16| js_round(f64::from(c) / 255.0 * 5.0) as u32;
     16 + 36 * channel(r) + 6 * channel(g) + channel(b)
 }
 

@@ -9,7 +9,7 @@ use super::hooks::{Hook, Rendering};
 use super::lanes::Lanes;
 use super::resource::{Suspended, Suspender};
 use super::schedule::Status;
-use super::{Root, Runtime, handle, runtime};
+use super::{Root, Runtime, constant, handle, runtime};
 use crate::components::TextProps;
 use crate::dom::{self, NodeId, TextKind};
 use crate::error::Error;
@@ -114,11 +114,13 @@ impl Runtime {
                 let (error, is_new) = {
                     let mut fibers = self.fibers.borrow_mut();
                     let fiber = &mut fibers[id];
-                    let is_new = fiber.error.is_some() && !fiber.has_reported_error;
+                    let boundary = fiber.boundary_mut();
+                    let is_new = boundary.error.is_some() && !boundary.has_reported_error;
+                    let error = boundary.error.clone();
                     if is_new {
                         fiber.flags |= flags::CALLBACK;
                     }
-                    (fiber.error.clone(), is_new)
+                    (error, is_new)
                 };
                 let children = match error {
                     Some(error) => self.guard(|| (boundary.fallback)(error))?,
@@ -262,9 +264,11 @@ impl Runtime {
             let fibers = self.fibers.borrow();
             (current.map(|current| fibers[current].hooks.clone()), fibers[id].is_strict)
         };
+        let had_constants = constant::take_was_used();
         let rendered = self.render_component(id, previous, is_strict, &|| component.render())?;
         if current.is_some() && !must_render && !rendered.did_change {
             // The updates cancelled out, so the children are still right.
+            constant::set_was_used(had_constants);
             let mut fibers = self.fibers.borrow_mut();
             fibers[id].lanes = rendered.lanes;
             let old = std::mem::replace(&mut fibers[id].hooks, rendered.hooks.into());
@@ -272,6 +276,7 @@ impl Runtime {
             drop(old);
             return Ok(self.skip(id, lanes));
         }
+        constant::set_was_used(had_constants | constant::take_was_used());
         {
             let mut fibers = self.fibers.borrow_mut();
             let fiber = &mut fibers[id];
@@ -394,7 +399,7 @@ impl Runtime {
             return Err(dom::box_inside_text());
         }
 
-        let is_screen_reader = self.work_root().is_screen_reader_enabled;
+        let is_screen_reader = self.is_screen_reader.get();
         let label = |label: &Option<Rc<str>>| label.clone().filter(|_| is_screen_reader);
         // Unlike the label of a `Transform`, an empty `aria-label` counts as none.
         let aria_label = |text: &Option<Rc<str>>| label(text).filter(|text| !text.is_empty());
@@ -403,7 +408,7 @@ impl Runtime {
                 let own = props.style.background_color.filter(|color| *color != Color::Unset);
                 // A label takes the place of the content, as text of its own.
                 let label = aria_label(&props.aria.label).map(|label| {
-                    let props = Rc::new(TextProps::default());
+                    let props = TextProps::default();
                     Element::new(Kind::StyledText { props, children: label.into_element() })
                 });
                 (own, children, label)
@@ -547,7 +552,7 @@ impl Runtime {
     }
 
     fn new_child(&self, parent: FiberId, element: Element, lanes: Lanes) -> FiberId {
-        let mut fiber = Fiber::new(element, None, lanes);
+        let mut fiber = Fiber::new(element, lanes);
         let mut fibers = self.fibers.borrow_mut();
         fiber.parent = Some(parent);
         fiber.is_strict = fibers[parent].is_strict;
@@ -603,7 +608,9 @@ impl Runtime {
         }
         fibers[id].child_lanes = child_lanes;
         fibers[id].subtree_flags = subtree_flags;
-        if fibers[id].tag == Tag::Suspense && !fibers[id].suspenders.is_empty() {
+        if fibers[id].tag == Tag::Suspense
+            && fibers[id].boundary.as_ref().is_some_and(|boundary| !boundary.suspenders.is_empty())
+        {
             fibers[id].flags |= flags::UPDATE;
         }
         Ok(())
@@ -690,7 +697,7 @@ impl Runtime {
             let mut fibers = self.fibers.borrow_mut();
             let fiber = &mut fibers[boundary];
             fiber.flags = flags::DID_CAPTURE | (fiber.flags & flags::PLACEMENT);
-            fiber.deletions.clear();
+            fiber.deletions = None;
         }
         self.set_next_unit(boundary);
     }
@@ -702,8 +709,8 @@ impl Runtime {
             let mut fibers = self.fibers.borrow_mut();
             let fiber = &mut fibers[id];
             // A boundary can't handle errors in its own fallback.
-            if fiber.tag == Tag::ErrorBoundary && fiber.error.is_none() {
-                fiber.error = Some(error);
+            if fiber.tag == Tag::ErrorBoundary && fiber.error().is_none() {
+                fiber.boundary_mut().error = Some(error);
                 return Some(id);
             }
             next = fiber.parent;
@@ -751,7 +758,7 @@ impl Runtime {
         } else if !is_delayed {
             self.set_status(Status::Suspended);
         }
-        self.fibers.borrow_mut()[boundary].suspenders.push(Rc::clone(suspender));
+        self.fibers.borrow_mut()[boundary].boundary_mut().suspenders.push(Rc::clone(suspender));
         Some(boundary)
     }
 
@@ -858,10 +865,10 @@ enum Reach {
 pub(super) fn text_kind(kind: &Kind, background: Color, is_screen_reader: bool) -> Option<TextKind> {
     match kind {
         Kind::StyledText { props, .. } if is_screen_reader => Some(TextKind::Styled {
-            props: Rc::new(TextProps { wrap: props.wrap, ..TextProps::default() }),
+            props: TextProps { wrap: props.wrap, ..TextProps::default() },
             background: Color::Unset,
         }),
-        Kind::StyledText { props, .. } => Some(TextKind::Styled { props: Rc::clone(props), background }),
+        Kind::StyledText { props, .. } => Some(TextKind::Styled { props: props.clone(), background }),
         Kind::Transform { .. } if is_screen_reader => Some(TextKind::Transform(None)),
         Kind::Transform { transform, .. } => Some(TextKind::Transform(transform.clone())),
         _ => None,

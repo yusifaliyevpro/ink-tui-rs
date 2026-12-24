@@ -20,9 +20,8 @@ const EXPIRATION: f64 = 5000.0;
 pub(super) struct Work {
     pub root: Rc<Root>,
     pub lanes: Lanes,
-    /// Root of the tree being built.
     pub tree: FiberId,
-    pub next: Option<FiberId>,
+    /// Root of the tree being built.
     pub status: Status,
     /// Updates and pings that arrived while the render was paused.
     pub interleaved: Lanes,
@@ -186,7 +185,7 @@ impl Runtime {
 
     /// Put the lanes aside until the data they wait for arrives.
     fn suspend(&self, root: &Root, lanes: Lanes) {
-        let Some(work) = self.work.borrow_mut().take() else { return };
+        let Some(work) = self.take_work() else { return };
         self.discard(work.tree);
         self.apply_staged_updates();
         let lanes = lanes & !work.interleaved & !work.pinged;
@@ -196,7 +195,7 @@ impl Runtime {
 
     /// Unmount everything after an error that nobody handled.
     pub(super) fn fail(&self, root: &Rc<Root>, error: Error) {
-        if let Some(work) = self.work.borrow_mut().take() {
+        if let Some(work) = self.take_work() {
             self.discard(work.tree);
         }
         self.apply_staged_updates();
@@ -220,9 +219,7 @@ impl Runtime {
         }
 
         self.is_rendering.set(true);
-        loop {
-            let next = self.work.borrow().as_ref().and_then(|work| work.next);
-            let Some(unit) = next else { break };
+        while let Some(unit) = self.next_unit.get() {
             if deadline.is_some_and(|deadline| event_loop::now() >= deadline) {
                 self.is_rendering.set(false);
                 return Status::InProgress;
@@ -241,7 +238,7 @@ impl Runtime {
     }
 
     fn start_work(&self, root: &Rc<Root>, lanes: Lanes) {
-        let abandoned = self.work.borrow_mut().take();
+        let abandoned = self.take_work();
         if let Some(work) = abandoned {
             self.discard(work.tree);
         }
@@ -249,21 +246,27 @@ impl Runtime {
         let current = root.current.get();
         let element = self.fibers.borrow()[current].element.clone();
         let tree = self.create_work_in_progress(current, element);
+        self.next_unit.set(Some(tree));
+        self.work_lanes.set(lanes);
+        self.is_screen_reader.set(root.is_screen_reader_enabled);
         *self.work.borrow_mut() = Some(Work {
             root: Rc::clone(root),
             lanes,
             tree,
-            next: Some(tree),
             status: Status::InProgress,
             interleaved: Lanes::NONE,
             pinged: Lanes::NONE,
         });
     }
 
+    pub(super) fn take_work(&self) -> Option<Work> {
+        self.next_unit.set(None);
+        self.work_lanes.set(Lanes::NONE);
+        self.work.borrow_mut().take()
+    }
+
     pub(super) fn set_next_unit(&self, next: Option<FiberId>) {
-        if let Some(work) = self.work.borrow_mut().as_mut() {
-            work.next = next;
-        }
+        self.next_unit.set(next);
     }
 
     pub(super) fn set_status(&self, status: Status) {

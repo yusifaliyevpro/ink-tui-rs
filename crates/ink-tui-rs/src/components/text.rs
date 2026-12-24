@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use crate::runtime::{ChildList, Element, IntoElement, Kind};
+use crate::runtime::{Element, IntoElement, Kind, List};
 use crate::style::{IntoProp, TextWrap};
 use crate::text::color::Color;
 
@@ -15,7 +15,7 @@ use crate::text::color::Color;
 #[must_use]
 pub struct Text {
     props: TextProps,
-    children: ChildList,
+    children: List,
 }
 
 #[derive(Clone, PartialEq, Default)]
@@ -110,7 +110,7 @@ impl IntoElement for Text {
         if children.is_empty() && self.props.aria_label.is_none() {
             return Element::EMPTY;
         }
-        Element::new(Kind::StyledText { props: Rc::new(self.props), children })
+        Element::new(Kind::StyledText { props: self.props, children })
     }
 }
 
@@ -154,7 +154,7 @@ impl IntoElement for Newline {
 pub struct Transform {
     transform: Option<TransformFn>,
     label: Option<Rc<str>>,
-    children: ChildList,
+    children: List,
 }
 
 #[derive(Clone)]

@@ -17,15 +17,23 @@ pub mod internals {
 }
 
 pub use crate::runtime::use_optional_callback_prop;
-use crate::runtime::{Callback, CallbackFn, CallbackProp, Element, Kind, Str};
+use crate::runtime::{Callback, CallbackFn, CallbackProp, Element, Kind, List, Str};
+
+pub use crate::runtime::Constant;
 
 /// Text that stands in the source code.
 pub fn text(text: &'static str) -> Element {
     Element::new(Kind::Text(Str::Static(text)))
 }
 
-pub fn children(children: Vec<Element>) -> Element {
-    Element::from_children(children)
+/// An empty list with room for what a loop gives.
+pub fn list_for(items: &impl Iterator) -> Vec<Element> {
+    // Iterators without an end say `usize::MAX`.
+    Vec::with_capacity(items.size_hint().0.min(1024))
+}
+
+pub fn children<const N: usize>(children: [Element; N]) -> Element {
+    List::from_iter(children).into_element()
 }
 
 /// Clones variables that are used as props. A trait of its own avoids the compiler's warnings about

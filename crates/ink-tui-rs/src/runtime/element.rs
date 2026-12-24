@@ -24,13 +24,53 @@ pub(crate) struct Node {
 }
 
 /// Tells siblings apart when a list changes.
-pub(crate) type Key = Rc<str>;
+pub(crate) type Key = Str;
 
-/// Text that is part of the program, or made while it runs.
+/// Text of an element, or its key. Nearly all of them are short enough to need no memory of their own.
 #[derive(Clone)]
 pub(crate) enum Str {
+    /// Part of the program.
     Static(&'static str),
+    Short(ShortStr),
     Shared(Rc<str>),
+}
+
+/// As much as fits without making [`Str`] larger.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct ShortStr {
+    length: u8,
+    bytes: [u8; 22],
+}
+
+impl fmt::Write for ShortStr {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        let start = usize::from(self.length);
+        let end = start + text.len();
+        self.bytes.get_mut(start..end).ok_or(fmt::Error)?.copy_from_slice(text.as_bytes());
+        self.length = end as u8;
+        Ok(())
+    }
+}
+
+impl Str {
+    /// The text of a number or anything else that can be displayed.
+    pub fn display(value: &dyn fmt::Display) -> Self {
+        let mut text = ShortStr::default();
+        match fmt::write(&mut text, format_args!("{value}")) {
+            Ok(()) => Self::Short(text),
+            Err(_) => Self::Shared(Rc::from(value.to_string())),
+        }
+    }
+}
+
+impl From<&str> for Str {
+    fn from(text: &str) -> Self {
+        let mut short = ShortStr::default();
+        match fmt::Write::write_str(&mut short, text) {
+            Ok(()) => Self::Short(short),
+            Err(_) => Self::Shared(Rc::from(text)),
+        }
+    }
 }
 
 impl std::ops::Deref for Str {
@@ -39,6 +79,9 @@ impl std::ops::Deref for Str {
     fn deref(&self) -> &str {
         match self {
             Self::Static(text) => text,
+            Self::Short(ShortStr { length, bytes }) => {
+                std::str::from_utf8(&bytes[..usize::from(*length)]).unwrap_or_default()
+            }
             Self::Shared(text) => text,
         }
     }
@@ -46,45 +89,90 @@ impl std::ops::Deref for Str {
 
 impl PartialEq for Str {
     fn eq(&self, other: &Self) -> bool {
-        **self == **other
+        match (self, other) {
+            (Self::Short(a), Self::Short(b)) => a.length == b.length && a.bytes == b.bytes,
+            _ => **self == **other,
+        }
     }
 }
 
-/// Children that a builder collects. Most elements have a single one, which needs no list.
-#[derive(Clone, Default)]
-pub(crate) enum ChildList {
-    #[default]
-    Empty,
-    One(Element),
-    Many(Vec<Element>),
+impl Eq for Str {}
+
+impl std::hash::Hash for Str {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        (**self).hash(state);
+    }
 }
 
-impl ChildList {
-    pub fn push(&mut self, child: Element) {
-        *self = match std::mem::take(self) {
-            Self::Empty => Self::One(child),
-            Self::One(first) => Self::Many(vec![first, child]),
-            Self::Many(mut children) => {
-                children.push(child);
-                Self::Many(children)
-            }
-        };
+/// Children without a wrapper of their own. A few of them are kept in place.
+#[derive(Clone)]
+pub(crate) enum List {
+    Short { length: u8, items: [Element; 4] },
+    Long(Vec<Element>),
+}
+
+impl Default for List {
+    fn default() -> Self {
+        Self::Short { length: 0, items: [Element::EMPTY; 4] }
+    }
+}
+
+impl std::ops::Deref for List {
+    type Target = [Element];
+
+    fn deref(&self) -> &[Element] {
+        match self {
+            Self::Short { length, items } => &items[..usize::from(*length)],
+            Self::Long(items) => items,
+        }
+    }
+}
+
+impl List {
+    pub fn push(&mut self, item: Element) {
+        match self {
+            Self::Short { length, items } => match items.get_mut(usize::from(*length)) {
+                Some(slot) => {
+                    *slot = item;
+                    *length += 1;
+                }
+                None => {
+                    let mut all = Vec::with_capacity(2 * items.len());
+                    all.extend(items.iter_mut().map(std::mem::take));
+                    all.push(item);
+                    *self = Self::Long(all);
+                }
+            },
+            Self::Long(items) => items.push(item),
+        }
     }
 
     /// One child stays as it is, like in JSX.
-    pub fn into_element(self) -> Element {
-        match self {
-            Self::Empty => Element::EMPTY,
-            Self::One(child) => child,
-            Self::Many(children) => Element::new(Kind::List(children)),
+    pub fn into_element(mut self) -> Element {
+        match &mut self {
+            Self::Short { length: 0, .. } => Element::EMPTY,
+            Self::Short { length: 1, items: [item, ..] } => std::mem::take(item),
+            _ => Element::new(Kind::List(self)),
         }
+    }
+}
+
+impl FromIterator<Element> for List {
+    fn from_iter<I: IntoIterator<Item = Element>>(items: I) -> Self {
+        let items = items.into_iter();
+        if items.size_hint().0 > 4 {
+            return Self::Long(items.collect());
+        }
+        let mut list = Self::default();
+        items.for_each(|item| list.push(item));
+        list
     }
 }
 
 pub(crate) enum Kind {
     Text(Str),
-    /// Children without a wrapper of their own, such as the items of a loop.
-    List(Vec<Element>),
+    /// Such as the items of a loop.
+    List(List),
     Fragment(Element),
     Component(Rc<dyn AnyComponent>),
     Box {
@@ -92,7 +180,7 @@ pub(crate) enum Kind {
         children: Element,
     },
     StyledText {
-        props: Rc<TextProps>,
+        props: TextProps,
         children: Element,
     },
     Transform {
@@ -193,7 +281,7 @@ impl Element {
     /// Give the element an identity among its siblings.
     #[must_use]
     pub fn with_key(self, key: impl fmt::Display) -> Self {
-        let key = Some(display_text(&key));
+        let key = Some(Str::display(&key));
         match self.0 {
             None => Self::new(Kind::Fragment(Self::EMPTY)).with_key_rc(key),
             Some(_) => self.with_key_rc(key),
@@ -229,15 +317,6 @@ impl Element {
             _ => false,
         }
     }
-
-    /// Children collected by a builder. One child stays as it is, like in JSX.
-    pub(crate) fn from_children(mut children: Vec<Self>) -> Self {
-        match children.len() {
-            0 => Self::EMPTY,
-            1 => children.pop().unwrap_or_default(),
-            _ => Self::new(Kind::List(children)),
-        }
-    }
 }
 
 impl PartialEq for Element {
@@ -251,7 +330,7 @@ impl fmt::Debug for Element {
         let Some(node) = &self.0 else { return f.write_str("Empty") };
         match &node.kind {
             Kind::Text(text) => write!(f, "{:?}", &**text),
-            Kind::List(items) => f.debug_list().entries(items).finish(),
+            Kind::List(items) => f.debug_list().entries(items.iter()).finish(),
             Kind::Fragment(children) => f.debug_tuple("Fragment").field(children).finish(),
             Kind::Component(_) => f.write_str("Component"),
             Kind::Box { children, .. } => f.debug_tuple("Box").field(children).finish(),
@@ -320,7 +399,7 @@ impl<T: IntoElement> IntoElement for Option<T> {
 
 impl<T: IntoElement> IntoElement for Vec<T> {
     fn into_element(self) -> Element {
-        Element::new(Kind::List(self.into_iter().map(IntoElement::into_element).collect()))
+        Element::new(Kind::List(List::Long(self.into_iter().map(IntoElement::into_element).collect())))
     }
 }
 
@@ -338,7 +417,7 @@ impl IntoElement for Rc<str> {
 
 impl IntoElement for &str {
     fn into_element(self) -> Element {
-        Element::new(Kind::Text(Str::Shared(Rc::from(self))))
+        Element::new(Kind::Text(self.into()))
     }
 }
 
@@ -358,34 +437,11 @@ impl IntoElement for Cow<'_, str> {
     }
 }
 
-/// Room for the text of nearly every number and key, to do without a `String` in between.
-struct ShortText {
-    bytes: [u8; 40],
-    length: usize,
-}
-
-impl fmt::Write for ShortText {
-    fn write_str(&mut self, text: &str) -> fmt::Result {
-        let end = self.length + text.len();
-        self.bytes.get_mut(self.length..end).ok_or(fmt::Error)?.copy_from_slice(text.as_bytes());
-        self.length = end;
-        Ok(())
-    }
-}
-
-fn display_text(value: &dyn fmt::Display) -> Rc<str> {
-    let mut text = ShortText { bytes: [0; 40], length: 0 };
-    match fmt::write(&mut text, format_args!("{value}")) {
-        Ok(()) => Rc::from(std::str::from_utf8(&text.bytes[..text.length]).unwrap_or_default()),
-        Err(_) => Rc::from(value.to_string()),
-    }
-}
-
 macro_rules! display_elements {
     ($($type:ty),+) => {$(
         impl IntoElement for $type {
             fn into_element(self) -> Element {
-                display_text(&self).into_element()
+                Element::new(Kind::Text(Str::display(&self)))
             }
         }
     )+};

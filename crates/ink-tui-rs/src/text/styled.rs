@@ -125,70 +125,83 @@ impl Code {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default, Debug)]
 pub struct StyleId(u32);
 
-/// A grapheme cluster, stored inline when it is short.
+/// A character on screen: the code point if there is only one, or else an index into the table.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct Glyph {
-    /// Byte length, or [`Glyph::INTERNED`] when the bytes hold an index into the table.
-    len: u8,
-    bytes: [u8; 7],
-}
+struct Glyph(u32);
 
 impl Glyph {
-    const INTERNED: u8 = u8::MAX;
+    /// Set for an index. Code points are far below.
+    const INTERNED: u32 = 1 << 31;
     /// Marks the columns that a wide character covers after its first one.
-    pub const CONTINUATION: Self = Self { len: 0, bytes: [0; 7] };
-    pub const SPACE: Self = Self::ascii(b' ');
-
-    const fn ascii(b: u8) -> Self {
-        let mut bytes = [0; 7];
-        bytes[0] = b;
-        Self { len: 1, bytes }
-    }
-
-    pub fn is_newline(self) -> bool {
-        self == Self::ascii(b'\n')
-    }
+    const CONTINUATION: Self = Self(Self::INTERNED - 1);
+    const HOLE: Self = Self(Self::INTERNED - 2);
 }
 
-/// One character on screen with its style.
+/// One character on screen with its style. Rows are compared and filled all the time, so it is small.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Cell {
-    pub glyph: Glyph,
-    pub style: StyleId,
-    /// Columns the glyph takes, zero for invisible ones.
-    pub width: u8,
-    /// Consists only of characters that must not take up a cell.
-    pub is_ignorable: bool,
+    glyph: Glyph,
+    /// From the lowest bit: the style, the width, and whether the character is ignorable.
+    look: u32,
 }
 
 impl Cell {
-    pub const BLANK: Self = Self { glyph: Glyph::SPACE, style: StyleId(0), width: 1, is_ignorable: false };
+    const WIDTH: u32 = 23;
+    const STYLE: u32 = (1 << Self::WIDTH) - 1;
+    const IGNORABLE: u32 = 1 << 31;
+
+    pub const BLANK: Self = Self { glyph: Glyph(b' ' as u32), look: 1 << Self::WIDTH };
 
     /// Marks a column that nothing was drawn to, past the end of a row.
-    pub const HOLE: Self =
-        Self { glyph: Glyph::CONTINUATION, style: StyleId(u32::MAX), width: 0, is_ignorable: true };
+    pub const HOLE: Self = Self { glyph: Glyph::HOLE, look: 0 };
+
+    fn new(glyph: Glyph, style: StyleId, width: u8) -> Self {
+        Self { glyph, look: (style.0 & Self::STYLE) | u32::from(width) << Self::WIDTH }
+    }
+
+    pub fn style(self) -> StyleId {
+        StyleId(self.look & Self::STYLE)
+    }
+
+    pub fn set_style(&mut self, style: StyleId) {
+        self.look = (self.look & !Self::STYLE) | (style.0 & Self::STYLE);
+    }
+
+    /// Columns the character takes, zero for invisible ones.
+    pub fn width(self) -> i32 {
+        i32::from((self.look >> Self::WIDTH) as u8)
+    }
+
+    /// Consists only of characters that must not take up a cell.
+    pub fn is_ignorable(self) -> bool {
+        self.look & Self::IGNORABLE != 0
+    }
+
+    pub fn is_newline(self) -> bool {
+        self.glyph == Glyph(u32::from('\n'))
+    }
 
     pub fn is_hole(self) -> bool {
-        self.style == StyleId(u32::MAX)
+        self.glyph == Glyph::HOLE
     }
 
     pub fn is_unstyled(self) -> bool {
-        self.style == StyleId::default()
+        self.style() == StyleId::default()
     }
 
     /// Covered by the wide character before it.
     pub fn is_continuation(self) -> bool {
-        self.glyph == Glyph::CONTINUATION && !self.is_hole()
+        self.glyph == Glyph::CONTINUATION
     }
 
     /// The cell for a column that this wide character covers after its first one.
     pub fn continuation(self) -> Self {
-        Self { glyph: Glyph::CONTINUATION, width: 0, is_ignorable: false, ..self }
+        Self::new(Glyph::CONTINUATION, self.style(), 0)
     }
 
     /// A space with this cell's style, for when only half of a wide character is visible.
     pub fn blanked(self) -> Self {
-        Self { glyph: Glyph::SPACE, width: 1, is_ignorable: false, ..self }
+        Self::new(Self::BLANK.glyph, self.style(), 1)
     }
 }
 
@@ -267,10 +280,9 @@ impl StyleTable {
     }
 
     fn glyph(&mut self, grapheme: &str) -> Glyph {
-        let mut bytes = [0; 7];
-        if let Some(inline) = bytes.get_mut(..grapheme.len()) {
-            inline.copy_from_slice(grapheme.as_bytes());
-            return Glyph { len: grapheme.len() as u8, bytes };
+        let mut chars = grapheme.chars();
+        if let (Some(only), None) = (chars.next(), chars.next()) {
+            return Glyph(only.into());
         }
         let index = self.long_glyph_ids.get(grapheme).copied().unwrap_or_else(|| {
             let glyph: Rc<str> = Rc::from(grapheme);
@@ -279,8 +291,7 @@ impl StyleTable {
             self.long_glyph_ids.insert(glyph, index);
             index
         });
-        bytes[..4].copy_from_slice(&index.to_le_bytes());
-        Glyph { len: Glyph::INTERNED, bytes }
+        Glyph(Glyph::INTERNED | index)
     }
 
     /// Split a styled string into cells. Escape codes that aren't styles or links are dropped.
@@ -302,15 +313,19 @@ impl StyleTable {
                 };
                 continue;
             }
+            if matches!(bytes[i], 0x20..=0x7e) && bytes.get(i + 1).is_none_or(u8::is_ascii) {
+                cells.push(Cell::new(Glyph(bytes[i].into()), style, 1));
+                i += 1;
+                continue;
+            }
             let grapheme = first_grapheme(&s[i..]);
             i += grapheme.len();
-            let is_ascii = grapheme.len() == 1 && matches!(grapheme.as_bytes()[0], 0x20..=0x7e);
-            cells.push(Cell {
-                glyph: self.glyph(grapheme),
-                style,
-                width: if is_ascii { 1 } else { grapheme_width(grapheme).min(255) as u8 },
-                is_ignorable: !is_ascii && grapheme.chars().all(is_ignorable),
-            });
+            let width = grapheme_width(grapheme).min(255) as u8;
+            let mut cell = Cell::new(self.glyph(grapheme), style, width);
+            if grapheme.chars().all(is_ignorable) {
+                cell.look |= Cell::IGNORABLE;
+            }
+            cells.push(cell);
         }
     }
 
@@ -379,8 +394,8 @@ impl StyleTable {
     pub fn settle(&mut self, cells: &mut [Cell]) {
         let (mut from, mut settled) = (StyleId::default(), StyleId::default());
         for cell in cells {
-            if cell.style != from {
-                let to = cell.style;
+            if cell.style() != from {
+                let to = cell.style();
                 settled = match self.settled.get(&(settled, from, to)) {
                     Some(&settled) => settled,
                     None => {
@@ -396,18 +411,15 @@ impl StyleTable {
                 };
                 from = to;
             }
-            cell.style = settled;
+            cell.set_style(settled);
         }
     }
 
-    pub fn push_glyph(&self, glyph: Glyph, out: &mut String) {
-        if glyph.len == Glyph::INTERNED {
-            let [a, b, c, d, ..] = glyph.bytes;
-            out.push_str(&self.long_glyphs[u32::from_le_bytes([a, b, c, d]) as usize]);
-        } else if glyph.len == 1 {
-            out.push(char::from(glyph.bytes[0]));
-        } else {
-            out.push_str(std::str::from_utf8(&glyph.bytes[..glyph.len as usize]).unwrap_or_default());
+    fn push_glyph(&self, glyph: Glyph, out: &mut String) {
+        if let Some(only) = char::from_u32(glyph.0) {
+            out.push(only);
+        } else if glyph.0 & Glyph::INTERNED != 0 {
+            out.push_str(&self.long_glyphs[(glyph.0 & !Glyph::INTERNED) as usize]);
         }
     }
 
@@ -415,9 +427,9 @@ impl StyleTable {
     pub fn write(&mut self, cells: impl IntoIterator<Item = Cell>, out: &mut String) {
         let mut style = StyleId::default();
         for cell in cells {
-            if cell.style != style {
-                out.push_str(&self.transition(style, cell.style));
-                style = cell.style;
+            if cell.style() != style {
+                out.push_str(&self.transition(style, cell.style()));
+                style = cell.style();
             }
             self.push_glyph(cell.glyph, out);
         }

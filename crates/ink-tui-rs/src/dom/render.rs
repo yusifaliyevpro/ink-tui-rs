@@ -221,7 +221,7 @@ impl Renderer {
                     return;
                 }
                 let mut drawn = node.drawn.borrow_mut();
-                let is_same = |drawn: &&mut Drawn| {
+                let is_same = |drawn: &&mut std::boxed::Box<Drawn>| {
                     Rc::ptr_eq(&drawn.text, &text)
                         && drawn.max_width == max_width
                         && drawn.generation == self.styles.generation()
@@ -232,7 +232,13 @@ impl Renderer {
                         let (cells, lines) = self.finish_text(&wrap(Rc::clone(&text)), props);
                         let generation = self.styles.generation();
                         let text = Rc::clone(&text);
-                        drawn.insert(Drawn { text, max_width, generation, cells, lines })
+                        drawn.insert(std::boxed::Box::new(Drawn {
+                            text,
+                            max_width,
+                            generation,
+                            cells,
+                            lines,
+                        }))
                     }
                 };
                 if drawn.fits(position) {
@@ -288,7 +294,7 @@ impl Renderer {
 
     fn draw_border(&mut self, position: Position, props: &BoxProps, width: i32, height: i32) {
         let style = &props.style;
-        let Some(chars) = style.border_style.map(BorderStyle::chars) else { return };
+        let Some(chars) = style.border_style.as_ref().map(BorderStyle::chars) else { return };
         let is_shown = |side: Option<bool>| side != Some(false);
         let (left, right) = (is_shown(style.border_left), is_shown(style.border_right));
         let (top, bottom) = (is_shown(style.border_top), is_shown(style.border_bottom));
@@ -365,7 +371,7 @@ impl Renderer {
         let mut cells = std::mem::take(&mut self.text);
         cells.clear();
         self.parse(line, &mut cells);
-        if cells.iter().any(|cell| cell.glyph.is_newline()) {
+        if cells.iter().any(|cell| cell.is_newline()) {
             for row in 0..rows {
                 self.draw_text(Position { y: position.y + row, ..position }, line, None);
             }
@@ -383,10 +389,10 @@ impl Renderer {
         let mut parsed = std::mem::take(&mut self.text);
         parsed.clear();
         self.parse(text, &mut parsed);
-        for (index, line) in parsed.split(|cell| cell.glyph.is_newline()).enumerate() {
+        for (index, line) in parsed.split(|cell| cell.is_newline()).enumerate() {
             let mut cells = line.to_vec();
             self.settle(&mut cells);
-            let width = cells.iter().map(|cell| i32::from(cell.width)).sum();
+            let width = cells.iter().map(|cell| cell.width()).sum();
             if style.has_effect() {
                 self.apply_style(&mut cells, style, index);
             }
@@ -423,7 +429,7 @@ impl Renderer {
         cells.clear();
         self.parse(text, &mut cells);
 
-        let line_count = cells.iter().filter(|cell| cell.glyph.is_newline()).count() + 1;
+        let line_count = cells.iter().filter(|cell| cell.is_newline()).count() + 1;
         self.draw_cells(position, &cells, line_count, text, style);
         self.text = cells;
     }
@@ -440,7 +446,7 @@ impl Renderer {
         let is_outside = clip.x.is_some_and(|(x1, x2)| x > x2 || x + (widest_line(text) as i32) < x1)
             || clip.y.is_some_and(|(y1, y2)| y > y2 || y + (line_count as i32) < y1);
         if !is_outside {
-            for (index, line) in cells.split(|cell| cell.glyph.is_newline()).enumerate() {
+            for (index, line) in cells.split(|cell| cell.is_newline()).enumerate() {
                 let row = y + index as i32;
                 let is_visible = clip.y.is_none_or(|(y1, y2)| (y1..y2).contains(&row));
                 if is_visible && row >= 0 && (row as usize) < self.grid.len() {
@@ -453,7 +459,7 @@ impl Renderer {
     fn parse(&mut self, text: &str, cells: &mut Vec<Cell>) {
         self.styles.parse(text, cells);
         // Invisible characters on their own don't get a cell.
-        cells.retain(|cell| !cell.is_ignorable);
+        cells.retain(|cell| !cell.is_ignorable());
     }
 
     fn draw_line(
@@ -471,7 +477,7 @@ impl Renderer {
         self.settle(&mut cells);
 
         if let Some((x1, x2)) = clip.x {
-            let width: i32 = cells.iter().map(|cell| i32::from(cell.width)).sum();
+            let width: i32 = cells.iter().map(|cell| cell.width()).sum();
             let from = (x1 - x).max(0);
             let to = if x + width > x2 { x2 - x } else { width };
             if from > 0 || to < width {
@@ -492,7 +498,7 @@ impl Renderer {
     /// Give the cells the styles they have after being printed and parsed again, which can order
     /// the codes of a style differently.
     fn settle(&mut self, cells: &mut Vec<Cell>) {
-        if cells.iter().any(|cell| cell.width == 0) {
+        if cells.iter().any(|cell| cell.width() == 0) {
             // Characters without a width can merge with their neighbours.
             let mut text = String::new();
             self.styles.write(cells.iter().copied(), &mut text);
@@ -510,7 +516,7 @@ impl Renderer {
         }
         let mut parsed = Vec::with_capacity(1);
         self.styles.parse(&style.apply("x", 0), &mut parsed);
-        let id = parsed.first().map_or_else(StyleId::default, |cell| cell.style);
+        let id = parsed.first().map_or_else(StyleId::default, |cell| cell.style());
         if self.text_styles.len() == MAX_TEXT_STYLES {
             self.text_styles.clear();
         }
@@ -519,10 +525,10 @@ impl Renderer {
     }
 
     fn apply_style(&mut self, cells: &mut Vec<Cell>, style: &TextKind, index: usize) {
-        let is_plain = cells.iter().all(|cell| cell.is_unstyled() && cell.width > 0);
+        let is_plain = cells.iter().all(|cell| cell.is_unstyled() && cell.width() > 0);
         if is_plain && matches!(style, TextKind::Styled { .. }) {
             let style = self.text_style(style);
-            cells.iter_mut().for_each(|cell| cell.style = style);
+            cells.iter_mut().for_each(|cell| cell.set_style(style));
             return;
         }
         let mut text = String::new();
@@ -547,7 +553,7 @@ fn slice_columns(cells: &mut Vec<Cell>, from: i32, to: i32) {
     let mut column = 0;
     let mut is_done = false;
     cells.retain_mut(|cell| {
-        let width = i32::from(cell.width);
+        let width = cell.width();
         let start = column;
         column += width;
         if is_done || column <= from {
@@ -571,9 +577,20 @@ fn write_cells(row: &mut Vec<Cell>, x: i32, cells: &[Cell]) {
         |row: &[Cell], x: i32| at(x).and_then(|x| row.get(x)).is_some_and(|cell| cell.is_continuation());
     if x > 0
         && is_continuation(row, x)
-        && let Some(before) = at(x - 1).and_then(|x| row.get_mut(x)).filter(|cell| cell.width > 1)
+        && let Some(before) = at(x - 1).and_then(|x| row.get_mut(x)).filter(|cell| cell.width() > 1)
     {
         *before = before.blanked();
+    }
+
+    // Nearly always, there are only ordinary characters and enough room for them.
+    let end = x + cells.len() as i32;
+    if x >= 0
+        && end as usize <= row.len()
+        && !is_continuation(row, end)
+        && cells.iter().all(|cell| cell.width() == 1)
+    {
+        row[x as usize..end as usize].copy_from_slice(cells);
+        return;
     }
 
     let set = |row: &mut Vec<Cell>, x: i32, cell: Cell| {
@@ -588,7 +605,7 @@ fn write_cells(row: &mut Vec<Cell>, x: i32, cells: &[Cell]) {
     let mut offset = x;
     for &cell in cells {
         set(row, offset, cell);
-        let width = i32::from(cell.width).max(1);
+        let width = cell.width().max(1);
         for covered in 1..width {
             // The first half is outside of the grid, so the second half shows as a space.
             let filler = if offset < 0 { cell.blanked() } else { cell.continuation() };
