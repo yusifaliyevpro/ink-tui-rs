@@ -4,10 +4,12 @@ const ESC: u8 = 0x1b;
 const PASTE_START: &str = "\x1b[200~";
 const PASTE_END: &str = "\x1b[201~";
 
+/// Something the user did.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum InputEvent {
     /// One key, or text that arrived in one piece.
     Key(String),
+    /// Text was pasted.
     Paste(String),
 }
 
@@ -111,6 +113,7 @@ pub struct InputParser {
 }
 
 impl InputParser {
+    /// Take what the terminal sent, and return what is complete.
     pub fn push(&mut self, chunk: &str) -> Vec<InputEvent> {
         let mut buffer = std::mem::take(&mut self.pending);
         buffer.push_str(chunk);
@@ -153,6 +156,7 @@ impl InputParser {
         (!self.pending.is_empty()).then(|| std::mem::take(&mut self.pending))
     }
 
+    /// Forget incomplete input.
     pub fn reset(&mut self) {
         self.pending.clear();
     }

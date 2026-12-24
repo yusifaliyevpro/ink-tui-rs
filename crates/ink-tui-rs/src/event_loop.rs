@@ -196,12 +196,14 @@ pub fn set_interval(callback: impl FnMut() + 'static, interval: Duration) -> Tim
 pub struct Remote(mpsc::Sender<RemoteCallback>);
 
 impl Remote {
+    /// Run a callback on the thread of the event loop.
     pub fn send(&self, callback: impl FnOnce() + Send + 'static) {
         // The loop only goes away together with its thread, and then there is nobody left to run it.
         let _ = self.0.send(Box::new(callback));
     }
 }
 
+/// A handle that other threads can use to run something on this one.
 pub fn remote() -> Remote {
     with(|events| Remote(events.sender.clone()))
 }
@@ -209,6 +211,7 @@ pub fn remote() -> Remote {
 /// Keeps the loop waiting for outside events until it is dropped.
 pub struct KeepAlive(());
 
+/// Keep the event loop running for as long as the returned value exists.
 pub fn keep_alive() -> KeepAlive {
     with(|events| events.keep_alive.set(events.keep_alive.get() + 1));
     KeepAlive(())
@@ -221,6 +224,7 @@ impl Drop for KeepAlive {
     }
 }
 
+/// Run everything that is queued to happen right after the current callback.
 pub fn run_microtasks() {
     while let Some(callback) = with(|events| events.microtasks.borrow_mut().pop_front()) {
         callback();
@@ -426,6 +430,7 @@ impl<T> Channel<T> {
 }
 
 impl<T: Send + 'static> Sender<T> {
+    /// Send a value to the receiving end, which handles it on the thread of the app.
     pub fn send(&self, value: T) {
         let id = self.0.id;
         self.0.run(move || {

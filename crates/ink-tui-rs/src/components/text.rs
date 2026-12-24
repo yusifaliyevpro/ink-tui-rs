@@ -57,15 +57,18 @@ macro_rules! flags {
 }
 
 impl Text {
+    /// Without anything inside.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Add text, or another `Text`.
     pub fn child(mut self, child: impl IntoElement) -> Self {
         self.children.push(child.into_element());
         self
     }
 
+    /// Color of the text: a name, a hex value, `rgb(...)` or `ansi256(...)`.
     pub fn color(mut self, color: impl IntoProp<Color>) -> Self {
         self.props.color = color.into_prop().unwrap_or_default();
         self
@@ -92,9 +95,13 @@ impl Text {
     flags! {
         /// Make the color less bright.
         dim_color,
+        /// Make the text bold.
         bold,
+        /// Make the text italic.
         italic,
+        /// Underline the text.
         underline,
+        /// Cross the text out.
         strikethrough,
         /// Swap the text and background colors.
         inverse,
@@ -128,6 +135,7 @@ impl Default for Newline {
 }
 
 impl Newline {
+    /// Without anything inside.
     pub fn new() -> Self {
         Self::default()
     }
@@ -173,10 +181,12 @@ impl TransformFn {
 }
 
 impl Transform {
+    /// Without anything inside.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Change each line. The function gets the line and its number.
     pub fn transform(mut self, transform: impl Fn(&str, usize) -> String + 'static) -> Self {
         self.transform = Some(TransformFn(Rc::new(transform)));
         self
@@ -188,6 +198,7 @@ impl Transform {
         self
     }
 
+    /// Add text, or another `Text`.
     pub fn child(mut self, child: impl IntoElement) -> Self {
         self.children.push(child.into_element());
         self

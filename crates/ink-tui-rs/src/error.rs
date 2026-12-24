@@ -30,8 +30,11 @@ enum Payload {
 /// Where in the source an error was raised.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Origin {
+    /// Path of the source file.
     pub file: String,
+    /// Line in the file, starting at one.
     pub line: u32,
+    /// Column in the line, starting at one.
     pub column: u32,
 }
 
@@ -72,6 +75,7 @@ impl Error {
         }))
     }
 
+    /// Where the error happened, if that is known.
     pub fn origin(&self) -> Option<&Origin> {
         self.0.origin.as_ref()
     }

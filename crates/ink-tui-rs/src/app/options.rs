@@ -6,6 +6,7 @@ use crate::terminal::{InputStream, OutputStream};
 /// How long rendering a frame took.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct RenderMetrics {
+    /// How long it took to draw the frame.
     pub render_time: std::time::Duration,
 }
 
@@ -22,6 +23,7 @@ pub struct RenderOptions {
     pub stdout: Option<Rc<dyn OutputStream>>,
     /// Where input comes from, the terminal by default.
     pub stdin: Option<Rc<dyn InputStream>>,
+    /// Where errors go. Defaults to the process's standard error.
     pub stderr: Option<Rc<dyn OutputStream>>,
     /// Write every update below the previous one instead of replacing it.
     pub debug: bool,

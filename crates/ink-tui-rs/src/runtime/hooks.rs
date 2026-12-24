@@ -264,6 +264,7 @@ impl<A> Clone for Dispatch<A> {
 impl<A> Copy for Dispatch<A> {}
 
 impl<A: 'static> Dispatch<A> {
+    /// Pass an action to the reducer, and render again with the new state.
     pub fn dispatch(self, action: A) {
         self.0.call(action);
     }
@@ -351,22 +352,26 @@ impl Effect {
     note = "end the effect with `;` to return nothing, or return a closure that cleans up"
 )]
 pub trait IntoCleanup {
+    /// The function to call before the effect runs again and when the component goes away.
     fn into_cleanup(self) -> Result<Option<std::boxed::Box<dyn FnOnce()>>>;
 }
 
 impl IntoCleanup for () {
+    /// The function to call before the effect runs again and when the component goes away.
     fn into_cleanup(self) -> Result<Option<Cleanup>> {
         Ok(None)
     }
 }
 
 impl<F: FnOnce() + 'static> IntoCleanup for F {
+    /// The function to call before the effect runs again and when the component goes away.
     fn into_cleanup(self) -> Result<Option<Cleanup>> {
         Ok(Some(std::boxed::Box::new(self)))
     }
 }
 
 impl<F: FnOnce() + 'static> IntoCleanup for Option<F> {
+    /// The function to call before the effect runs again and when the component goes away.
     fn into_cleanup(self) -> Result<Option<Cleanup>> {
         Ok(self.map(|cleanup| std::boxed::Box::new(cleanup) as Cleanup))
     }
@@ -374,6 +379,7 @@ impl<F: FnOnce() + 'static> IntoCleanup for Option<F> {
 
 /// An error is handled like one of the component itself.
 impl<C: IntoCleanup> IntoCleanup for Result<C> {
+    /// The function to call before the effect runs again and when the component goes away.
     fn into_cleanup(self) -> Result<Option<Cleanup>> {
         self?.into_cleanup()
     }
@@ -510,6 +516,7 @@ impl<T: 'static> Ref<T> {
         read(&self.cell().borrow())
     }
 
+    /// Replace the value. This doesn't render anything.
     pub fn set(self, value: T) {
         if let Some(cell) = self.0.get() {
             // Dropping the old value may run code that uses this ref.
@@ -632,6 +639,7 @@ impl<S> PartialEq for CallbackProp<S> {
 }
 
 impl<S> CallbackProp<S> {
+    /// Wrap a function.
     pub fn new(function: impl CallbackFn<S>) -> Self {
         Self(CallbackSource::Function(function.erase()))
     }

@@ -1,6 +1,6 @@
 //! Port of Ink's `styles`: turns box styles into layout properties.
 
-use ink_tui_yoga::{self as yoga, Dimension, Edge, Gutter, NodeId, Tree};
+use yoga_layout::{self as yoga, Dimension, Edge, Gutter, NodeId, Tree};
 
 use crate::style::{
     AlignContent, AlignItems, AlignSelf, BoxStyle, Display, FlexDirection, FlexWrap, JustifyContent, Length,

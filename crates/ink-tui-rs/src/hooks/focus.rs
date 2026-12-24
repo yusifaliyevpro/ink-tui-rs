@@ -25,6 +25,7 @@ impl Default for FocusOptions {
 /// The focus state of a component. Returned by [`use_focus`].
 #[derive(Clone, Copy, PartialEq)]
 pub struct Focus {
+    /// Whether this component has the focus.
     pub is_focused: bool,
     app: App,
 }

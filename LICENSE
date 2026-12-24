@@ -14,7 +14,3 @@ This project is a port of Ink (https://github.com/vadimdemedes/ink), used under 
 
 Copyright (c) Vadym Demedes <vadimdemedes@hey.com> (https://github.com/vadimdemedes)
 Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
-
-crates/ink-tui-rs-yoga is a port of Yoga (https://github.com/facebook/yoga), used under the MIT License:
-
-Copyright (c) Facebook, Inc. and its affiliates.

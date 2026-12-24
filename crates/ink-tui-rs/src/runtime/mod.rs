@@ -473,10 +473,12 @@ pub fn flush_sync<R>(run: impl FnOnce() -> R) -> R {
 pub struct Shared<T: ?Sized>(Rc<T>);
 
 impl<T> Shared<T> {
+    /// Share a value.
     pub fn new(value: T) -> Self {
         Self(Rc::new(value))
     }
 
+    /// The shared value itself.
     pub fn into_rc(self) -> Rc<T> {
         self.0
     }

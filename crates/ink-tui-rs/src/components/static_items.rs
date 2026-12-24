@@ -36,34 +36,40 @@ type RenderItem<T> = Rc<dyn Fn(T, usize) -> Element>;
 
 /// Lists that [`Static`] accepts.
 pub trait IntoItems<T> {
+    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>>;
 }
 
 impl<T> IntoItems<T> for Vec<T> {
+    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>> {
         Rc::new(self)
     }
 }
 
 impl<T: Clone> IntoItems<T> for &Vec<T> {
+    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>> {
         Rc::new(self.clone())
     }
 }
 
 impl<T, const N: usize> IntoItems<T> for [T; N] {
+    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>> {
         Rc::new(self.into())
     }
 }
 
 impl<T> IntoItems<T> for Rc<Vec<T>> {
+    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>> {
         self
     }
 }
 
 impl<T> IntoItems<T> for Shared<Vec<T>> {
+    /// Turn it into a shared list.
     fn into_items(self) -> Rc<Vec<T>> {
         self.into_rc()
     }
@@ -76,10 +82,12 @@ impl<T> Default for Static<T> {
 }
 
 impl<T: Clone> Static<T> {
+    /// Without any items.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// What to print. Only items that were added since the last time are printed.
     pub fn items(mut self, items: impl IntoItems<T>) -> Self {
         self.items = items.into_items();
         self

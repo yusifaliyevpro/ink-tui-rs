@@ -5,6 +5,7 @@ use std::rc::Rc;
 ///
 /// Implement it to render somewhere else, for example over a network connection.
 pub trait OutputStream {
+    /// Write text.
     fn write(&self, data: &str) -> io::Result<()>;
 
     /// Called once everything that belongs together was written.
@@ -49,6 +50,7 @@ pub type InputListener = Rc<dyn Fn(&str)>;
 
 /// Where an app gets its input from. The default is the terminal.
 pub trait InputStream {
+    /// Whether it is a terminal. Apps are only interactive if it is.
     fn is_tty(&self) -> bool {
         false
     }
@@ -59,6 +61,7 @@ pub trait InputStream {
         self.is_tty()
     }
 
+    /// Turn raw mode on or off, in which keys arrive at once and aren't shown.
     fn set_raw_mode(&self, is_enabled: bool) -> io::Result<()>;
 
     /// Start delivering input, or stop with `None`. No input may be consumed while stopped, because

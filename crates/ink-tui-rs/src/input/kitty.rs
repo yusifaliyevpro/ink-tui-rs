@@ -16,18 +16,24 @@ pub enum KittyFlag {
     ReportAssociatedText = 16,
 }
 
+/// When to use the kitty keyboard protocol.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum KittyMode {
     /// Ask the terminal whether it supports the protocol.
     #[default]
     Auto,
+    /// Always.
     Enabled,
+    /// Never.
     Disabled,
 }
 
+/// How to use the kitty keyboard protocol, which reports keys that terminals normally can't tell apart.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct KittyKeyboardOptions {
+    /// When to use it.
     pub mode: KittyMode,
+    /// What the terminal should report.
     pub flags: Vec<KittyFlag>,
 }
 
@@ -49,12 +55,20 @@ pub fn resolve_flags(flags: &[KittyFlag]) -> u8 {
 
 /// Bits of the protocol's modifier parameter, which is one more than their sum.
 pub mod modifiers {
+    /// Shift.
     pub const SHIFT: u32 = 1;
+    /// Alt, or Option on a Mac.
     pub const ALT: u32 = 2;
+    /// Ctrl.
     pub const CTRL: u32 = 4;
+    /// The Windows key, or Command on a Mac.
     pub const SUPER: u32 = 8;
+    /// Hyper.
     pub const HYPER: u32 = 16;
+    /// Meta.
     pub const META: u32 = 32;
+    /// Caps Lock is on.
     pub const CAPS_LOCK: u32 = 64;
+    /// Num Lock is on.
     pub const NUM_LOCK: u32 = 128;
 }

@@ -6,6 +6,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/ink-tui-rs"
+readme = "../../README.md"
+include = ["/src", "/examples", "/LICENSE"]
 keywords = ["tui", "terminal", "cli", "ink", "react"]
 categories = ["command-line-interface"]
 
@@ -17,10 +21,10 @@ workspace = true
 
 [dependencies]
 async-io = "2.7.0"
-ink-tui-rs-macros = { path = "../ink-tui-rs-macros", version = "0.1.0" }
-ink-tui-rs-yoga = { path = "../ink-tui-rs-yoga", version = "0.1.0" }
+ink-tui-rs-macros.workspace = true
 unicode-normalization = "0.1.26"
 unicode-segmentation = "1.14.0"
+yoga-layout-rs = "0.1.0"
 
 [dev-dependencies]
 fastrand = "2.5.0"

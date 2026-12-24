@@ -8,7 +8,9 @@ use super::escapes::{ERASE_DOWN, HIDE_CURSOR, SHOW_CURSOR, cursor_down, cursor_t
 /// Where to show the terminal's cursor, relative to the top left corner of the app's output.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct CursorPosition {
+    /// Column, starting at zero.
     pub x: usize,
+    /// Row, starting at zero.
     pub y: usize,
 }
 

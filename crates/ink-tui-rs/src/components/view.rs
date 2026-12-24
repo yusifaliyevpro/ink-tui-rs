@@ -48,9 +48,12 @@ macro_rules! roles {
     ($($variant:ident = $name:literal),+ $(,)?) => {
         /// The kind of element a box stands for.
         #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-        pub enum AriaRole { $($variant),+ }
+        pub enum AriaRole {
+            $(#[doc = concat!("`\"", $name, "\"`")] $variant),+
+        }
 
         impl AriaRole {
+            /// The role for one of Ink's names, for example `"button"`.
             pub fn parse(name: &str) -> Option<Self> {
                 match name {
                     $($name => Some(Self::$variant),)+
@@ -109,18 +112,28 @@ impl IntoProp<AriaRole> for &str {
 /// The state of an interactive element.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct AriaState {
+    /// It is loading.
     pub busy: bool,
+    /// It is checked.
     pub checked: bool,
+    /// It can't be used right now.
     pub disabled: bool,
+    /// What belongs to it is shown.
     pub expanded: bool,
+    /// It takes several lines of text.
     pub multiline: bool,
+    /// Several of its items can be selected.
     pub multiselectable: bool,
+    /// It can't be edited.
     pub readonly: bool,
+    /// It has to be filled out.
     pub required: bool,
+    /// It is selected.
     pub selected: bool,
 }
 
 impl Box {
+    /// Without anything inside.
     pub fn new() -> Self {
         Self::default()
     }
@@ -134,6 +147,7 @@ impl Box {
         self
     }
 
+    /// Add something inside.
     pub fn child(mut self, child: impl IntoElement) -> Self {
         self.children.push(child.into_element());
         self
@@ -158,11 +172,13 @@ impl Box {
         self
     }
 
+    /// What it is, for screen readers.
     pub fn aria_role(mut self, role: impl IntoProp<AriaRole>) -> Self {
         self.props().aria.role = role.into_prop();
         self
     }
 
+    /// What state it is in, for screen readers.
     pub fn aria_state(mut self, state: AriaState) -> Self {
         self.props().aria.state = state;
         self
@@ -187,6 +203,7 @@ impl IntoElement for Box {
 pub struct Spacer;
 
 impl Spacer {
+    /// Without anything inside.
     #[must_use]
     pub fn new() -> Self {
         Self

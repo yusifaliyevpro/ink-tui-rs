@@ -1,5 +1,7 @@
 //! The macros of `ink-tui-rs`: [`jsx!`] and [`component`]. Use them through that crate.
 
+#![warn(missing_docs)]
+
 mod component;
 mod expand;
 mod parse;

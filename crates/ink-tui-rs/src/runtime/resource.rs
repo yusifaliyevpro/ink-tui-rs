@@ -73,6 +73,7 @@ impl<T: 'static> Resource<T> {
         }
     }
 
+    /// Whether the value has arrived.
     pub fn is_ready(&self) -> bool {
         self.0.value.borrow().is_some()
     }

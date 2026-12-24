@@ -28,15 +28,18 @@ pub struct Suspense {
 }
 
 impl Suspense {
+    /// Without anything inside.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// What to show while something inside waits.
     pub fn fallback(mut self, fallback: impl IntoElement) -> Self {
         self.fallback = fallback.into_element();
         self
     }
 
+    /// Add something inside.
     pub fn child(mut self, child: impl IntoElement) -> Self {
         self.children.push(child.into_element());
         self
@@ -67,6 +70,7 @@ impl Default for ErrorBoundary {
 }
 
 impl ErrorBoundary {
+    /// Without anything inside.
     pub fn new() -> Self {
         Self::default()
     }
@@ -83,6 +87,7 @@ impl ErrorBoundary {
         self
     }
 
+    /// Add something inside.
     pub fn child(mut self, child: impl IntoElement) -> Self {
         self.children.push(child.into_element());
         self
@@ -105,10 +110,12 @@ pub struct StrictMode {
 }
 
 impl StrictMode {
+    /// Without anything inside.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Add something inside.
     pub fn child(mut self, child: impl IntoElement) -> Self {
         self.children.push(child.into_element());
         self
@@ -129,10 +136,12 @@ pub struct Fragment {
 }
 
 impl Fragment {
+    /// Without anything inside.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Add something inside.
     pub fn child(mut self, child: impl IntoElement) -> Self {
         self.children.push(child.into_element());
         self

@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::rc::Weak;
 
-use ink_tui_yoga::PhysicalEdge;
+use yoga_layout::PhysicalEdge;
 
 use super::{Dom, NodeId};
 
@@ -33,7 +33,9 @@ pub struct ElementMetrics {
     pub x: i32,
     /// Distance from the top edge of the app's output, ignoring any content offset.
     pub y: i32,
+    /// Width in columns.
     pub width: i32,
+    /// Height in rows.
     pub height: i32,
     /// Width without the borders.
     pub client_width: i32,
@@ -44,9 +46,13 @@ pub struct ElementMetrics {
 /// Layout of an element relative to its parent. See [`use_box_metrics`](crate::use_box_metrics).
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub struct BoxMetrics {
+    /// Width in columns.
     pub width: i32,
+    /// Height in rows.
     pub height: i32,
+    /// Distance from the left edge of the parent.
     pub left: i32,
+    /// Distance from the top edge of the parent.
     pub top: i32,
     /// Width without the borders.
     pub client_width: i32,

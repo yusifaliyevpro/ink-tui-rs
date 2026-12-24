@@ -13,7 +13,9 @@ pub use stream::{InputListener, InputStream, OutputStream};
 /// Size of the terminal window.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct WindowSize {
+    /// Width in cells.
     pub columns: usize,
+    /// Height in cells.
     pub rows: usize,
 }
 

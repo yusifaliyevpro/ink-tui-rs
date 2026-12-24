@@ -30,6 +30,7 @@ pub(super) fn set_was_used(was_used: bool) {
 }
 
 impl Constant {
+    /// Without an element yet.
     #[allow(clippy::new_without_default)]
     pub const fn new() -> Self {
         Self(AtomicU32::new(0))
@@ -48,6 +49,7 @@ impl Constant {
         id as usize - 1
     }
 
+    /// The element, which is only created the first time.
     pub fn get(&'static self, create: fn() -> Element) -> Element {
         let index = self.index();
         let known = CONSTANTS.try_with(|constants| {

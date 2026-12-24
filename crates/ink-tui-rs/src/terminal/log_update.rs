@@ -13,12 +13,14 @@ use super::escapes::{
 };
 use super::line_update::line_update;
 
+/// Draws frames over each other.
 pub struct LogUpdate {
     stream: Rc<dyn OutputStream>,
     options: LogUpdateOptions,
     state: RefCell<State>,
 }
 
+/// How frames are drawn.
 #[derive(Clone, Copy, Default)]
 pub struct LogUpdateOptions {
     /// Rewrite only lines that changed.
@@ -67,6 +69,7 @@ fn count_lines(text: &str) -> usize {
 }
 
 impl LogUpdate {
+    /// Draw to a stream.
     pub fn new(stream: Rc<dyn OutputStream>, options: LogUpdateOptions) -> Self {
         let state = State { columns: stream.columns(), ..State::default() };
         Self { stream, options, state: RefCell::new(state) }
@@ -178,16 +181,19 @@ impl LogUpdate {
         }
     }
 
+    /// Set where the cursor goes after the next frame.
     pub fn set_cursor_position(&self, position: Option<CursorPosition>) {
         let mut state = self.state.borrow_mut();
         state.cursor = position;
         state.is_cursor_dirty = true;
     }
 
+    /// Whether the cursor has to move even if the frame stays the same.
     pub fn is_cursor_dirty(&self) -> bool {
         self.state.borrow().is_cursor_dirty
     }
 
+    /// Whether drawing this text would write anything.
     pub fn will_render(&self, text: &str) -> bool {
         self.state.borrow().has_changes(text)
     }

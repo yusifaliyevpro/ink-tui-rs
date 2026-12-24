@@ -25,7 +25,7 @@ note: required by a bound in `style::<impl ink_tui::Box>::padding`
   | / box_style! {
   | |     /// `static` elements ignore `top`, `right`, `bottom` and `left`.
   | |     position: Position,
-  | |     top: Length,
+  | |     /// Distance from the top edge of what it is positioned against.
 ... |
   | |     padding: f32,
 ... |
@@ -64,6 +64,7 @@ note: required by a bound in `Text::bold`
   | /     flags! {
   | |         /// Make the color less bright.
   | |         dim_color,
+  | |         /// Make the text bold.
   | |         bold,
 ... |
   | |         aria_hidden,

@@ -1,5 +1,7 @@
 //! Ink for Rust: build terminal UIs with components, hooks and flexbox.
 
+#![warn(missing_docs)]
+
 // The macros refer to this crate by name, in its own code too.
 extern crate self as ink_tui;
 

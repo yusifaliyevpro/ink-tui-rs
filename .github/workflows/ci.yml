@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # The publish workflow runs everything here first.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Pinned because `tests/ui` compares what the compiler writes, which changes between versions.
+  RUST_VERSION: "1.100"
+
+jobs:
+  lint:
+    name: Format, lints, docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install $RUST_VERSION --profile minimal --component rustfmt,clippy && rustup default $RUST_VERSION
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo doc --no-deps --workspace
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install $RUST_VERSION --profile minimal --component rust-src && rustup default $RUST_VERSION
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --no-fail-fast
+
+  msrv:
+    name: Oldest supported Rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.89 --profile minimal && rustup default 1.89
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --workspace
+
+  ink:
+    name: Compare with the real Ink
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: rustup toolchain install $RUST_VERSION --profile minimal && rustup default $RUST_VERSION
+      - uses: Swatinem/rust-cache@v2
+      - run: oracle/setup.sh
+      - name: Check that every test of Ink is accounted for
+        run: node oracle/parity.mjs
+      - name: Compare new random texts with Ink's npm packages
+        run: |
+          node oracle/gen-text.mjs 4000 ${{ github.run_id }} "$RUNNER_TEMP/text.jsonl"
+          INK_TUI_TEXT_CASES="$RUNNER_TEMP/text.jsonl" cargo test --profile compare --test oracle_text
+
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install $RUST_VERSION --profile minimal && rustup default $RUST_VERSION
+      - run: cargo publish --workspace --dry-run

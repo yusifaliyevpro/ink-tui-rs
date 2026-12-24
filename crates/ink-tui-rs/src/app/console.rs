@@ -10,9 +10,12 @@ use super::ink::{Ink, find};
 use crate::event_loop::{Remote, remote};
 use crate::terminal::system;
 
+/// Where a line of output goes.
 #[derive(Clone, Copy)]
 pub enum Console {
+    /// Standard output.
     Stdout,
+    /// Standard error.
     Stderr,
 }
 

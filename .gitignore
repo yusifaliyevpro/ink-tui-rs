@@ -2,3 +2,6 @@
 /oracle/.upstream
 node_modules
 /bench/target
+Cargo.lock
+!/bench/Cargo.lock
+/.cargo

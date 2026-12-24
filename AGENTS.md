@@ -9,8 +9,9 @@ can move to Rust easily, so when familiarity for Ink users and Rust idiom confli
 
 - `crates/ink-tui-rs` (imported as `ink_tui`): the public crate.
 - `crates/ink-tui-rs-macros`: `jsx!` and `#[component]`.
-- `crates/ink-tui-rs-yoga` (imported as `ink_tui_yoga`): port of the Yoga 3.2.1 layout engine.
-- `oracle/`: Node scripts that record what the real Ink, Yoga and text libraries return.
+- The layout engine is [`yoga-layout-rs`](https://github.com/yusifaliyevpro/yoga-layout-rs), a port of Yoga 3.2.1 in a
+  repository of its own.
+- `oracle/`: Node scripts that record what the real Ink and its text libraries return.
 
 ## Rules
 
@@ -18,7 +19,7 @@ can move to Rust easily, so when familiarity for Ink users and Rust idiom confli
 - Never change an expected value to make a ported test pass. A mismatch is a bug, or a difference that has to be
   listed in `docs/differences.md`.
 - Keep comments short, and only where the code can't explain itself.
-- Commits and docs never mention AI tools.
+- Commits and pull requests have no AI attribution. The readme says openly that AI wrote most of this.
 
 ## Commands
 
@@ -42,7 +43,7 @@ cargo fmt --check
 
 ### Comparing with the original
 
-`oracle/setup.sh` clones the pinned Ink and Yoga into `oracle/.upstream` (ignored by git) and installs Ink's
+`oracle/setup.sh` clones the pinned Ink into `oracle/.upstream` (ignored by git) and installs Ink's
 dependencies. After that:
 
 ```bash
@@ -50,15 +51,25 @@ node oracle/list-tests.mjs      # every upstream test by name
 node oracle/run-upstream.mjs    # which of them pass on this machine
 node oracle/gen-unicode.mjs     # regenerate the Unicode tables
 node oracle/gen-text.mjs        # recorded cases for the text engine
-node oracle/gen-yoga-tests.mjs  # Yoga's own tests as recorded cases
-node oracle/gen-yoga-random.mjs # random trees laid out by the real Yoga
 node oracle/record-sessions.mjs # run Ink's tests and record what they write (about a minute)
 node oracle/gen-tests.mjs       # turn the recording into tests/ink/recorded
 ```
 
-`gen-text.mjs` and `gen-yoga-random.mjs` take a case count, a seed and an output file. Run a large comparison like this:
+`gen-text.mjs` takes a case count, a seed and an output file. Run a large comparison like this:
 
 ```bash
 node oracle/gen-text.mjs 4000 77 target/text.jsonl
 INK_TUI_TEXT_CASES=$PWD/target/text.jsonl cargo test --profile compare --test oracle_text
+```
+
+## Releases
+
+Raise `version` in `Cargo.toml` (twice: for the workspace, and for `ink-tui-rs-macros` in the dependencies) and push to
+`main`. `publish.yml` runs CI, publishes to crates.io, and creates the tag and the GitHub release. There is no changelog
+file. When it needs changes of `yoga-layout-rs`, publish that first. Until then, `.cargo/config.toml` (ignored by git)
+can point to a local copy:
+
+```toml
+[patch.crates-io]
+yoga-layout-rs = { path = "../yoga-layout-rs" }
 ```

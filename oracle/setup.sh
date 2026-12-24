@@ -5,7 +5,6 @@ cd "$(dirname "$0")"
 mkdir -p .upstream
 cd .upstream
 [ -d ink ] || git clone -q --depth 1 --branch v8.0.0 https://github.com/vadimdemedes/ink.git
-[ -d yoga ] || git clone -q --depth 1 --branch v3.2.1 https://github.com/facebook/yoga.git
 
 cd ink
 # Linters and React DevTools aren't needed, and DevTools pulls in Electron.

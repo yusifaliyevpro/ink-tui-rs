@@ -8,33 +8,49 @@ use crate::text::unicode::{is_invisible, is_mark};
 /// What happened to a key. Only terminals with the kitty keyboard protocol tell.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum KeyEventType {
+    /// The key went down.
     Press,
+    /// The key is held.
     Repeat,
+    /// The key went up.
     Release,
 }
 
+/// A key as the terminal sent it.
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct Keypress {
     /// Empty for sequences that don't stand for a known key.
     pub name: Cow<'static, str>,
+    /// Ctrl was held.
     pub ctrl: bool,
+    /// Alt was held.
     pub meta: bool,
+    /// Shift was held.
     pub shift: bool,
+    /// The Super key was held.
     pub super_: bool,
+    /// The Hyper key was held.
     pub hyper: bool,
+    /// Caps Lock was on.
     pub caps_lock: bool,
+    /// Num Lock was on.
     pub num_lock: bool,
+    /// What the terminal sent.
     pub sequence: String,
     /// The sequence without `ESC` and modifiers, for function keys.
     pub code: Option<String>,
+    /// What happened to the key, if the terminal tells.
     pub event_type: Option<KeyEventType>,
+    /// Sent with the kitty keyboard protocol.
     pub is_kitty_protocol: bool,
     /// Whether the key produces text. Only set for the kitty protocol, like `text`.
     pub is_printable: bool,
+    /// The text that the key types.
     pub text: Option<String>,
 }
 
 impl Keypress {
+    /// Whether the key went up.
     pub fn is_release(&self) -> bool {
         self.event_type == Some(KeyEventType::Release)
     }

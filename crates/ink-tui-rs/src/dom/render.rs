@@ -6,7 +6,7 @@
 
 use std::rc::Rc;
 
-use ink_tui_yoga::PhysicalEdge;
+use yoga_layout::PhysicalEdge;
 
 use super::{Dom, Node, NodeId, NodeKind, TextKind};
 use crate::components::BoxProps;

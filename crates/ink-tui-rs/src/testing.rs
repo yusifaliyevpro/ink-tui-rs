@@ -71,11 +71,13 @@ impl TestStdout {
         self.emit_resize();
     }
 
+    /// Change the size without telling the app.
     pub fn set_size(&self, columns: Option<usize>, rows: Option<usize>) {
         self.columns.set(columns);
         self.rows.set(rows);
     }
 
+    /// Tell the app that the size changed.
     pub fn emit_resize(&self) {
         let listener = self.resize_listener.borrow().clone();
         if let Some(listener) = listener {
@@ -83,6 +85,7 @@ impl TestStdout {
         }
     }
 
+    /// Whether the app wants to know about changes of the size.
     pub fn has_resize_listener(&self) -> bool {
         self.resize_listener.borrow().is_some()
     }
@@ -107,6 +110,7 @@ impl TestStdout {
         self.writes.borrow().concat()
     }
 
+    /// Forget everything that was written.
     pub fn clear(&self) {
         self.writes.borrow_mut().clear();
     }
@@ -151,6 +155,7 @@ pub struct TestStdin {
 }
 
 impl TestStdin {
+    /// A terminal without any input yet.
     pub fn new() -> Rc<Self> {
         Rc::new(Self {
             listener: RefCell::default(),
@@ -195,6 +200,7 @@ impl TestStdin {
         self.fails.set(fails);
     }
 
+    /// Whether the app reads input.
     pub fn is_listening(&self) -> bool {
         self.listener.borrow().is_some()
     }
@@ -204,6 +210,7 @@ impl TestStdin {
         self.listener_changes.get()
     }
 
+    /// Whether the app turned raw mode on.
     pub fn is_raw(&self) -> bool {
         self.raw_mode_changes.borrow().last().copied().unwrap_or(false)
     }
@@ -241,8 +248,11 @@ impl InputStream for TestStdin {
 
 /// An app that runs in a test. Returned by [`render`].
 pub struct TestInstance {
+    /// What the app writes to standard output.
     pub stdout: Rc<TestStdout>,
+    /// What the app writes to standard error.
     pub stderr: Rc<TestStdout>,
+    /// Types into the app.
     pub stdin: Rc<TestStdin>,
     instance: Instance,
 }

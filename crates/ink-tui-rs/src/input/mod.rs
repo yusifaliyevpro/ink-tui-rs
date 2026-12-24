@@ -12,21 +12,35 @@ use keypress::Keypress;
 /// The key that was pressed, and which modifiers were held.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct Key {
+    /// The up arrow key.
     pub up_arrow: bool,
+    /// The down arrow key.
     pub down_arrow: bool,
+    /// The left arrow key.
     pub left_arrow: bool,
+    /// The right arrow key.
     pub right_arrow: bool,
+    /// The Page Down key.
     pub page_down: bool,
+    /// The Page Up key.
     pub page_up: bool,
+    /// The Home key.
     pub home: bool,
+    /// The End key.
     pub end: bool,
     /// Enter. Ink calls it `return`, which is a keyword in Rust.
     pub return_: bool,
+    /// The Escape key.
     pub escape: bool,
+    /// Ctrl was held.
     pub ctrl: bool,
+    /// Shift was held. Terminals only report it for some keys, and for uppercase letters.
     pub shift: bool,
+    /// The Tab key.
     pub tab: bool,
+    /// The Backspace key.
     pub backspace: bool,
+    /// The Delete key.
     pub delete: bool,
     /// Alt, or Option on a Mac.
     pub meta: bool,

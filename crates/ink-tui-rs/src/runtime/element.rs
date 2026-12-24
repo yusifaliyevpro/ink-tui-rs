@@ -221,6 +221,7 @@ pub(crate) struct ErrorBoundaryProps {
 
 /// A component with its props. `#[component]` implements this for a struct holding the props.
 pub trait Component: 'static {
+    /// Return what to show for the current props and state.
     fn render(&self) -> Result<Element>;
 
     /// Skip rendering when the props didn't change. Only memoized components return true.
@@ -234,6 +235,7 @@ pub trait Component: 'static {
 }
 
 pub(crate) trait AnyComponent {
+    /// Return what to show for the current props and state.
     fn render(&self) -> Result<Element>;
     fn is_unchanged(&self, next: &dyn AnyComponent) -> bool;
     fn as_any(&self) -> &dyn Any;
@@ -269,6 +271,7 @@ impl Element {
         Self(Some(Rc::new(Node { key: None, kind })))
     }
 
+    /// An element that renders a component.
     pub fn component(component: impl Component) -> Self {
         Self::new(Kind::Component(Rc::new(component)))
     }
@@ -298,6 +301,7 @@ impl Element {
         Self(Some(Rc::new(Node { key, kind: Kind::Fragment(Self(Some(node))) })))
     }
 
+    /// Whether it shows nothing.
     pub fn is_empty(&self) -> bool {
         self.0.is_none()
     }
@@ -356,6 +360,7 @@ impl fmt::Debug for Element {
     note = "to show any other value, turn it into text first, for example with `format!(\"{{value}}\")`"
 )]
 pub trait IntoElement {
+    /// Turn it into an element.
     fn into_element(self) -> Element;
 
     /// Render a value without giving it up. `jsx!` does this for variables.
@@ -455,6 +460,7 @@ display_elements!(char, i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128,
     note = "components return `Element` or `Result<Element>`"
 )]
 pub trait IntoRender {
+    /// Turn it into what `render` returns.
     fn into_render(self) -> Result<Element>;
 }
 

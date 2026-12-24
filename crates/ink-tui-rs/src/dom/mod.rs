@@ -9,7 +9,7 @@ mod text;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use ink_tui_yoga as yoga;
+use yoga_layout as yoga;
 
 pub(crate) use host::{Host, after_commit};
 pub use measure::{BoxMetrics, DomElement, ElementMetrics, measure_element};

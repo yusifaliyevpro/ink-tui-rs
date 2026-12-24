@@ -96,6 +96,7 @@ impl Frames {
     }
 }
 
+/// Whether frames are wrapped in the sequences that make terminals draw them at once.
 pub fn should_synchronize(stdout: &dyn OutputStream, is_interactive: bool) -> bool {
     stdout.is_tty() && is_interactive
 }
