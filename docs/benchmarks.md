@@ -5,19 +5,22 @@ The same screen in three frameworks: a bordered list of 40 rows with four styled
 
 |                                     | Ink 8.0.0 | iocraft 0.9.7 | ink-tui-rs |
 | ----------------------------------- | --------- | ------------- | ---------- |
-| Render to a string                  | 7.4 ms    | 2.6 ms        | 0.67 ms    |
-| Update a running app                | 4.5 ms    |               | 0.21 ms    |
-| Update, with incremental rendering  | 4.5 ms    |               | 0.22 ms    |
-| Program with a box and one text     |           | 1825 KB       | 1282 KB    |
+| Render to a string                  | 6.8 ms    | 2.4 ms        | 0.61 ms    |
+| Update a running app                | 3.8 ms    |               | 0.19 ms    |
+| Update, with incremental rendering  | 4.2 ms    |               | 0.20 ms    |
+| Program with a box and one text     |           | 1783 KB       | 1258 KB    |
 
 Medians of three runs on Windows 11 with an i7-12700H and Node.js 26. Updating isn't measured for iocraft, because it has
 no way to wait for a single update.
 
 ```bash
-cd bench && cargo build --release
-target/release/ink_tui && target/release/iocraft
-NODE_ENV=production FORCE_COLOR=3 node ink.mjs   # needs oracle/setup.sh
+oracle/setup.sh             # once, for the real Ink
+node bench/run.mjs          # measures everything, and writes bench/results.json
+node assets/generate.mjs    # draws the charts in the readme from it
 ```
+
+The numbers of the whole app are from [ripen](https://github.com/yusifaliyevpro/ripen), measured in a real terminal by
+`rust/bench/compare.mjs` in its repository.
 
 ## Making an app faster
 

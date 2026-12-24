@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="ink-tui-rs">
+<rect width="1280" height="640" fill="#0d1117"/>
+<path fill="#ff2d20" d="M110 203h26v26h-26zM136 203h26v26h-26zM110 229h26v26h-26zM110 255h26v26h-26zM136 255h26v26h-26zM136 281h26v26h-26zM136 307h26v26h-26zM136 411h26v26h-26z"/>
+<path fill="#8a3dff" d="M448 203h26v26h-26zM422 229h26v26h-26zM422 255h26v26h-26zM448 255h26v26h-26zM448 281h26v26h-26zM422 307h26v26h-26zM448 307h26v26h-26zM422 333h26v26h-26zM422 385h26v26h-26zM448 411h26v26h-26z"/>
+<path fill="#e02bff" d="M474 203h26v26h-26zM474 229h26v26h-26zM474 255h26v26h-26z"/>
+<path fill="#ff7a00" d="M162 229h26v26h-26zM162 255h26v26h-26zM162 307h26v26h-26zM162 333h26v26h-26zM188 333h26v26h-26zM188 359h26v26h-26zM162 385h26v26h-26z"/>
+<path fill="#8be000" d="M240 281h26v26h-26zM266 281h26v26h-26zM240 307h26v26h-26zM266 307h26v26h-26zM266 333h26v26h-26zM240 359h26v26h-26zM266 359h26v26h-26zM240 385h26v26h-26zM266 385h26v26h-26zM266 411h26v26h-26z"/>
+<path fill="#00d68f" d="M292 281h26v26h-26zM318 281h26v26h-26zM292 307h26v26h-26zM318 307h26v26h-26zM292 333h26v26h-26zM318 333h26v26h-26zM292 359h26v26h-26zM318 359h26v26h-26zM292 385h26v26h-26zM318 385h26v26h-26zM318 411h26v26h-26z"/>
+<path fill="#00c8ff" d="M344 281h26v26h-26zM344 307h26v26h-26zM344 359h26v26h-26zM344 385h26v26h-26z"/>
+<path fill="#ffc400" d="M214 307h26v26h-26zM214 333h26v26h-26zM214 359h26v26h-26zM214 385h26v26h-26zM214 411h26v26h-26z"/>
+<path fill="#2f6bff" d="M370 307h26v26h-26zM370 333h26v26h-26zM396 333h26v26h-26zM370 359h26v26h-26zM396 359h26v26h-26zM370 385h26v26h-26zM370 411h26v26h-26z"/>
+<path fill="#0d1117" d="M240 333h26v26h-26zM344 333h26v26h-26z"/>
+<text x="580" y="250" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="68" font-weight="700" fill="#f0f6fc" text-anchor="start">ink-tui-rs</text>
+<text x="580" y="312" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#9198a1" text-anchor="start">Ink for Rust. Same components,</text>
+<text x="580" y="354" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#9198a1" text-anchor="start">same hooks, same output.</text>
+<text x="580" y="448" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#ff7a45" text-anchor="start">Updates 20× faster, 1/8 of the memory</text>
+</svg>

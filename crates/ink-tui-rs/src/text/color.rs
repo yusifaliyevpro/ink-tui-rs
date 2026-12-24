@@ -9,11 +9,13 @@ use super::ESC;
 /// How many colors the terminal supports.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum ColorLevel {
+    /// No colors.
     None = 0,
     /// The 16 basic colors.
     Basic = 1,
     /// The 256-color palette.
     Ansi256 = 2,
+    /// All 16 million colors.
     TrueColor = 3,
 }
 

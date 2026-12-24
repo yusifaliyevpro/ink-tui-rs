@@ -11,6 +11,7 @@ can move to Rust easily, so when familiarity for Ink users and Rust idiom confli
 - `crates/ink-tui-rs-macros`: `jsx!` and `#[component]`.
 - The layout engine is [`yoga-layout-rs`](https://github.com/yusifaliyevpro/yoga-layout-rs), a port of Yoga 3.2.1 in a
   repository of its own.
+- `assets/`: the logo, charts and demo. `node assets/generate.mjs` draws all of them. Don't edit the SVG files.
 - `oracle/`: Node scripts that record what the real Ink and its text libraries return.
 
 ## Rules
@@ -30,6 +31,7 @@ cargo test --test terminal     # programs in a real pseudo terminal
 node oracle/parity.mjs         # is every test of Ink accounted for?
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --check
+node bench/run.mjs             # compare the speed with Ink and iocraft, then draw the charts again
 ```
 
 ## Tests

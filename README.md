@@ -1,73 +1,200 @@
-# ink-tui-rs
+<p align="center">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/icon.svg" alt="A crab in rainbow colors" width="140">
+</p>
+<h1 align="center">ink-tui-rs</h1>
+<p align="center">
+  <strong>Ink for Rust. Same components, same hooks, same output.</strong>
+</p>
+<p align="center">
+  <a href="https://crates.io/crates/ink-tui-rs"><img src="https://img.shields.io/crates/v/ink-tui-rs?color=e0521f" alt="crates.io"></a>
+  <a href="https://docs.rs/ink-tui-rs"><img src="https://img.shields.io/docsrs/ink-tui-rs" alt="docs.rs"></a>
+  <a href="https://github.com/yusifaliyevpro/ink-tui-rs/actions/workflows/ci.yml"><img src="https://github.com/yusifaliyevpro/ink-tui-rs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
 
-[Ink](https://github.com/vadimdemedes/ink) for Rust. Build terminal UIs with components, hooks and flexbox, using the API
-you already know from Ink and React.
+[Ink](https://github.com/vadimdemedes/ink) lets you build command line apps with React. This is a complete port of Ink 8
+to Rust, made for people who already have an Ink app: it starts at once, needs little memory, and ships as one file
+without Node.js.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/app-dark.svg">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/app-light.svg" alt="ripen moved from Ink to ink-tui-rs: first screen in 63 instead of 232 ms, key presses in 2 instead of 31 ms, 14 instead of 113 MB of memory">
+</picture>
+
+## You know this already
+
+<table>
+<tr><th>Ink, TypeScript</th><th>ink-tui-rs, Rust</th></tr>
+<tr>
+<td valign="top">
+
+```tsx
+import {useState} from 'react';
+import {
+  render, Box, Text, useInput,
+} from 'ink';
+
+const Counter = ({initial}: Props) => {
+  const [count, setCount] =
+    useState(initial);
+
+  useInput((_input, key) => {
+    if (key.upArrow) {
+      setCount(n => n + 1);
+    }
+  });
+
+  return (
+    <Box padding={1} gap={2}>
+      <Text color="green" bold>
+        Count: {count}
+      </Text>
+      {count > 9 && (
+        <Text>Wow</Text>
+      )}
+    </Box>
+  );
+};
+
+render(<Counter initial={0} />);
+```
+
+</td>
+<td valign="top">
 
 ```rust,no_run
 use ink_tui::prelude::*;
 
 #[component]
 fn Counter(initial: i32) -> Element {
-    let (count, set_count) = use_state(|| initial);
+    let (count, set_count) =
+        use_state(|| initial);
 
     use_input(move |_input, key| {
         if key.up_arrow {
-            set_count.update(|count| count + 1);
+            set_count.update(|n| n + 1);
         }
     });
 
     jsx! {
-        <Box flexDirection="column" padding={1}>
-            <Text color="green" bold>"Count: " {count}</Text>
-            if count > 9 { <Text dimColor>"Double digits"</Text> }
+        <Box padding={1} gap={2}>
+            <Text color="green" bold>
+                "Count: " {count}
+            </Text>
+            if count > 9 {
+                <Text>"Wow"</Text>
+            }
         </Box>
     }
 }
 
 fn main() -> Result {
-    render(jsx! { <Counter initial={0} /> }).wait_until_exit()
+    render(jsx! {
+        <Counter initial={0} />
+    })
+    .wait_until_exit()
 }
 ```
 
-- **All of Ink 8.** `Box`, `Text`, `Static`, `Transform`, every hook, focus, paste, kitty keyboard, screen readers,
-  suspending, incremental rendering and the alternate screen.
-- **The parts of React that matter in a terminal.** Effects, context, memo, Suspense, transitions, error boundaries and
-  strict mode.
-- **The same output.** Ink's own test suite is ported ([1,617 of 1,646 tests](docs/parity.md), the rest can't exist in
-  Rust), and layout is a port of the same Yoga version.
+</td>
+</tr>
+</table>
+
+- **[Moving an Ink app to Rust](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/docs/migrating-from-ink.md)** shows everything side by side: state, effects, async
+  work, context, testing, and recipes for popular npm packages.
 - **Mistakes are compile errors.** `flexDirection="colum"` asks whether you meant `"column"`.
-- **Fast.** About 11 times as fast as Ink for a first render and 20 times for an update, and four times as fast as
-  `iocraft` in [our benchmark](docs/benchmarks.md).
-- **No `unsafe` code**, no async runtime to choose, and handles that are `Copy`, so closures don't need clones.
+- **Closures just work, mostly.** Setters, refs and callbacks are `Copy`, so handlers and effects rarely need clones.
 
-## Use it
+## Let an AI agent do it
 
-It isn't published yet. Until then, use it from a folder:
+Give this to your coding agent, in the folder of your Ink app:
 
-```toml
-[dependencies]
-ink-tui-rs = { path = "../ink-tui-rs/crates/ink-tui-rs" }
+```text
+Port this Ink app to Rust with ink-tui-rs, a port of Ink with the same components and hooks.
+
+First read this guide and follow it step by step:
+https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/docs/porting-with-an-agent.md
+
+- Put the Rust version into a new folder. Don't change the original.
+- Same screens, keys, texts, options and files. Don't add or leave out anything.
+- Make a list of all features and npm packages first, and ask me about packages without a good equivalent.
+- Port one screen at a time, with tests, and compare it with the original.
+- Tell me at the end what you checked, what is different, and what is missing.
 ```
 
-The package is called `ink-tui-rs`, and code uses it as `ink_tui`. It needs Rust 1.89 or newer.
+The [guide](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/docs/porting-with-an-agent.md) tells it how to take stock of the app, what replaces which npm package,
+and how to prove that the result is the same.
 
-## Documentation
+## Start
 
-- [Moving an Ink app to Rust](docs/migrating-from-ink.md): TypeScript and Rust side by side, with recipes for popular
-  npm packages.
-- [Differences from Ink](docs/differences.md)
-- [Benchmarks](docs/benchmarks.md)
-- [Examples](crates/ink-tui-rs/examples): all of Ink's, ported. Run one with `cargo run --example alternate_screen`.
+```sh
+cargo add ink-tui-rs
+```
 
-## Platforms
+```rust,no_run
+use ink_tui::prelude::*;
 
-Windows, Linux and macOS. So far it has only been run on Windows. The code for Linux and macOS compiles, but nobody has
-tried it.
+fn main() -> Result {
+    render(jsx! { <Text color="green">"Hello from Rust"</Text> }).wait_until_exit()
+}
+```
 
-## Credits
+<img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/demo.svg" alt="A project generator with a menu, spinners and progress bars">
 
-This is a port of [Ink](https://github.com/vadimdemedes/ink) by Vadim Demedes and Sindre Sorhus, and of
-[Yoga](https://github.com/facebook/yoga) by Meta. The text handling follows `string-width`, `wrap-ansi`, `slice-ansi`,
-`cli-truncate`, `chalk` and `ansi-tokenize`. It isn't affiliated with any of them.
+That is [`examples/showcase.rs`](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/crates/ink-tui-rs/examples/showcase.rs). All of
+[Ink's examples](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/crates/ink-tui-rs/examples) are ported, too:
 
-MIT licensed, see [LICENSE](LICENSE).
+```sh
+git clone https://github.com/yusifaliyevpro/ink-tui-rs && cd ink-tui-rs
+cargo run --example showcase
+```
+
+## Everything from Ink 8
+
+`Box`, `Text`, `Static`, `Transform` and every hook. Focus, paste, the kitty keyboard protocol, screen readers, suspending,
+incremental rendering and the alternate screen. And the parts of React that matter in a terminal: effects, context, memo,
+Suspense, transitions, error boundaries and strict mode.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/tests-dark.svg">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/tests-light.svg" alt="1,617 of Ink's 1,646 tests pass in Rust">
+</picture>
+
+What you see is the same down to the byte. Layouts come from [`yoga-layout-rs`](https://github.com/yusifaliyevpro/yoga-layout-rs),
+a port of the engine that Ink uses. Text is compared with Ink's npm packages, with thousands of random strings in every CI
+run. The tests run on Linux, macOS and Windows. [Every test of Ink](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/docs/parity.md) is listed with its counterpart here.
+
+## Fast
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/library-dark.svg">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/library-light.svg" alt="Drawing a list with 40 rows: Ink 6.8 ms, iocraft 2.4 ms, ink-tui-rs 0.61 ms. Updating it: Ink 3.8 ms, ink-tui-rs 0.19 ms">
+</picture>
+
+A program with a box and a text is 1.3 MB. [How this is measured](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/docs/benchmarks.md), and how to make your app faster.
+
+## What is different
+
+- **npm packages for Ink don't work here.** Common ones like `ink-text-input` and `ink-spinner` are
+  [short recipes](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/docs/migrating-from-ink.md#recipes-for-popular-packages).
+- **A program per platform.** It doesn't need Node.js, but you have to build it for each system.
+- **Rust takes longer to compile** than a bundler needs, and handing data to closures takes some getting used to.
+- `wait_until_exit()` runs the app and blocks, and `println!` has to be the one from `ink_tui` while the app runs.
+- React DevTools, class components and `react-reconciler` don't exist here.
+
+[The complete list](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/docs/differences.md) is short.
+
+Would you rather have a framework that was designed for Rust? Have a look at [`ratatui`](https://ratatui.rs) and
+[`iocraft`](https://crates.io/crates/iocraft).
+
+## Rewritten by AI
+
+Most of this was rewritten from TypeScript by Claude Opus 5.6, in its High and Extra High modes, and directed by me. That is
+why so much here is about proof: Ink's own tests, comparisons with the real Ink, Yoga and npm packages, and no `unsafe`
+code. They check the result, whoever wrote it.
+
+## Thanks
+
+To Vadim Demedes, Sindre Sorhus and everyone who made [Ink](https://github.com/vadimdemedes/ink), and to Meta for
+[Yoga](https://github.com/facebook/yoga). This project isn't affiliated with them.
+
+[MIT](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/LICENSE), like Ink.

@@ -1,5 +1,6 @@
 //! Ink for Rust: build terminal UIs with components, hooks and flexbox.
 
+#![doc(html_logo_url = "https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/icon.svg")]
 #![warn(missing_docs)]
 
 // The macros refer to this crate by name, in its own code too.

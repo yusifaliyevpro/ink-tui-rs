@@ -341,11 +341,11 @@ dependencies = [
  "crossterm_winapi",
  "ctrlc",
  "ink-tui-rs-macros",
- "ink-tui-rs-yoga",
  "rustix",
  "signal-hook 0.4.6",
  "unicode-normalization",
  "unicode-segmentation",
+ "yoga-layout-rs",
 ]
 
 [[package]]
@@ -356,10 +356,6 @@ dependencies = [
  "quote",
  "syn 3.0.10",
 ]
-
-[[package]]
-name = "ink-tui-rs-yoga"
-version = "0.1.0"
 
 [[package]]
 name = "iocraft"
@@ -887,3 +883,7 @@ checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 dependencies = [
  "memchr",
 ]
+
+[[package]]
+name = "yoga-layout-rs"
+version = "0.1.0"
