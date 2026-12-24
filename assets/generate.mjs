@@ -36,7 +36,7 @@ save(
   list({
     title: "The same app, moved from Ink to ink-tui-rs",
     subtitle: "ripen, a dependency updater with lists, dialogs and network requests",
-    accent: "#e0521f",
+    accent: "#ff6a3d",
     groups: asGroups(app, ["Time to the first screen", "Key press to updated screen", "Peak memory"]),
     caption: "Medians in a real terminal. Windows 11, i7-12700H, Node.js 26. Shorter is better.",
   }),
@@ -59,7 +59,7 @@ save(
   list({
     title: "Drawing a list with 40 rows",
     subtitle: "Only the library, without starting a program or a terminal",
-    accent: "#e0521f",
+    accent: "#ff6a3d",
     groups: asGroups(drawing, ["First render", "Update"]),
     caption: "A single update can't be measured in iocraft. Windows 11, i7-12700H, Node.js 26. Shorter is better.",
   }),

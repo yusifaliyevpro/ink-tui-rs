@@ -156,7 +156,7 @@ incremental rendering and the alternate screen. And the parts of React that matt
 Suspense, transitions, error boundaries and strict mode.
 
 <p>
-  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/tests-light.svg" alt="1,617 of Ink's 1,646 tests pass in Rust">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/tests-dark.svg" alt="1,617 of Ink's 1,646 tests pass in Rust">
 </p>
 
 What you see is the same down to the byte. Layouts come from [`yoga-layout-rs`](https://github.com/yusifaliyevpro/yoga-layout-rs),
