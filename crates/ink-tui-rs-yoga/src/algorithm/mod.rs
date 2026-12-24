@@ -12,7 +12,7 @@ use crate::layout::{CachedMeasurement, MAX_CACHED_MEASUREMENTS};
 use crate::style::{
     Align, Dimension, Direction, FlexDirection, Length, PhysicalEdge, PositionType, inexact_eq,
 };
-use crate::tree::{NodeId, Tree};
+use crate::tree::{Node, NodeId, Tree};
 
 /// How the available size passed to a measure function limits the content.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -219,6 +219,9 @@ impl<'t, 'm> Engine<'t, 'm> {
         width: f32,
     ) -> f32 {
         let style = &self.tree[id].style;
+        if !style.has_limits(axis.dimension()) {
+            return value;
+        }
         let max = style.max_size(axis.dimension(), direction, axis_size, width);
         if max >= 0.0 && value > max {
             return max;
@@ -366,15 +369,13 @@ impl<'t, 'm> Engine<'t, 'm> {
     ) {
         let owner_width = constraints.owner[0];
         let direction = self.resolve_direction(id, owner_direction);
-        let node = &mut self.tree[id];
-        node.layout.direction = direction;
-        for edge in [PhysicalEdge::Left, PhysicalEdge::Top, PhysicalEdge::Right, PhysicalEdge::Bottom] {
-            node.layout.margin[edge as usize] = node.style.margin_at(edge, direction, owner_width);
-            node.layout.border[edge as usize] = node.style.border_at(edge, direction);
-            node.layout.padding[edge as usize] = node.style.padding_at(edge, direction, owner_width);
-        }
+        let Node { layout, style, .. } = &mut self.tree[id];
+        layout.direction = direction;
+        layout.margin = style.margin.on_every_side(|edge| style.margin_at(edge, direction, owner_width));
+        layout.border = style.border.on_every_side(|edge| style.border_at(edge, direction));
+        layout.padding = style.padding.on_every_side(|edge| style.padding_at(edge, direction, owner_width));
 
-        let margin = node.layout.margin;
+        let margin = layout.margin;
         let margins = [margin[0] + margin[2], margin[1] + margin[3]];
         let [width, height] = constraints.available;
         let content = Constraints { available: [width - margins[0], height - margins[1]], ..constraints };

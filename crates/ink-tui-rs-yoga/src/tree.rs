@@ -94,6 +94,17 @@ impl Tree {
         self.mark_dirty(parent);
     }
 
+    /// Give a node that has none yet all of its children at once.
+    pub fn set_children(&mut self, parent: NodeId, children: Vec<NodeId>) {
+        debug_assert!(self[parent].children.is_empty(), "the node has no children yet");
+        for &child in &children {
+            debug_assert!(self[child].parent.is_none(), "the child already has a parent");
+            self[child].parent = Some(parent);
+        }
+        self[parent].children = children;
+        self.mark_dirty(parent);
+    }
+
     pub fn remove_child(&mut self, parent: NodeId, child: NodeId) {
         let Some(index) = self[parent].children.iter().position(|&c| c == child) else { return };
         self[parent].children.remove(index);

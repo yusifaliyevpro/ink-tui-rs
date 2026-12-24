@@ -63,15 +63,22 @@ pub(super) struct Drawn {
     text: Rc<str>,
     max_width: f32,
     generation: u32,
+    lines: Lines,
+}
+
+/// Lines of finished cells.
+struct Lines {
     cells: Vec<Cell>,
-    /// Where each line ends in `cells`, and how wide it is.
-    lines: Vec<(usize, i32)>,
+    /// Where all but the last one end in `cells`.
+    breaks: Vec<usize>,
+    /// Of the widest line.
+    width: i32,
 }
 
 impl Drawn {
     /// Whether all of it is visible, so that there is nothing to cut off.
     fn fits(&self, Position { x, clip, .. }: Position) -> bool {
-        clip.x.is_none_or(|(x1, x2)| x >= x1 && self.lines.iter().all(|(_, width)| x + width <= x2))
+        clip.x.is_none_or(|(x1, x2)| x >= x1 && x + self.lines.width <= x2)
     }
 }
 
@@ -229,16 +236,10 @@ impl Renderer {
                 let drawn = match drawn.as_mut().filter(is_same) {
                     Some(drawn) => drawn,
                     None => {
-                        let (cells, lines) = self.finish_text(&wrap(Rc::clone(&text)), props);
+                        let lines = self.finish_text(&wrap(Rc::clone(&text)), props);
                         let generation = self.styles.generation();
                         let text = Rc::clone(&text);
-                        drawn.insert(std::boxed::Box::new(Drawn {
-                            text,
-                            max_width,
-                            generation,
-                            cells,
-                            lines,
-                        }))
+                        drawn.insert(std::boxed::Box::new(Drawn { text, max_width, generation, lines }))
                     }
                 };
                 if drawn.fits(position) {
@@ -384,37 +385,43 @@ impl Renderer {
     }
 
     /// Get the lines of a text ready to be put on the grid.
-    fn finish_text(&mut self, text: &str, style: &TextKind) -> (Vec<Cell>, Vec<(usize, i32)>) {
-        let (mut all, mut lines) = (Vec::new(), Vec::new());
+    fn finish_text(&mut self, text: &str, style: &TextKind) -> Lines {
+        let mut lines = Lines { cells: Vec::with_capacity(text.len()), breaks: Vec::new(), width: 0 };
         let mut parsed = std::mem::take(&mut self.text);
         parsed.clear();
         self.parse(text, &mut parsed);
         for (index, line) in parsed.split(|cell| cell.is_newline()).enumerate() {
-            let mut cells = line.to_vec();
+            if index > 0 {
+                lines.breaks.push(lines.cells.len());
+            }
+            let mut cells = std::mem::take(&mut self.line);
+            cells.clear();
+            cells.extend_from_slice(line);
             self.settle(&mut cells);
-            let width = cells.iter().map(|cell| cell.width()).sum();
+            lines.width = lines.width.max(cells.iter().map(|cell| cell.width()).sum());
             if style.has_effect() {
                 self.apply_style(&mut cells, style, index);
             }
-            all.append(&mut cells);
-            lines.push((all.len(), width));
+            lines.cells.extend_from_slice(&cells);
+            self.line = cells;
         }
         self.text = parsed;
-        (all, lines)
+        lines
     }
 
     fn draw_finished(&mut self, Position { x, y, clip, .. }: Position, drawn: &Drawn) {
         if clip.is_empty() {
             return;
         }
+        let Lines { cells, breaks, .. } = &drawn.lines;
         let mut start = 0;
-        for (row, &(end, _)) in (y..).zip(&drawn.lines) {
+        for (row, end) in (y..).zip(breaks.iter().copied().chain([cells.len()])) {
             let is_visible = clip.y.is_none_or(|(y1, y2)| (y1..y2).contains(&row));
             if let Some(row) = usize::try_from(row).ok().and_then(|row| self.grid.get_mut(row))
                 && is_visible
                 && start < end
             {
-                write_cells(row, x, &drawn.cells[start..end]);
+                write_cells(row, x, &cells[start..end]);
             }
             start = end;
         }

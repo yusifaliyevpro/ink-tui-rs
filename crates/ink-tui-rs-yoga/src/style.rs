@@ -237,6 +237,14 @@ impl Edges {
         }
     }
 
+    /// A value for each physical edge, which is zero without any lengths.
+    pub(crate) fn on_every_side(&self, value: impl Fn(PhysicalEdge) -> f32) -> [f32; 4] {
+        if self.0.is_none() {
+            return [0.0; 4];
+        }
+        [PhysicalEdge::Left, PhysicalEdge::Top, PhysicalEdge::Right, PhysicalEdge::Bottom].map(value)
+    }
+
     /// The most specific length that applies to a physical edge.
     pub(crate) fn resolve(&self, edge: PhysicalEdge, direction: Direction) -> Length {
         let Some(lengths) = &self.0 else { return Length::Undefined };
@@ -426,6 +434,12 @@ impl Style {
                 self.padding_and_border_at(axis.flex_start(), direction, owner_width)
                     + self.padding_and_border_at(axis.flex_end(), direction, owner_width),
             )
+    }
+
+    /// Whether there is a minimum or maximum size. Most boxes have none.
+    pub(crate) fn has_limits(&self, dimension: Dimension) -> bool {
+        self.min_dimensions[dimension as usize].is_defined()
+            || self.max_dimensions[dimension as usize].is_defined()
     }
 
     pub(crate) fn min_size(&self, dim: Dimension, direction: Direction, reference: f32, width: f32) -> f32 {

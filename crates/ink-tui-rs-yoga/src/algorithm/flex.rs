@@ -424,6 +424,9 @@ impl Engine<'_, '_> {
         size: f32,
     ) -> (SizingMode, f32) {
         let style = &self.tree[id].style;
+        if !style.has_limits(axis.dimension()) {
+            return (mode, size);
+        }
         let max = style.max_size(axis.dimension(), direction, owner_size, owner_width)
             + style.margin_along(axis, owner_width);
         match mode {

@@ -31,12 +31,15 @@ pub fn line_update(previous: &str, next: &str, columns: Option<usize>) -> String
         limit -= code.len().min(common - start);
     }
 
-    let mut kept = 0;
+    let mut kept;
     if previous_text.is_ascii() && next_text.is_ascii() {
         kept = limit;
     } else {
-        let mut previous_graphemes = graphemes(&previous_text);
-        for grapheme in graphemes(&next_text) {
+        // Characters can't combine where two from ASCII meet, so comparing starts at the last such place.
+        let bytes = next_text.as_bytes();
+        kept = (1..limit).rev().find(|&at| bytes[at - 1].is_ascii() && bytes[at].is_ascii()).unwrap_or(0);
+        let mut previous_graphemes = graphemes(&previous_text[kept..]);
+        for grapheme in graphemes(&next_text[kept..]) {
             if kept + grapheme.len() > limit || previous_graphemes.next() != Some(grapheme) {
                 break;
             }

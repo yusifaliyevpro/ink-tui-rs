@@ -4,6 +4,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use super::cache::LruCache;
+use super::is_printable_ascii;
 use super::styled::{Cell, StyleTable};
 use super::truncate::{TruncatePosition, truncate};
 use super::width::widest_line;
@@ -72,6 +73,10 @@ fn truncate_lines(text: &str, max_width: f64, position: TruncatePosition) -> Str
 pub fn measure_text(text: &Rc<str>) -> TextSize {
     if text.is_empty() {
         return TextSize::default();
+    }
+    // Faster than looking it up.
+    if is_printable_ascii(text) {
+        return TextSize { width: text.len(), height: 1 };
     }
     if let Some(size) = MEASURED.with_borrow_mut(|cache| cache.get(text)) {
         return size;

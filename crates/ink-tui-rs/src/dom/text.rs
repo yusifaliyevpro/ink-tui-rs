@@ -7,6 +7,7 @@ use super::{Dom, Node, NodeKind, TextKind};
 use crate::components::TextProps;
 use crate::style::TextWrap;
 use crate::text::color::{Color, Layer, Modifier, color_level, colorize};
+use crate::text::is_printable_ascii;
 use crate::text::sanitize::sanitize_ansi;
 use crate::text::wrap::{WrapMode, wrap_ansi};
 
@@ -74,7 +75,15 @@ impl Dom {
             return Rc::clone(text);
         }
         let mut can_cache = true;
-        let text: Rc<str> = Rc::from(self.squash_uncached(node, &mut can_cache));
+        // Most texts are a single plain string.
+        let only = match node.children[..] {
+            [child] => match &self.node(child).kind {
+                NodeKind::Raw(raw) if is_printable_ascii(raw) => Some(Rc::from(&**raw)),
+                _ => None,
+            },
+            _ => None,
+        };
+        let text: Rc<str> = only.unwrap_or_else(|| Rc::from(self.squash_uncached(node, &mut can_cache)));
         if can_cache {
             *node.squashed.borrow_mut() = Some((level, Rc::clone(&text)));
         }
@@ -110,6 +119,9 @@ impl Dom {
             }
         }
 
+        if is_printable_ascii(&text) {
+            return text;
+        }
         if text.contains("\r\n") {
             text = text.replace("\r\n", "\n");
         }

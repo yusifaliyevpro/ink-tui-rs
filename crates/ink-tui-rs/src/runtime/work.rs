@@ -659,8 +659,9 @@ impl Runtime {
             }
             None => return,
         };
-        for child in self.top_nodes(id) {
-            dom.append_child(node, child);
+        let children = self.top_nodes(id);
+        if !children.is_empty() {
+            dom.set_children(node, children);
         }
         self.fibers.borrow_mut()[id].node = Some(node);
     }

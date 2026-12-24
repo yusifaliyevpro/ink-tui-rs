@@ -236,8 +236,18 @@ impl Dom {
         }
     }
 
-    pub fn append_child(&mut self, parent: NodeId, child: NodeId) {
-        self.insert_before(parent, child, None);
+    /// Put a new node's children into it.
+    pub fn set_children(&mut self, parent: NodeId, children: Vec<NodeId>) {
+        if let Some(layout) = self.node(parent).layout {
+            let layouts: Vec<_> = children.iter().filter_map(|&child| self.node(child).layout).collect();
+            if !layouts.is_empty() {
+                self.tree.set_children(layout, layouts);
+            }
+        }
+        for &child in &children {
+            self.node_mut(child).parent = Some(parent);
+        }
+        self.node_mut(parent).children = children;
     }
 
     pub fn insert_before(&mut self, parent: NodeId, child: NodeId, before: Option<NodeId>) {
