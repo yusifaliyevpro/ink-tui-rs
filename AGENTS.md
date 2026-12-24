@@ -66,8 +66,9 @@ INK_TUI_TEXT_CASES=$PWD/target/text.jsonl cargo test --profile compare --test or
 
 ## Releases
 
-Raise `version` in `Cargo.toml` (twice: for the workspace, and for `ink-tui-rs-macros` in the dependencies) and push to
-`main`. `publish.yml` runs CI, publishes to crates.io, and creates the tag and the GitHub release. There is no changelog
+Raise `version` in `Cargo.toml` (twice: for the workspace, and for `ink-tui-rs-macros` in the dependencies) and open a
+pull request. When it is merged, `publish.yml` runs CI, publishes to crates.io, and creates the tag and the GitHub
+release. The notes are generated from the pull requests, so give them titles that read well there. There is no changelog
 file. When it needs changes of `yoga-layout-rs`, publish that first. Until then, `.cargo/config.toml` (ignored by git)
 can point to a local copy:
 
