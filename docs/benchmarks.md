@@ -5,14 +5,12 @@ The same screen in three frameworks: a bordered list of 40 rows with four styled
 
 |                                     | Ink 8.0.0 | iocraft 0.9.7 | ink-tui-rs |
 | ----------------------------------- | --------- | ------------- | ---------- |
-| Render to a string                  | 14.9 ms   | 5.7 ms        | 2.5 ms     |
-| Update a running app                | 8.5 ms    |               | 1.2 ms     |
-| Update, with incremental rendering  | 9.0 ms    |               | 1.3 ms     |
-| Program with a box and one text     |           | 1825 KB       | 1277 KB    |
-| The same, compressed with gzip      |           | 706 KB        | 549 KB     |
+| Render to a string                  | 5.3 ms    | 2.1 ms        | 0.68 ms    |
+| Update a running app                | 3.1 ms    |               | 0.22 ms    |
+| Update, with incremental rendering  | 3.3 ms    |               | 0.23 ms    |
+| Program with a box and one text     |           | 1825 KB       | 1275 KB    |
 
-Medians of three runs on Windows 11 with an i7-12700H and Node.js 26. The processor was running at less than half of its
-speed, so compare the columns and don't take the times as absolute. Updating isn't measured for iocraft, because it has
+Medians of three runs on Windows 11 with an i7-12700H and Node.js 26. Updating isn't measured for iocraft, because it has
 no way to wait for a single update.
 
 ```bash
