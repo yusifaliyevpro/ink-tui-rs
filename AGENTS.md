@@ -67,7 +67,7 @@ INK_TUI_TEXT_CASES=$PWD/target/text.jsonl cargo test --profile compare --test or
 ## Releases
 
 Raise `version` in `Cargo.toml` (twice: for the workspace, and for `ink-tui-rs-macros` in the dependencies) and open a
-pull request. When it is merged, `publish.yml` runs CI, publishes to crates.io, and creates the tag and the GitHub
+pull request. When it is merged and CI passed, `publish.yml` publishes to crates.io, and creates the tag and the GitHub
 release. The notes are generated from the pull requests, so give them titles that read well there. There is no changelog
 file. When it needs changes of `yoga-layout-rs`, publish that first. Until then, `.cargo/config.toml` (ignored by git)
 can point to a local copy:
@@ -76,3 +76,8 @@ can point to a local copy:
 [patch.crates-io]
 yoga-layout-rs = { path = "../yoga-layout-rs" }
 ```
+
+- CI runs once for each merge. Its last job starts `publish.yml` if the version is new, which checks that this CI run passed
+  for this very commit. `workflow_run` would be simpler, but crates.io doesn't trust it.
+- Nothing is published before the environment `crates-io` is approved on GitHub.
+- Actions are pinned to exact commits, with the version behind them. Change both together.
