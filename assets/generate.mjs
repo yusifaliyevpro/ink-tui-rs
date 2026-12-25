@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { list, panels, save, saveThemes, testChart } from "./draw.mjs";
+import { list, save, testChart, themes } from "./draw.mjs";
 import { drawLogos, rainbow } from "./logo.mjs";
 import { animate } from "./terminal.mjs";
 
@@ -13,8 +13,6 @@ const times = (before, after) => `${before / after < 5 ? Number((before / after)
 
 drawLogos(dir);
 
-const accent = "#ff6a3d";
-const glow = [rainbow[0], rainbow[7]];
 const compare = (title, metric, unit, word) => {
   const { typescript, rust } = ripen[metric];
   const bars = [
@@ -41,9 +39,6 @@ save(
     caption: "Medians in a real terminal. Windows 11, i7-12700H, Node.js 26. Shorter is better.",
   }),
 );
-saveThemes(dir, "app", (theme) =>
-  panels(theme, { accent, glow, panels: app, caption: "The same app, before and after. Windows 11, i7-12700H, Node.js 26." }),
-);
 
 const milliseconds = (value) => `${(value / 1000).toFixed(value < 1000 ? 2 : 1)} ms`;
 const library = (title, metric) => {
@@ -64,17 +59,15 @@ save(
     caption: "A single update can't be measured in iocraft. Windows 11, i7-12700H, Node.js 26. Shorter is better.",
   }),
 );
-saveThemes(dir, "library", (theme) =>
-  panels(theme, { accent, glow, panels: drawing, caption: "Windows 11, i7-12700H, Node.js 26. A single update can't be measured in iocraft." }),
-);
 
 // The parity check knows best: "1617 ported, 29 not applicable, 0 missing of 1646"
 const parity = execFileSync(process.execPath, [join(dir, "../oracle/parity.mjs")], { encoding: "utf8" });
 const [ported, impossible, missing, total] = parity.match(/(\d+) ported, (\d+) not applicable, (\d+) missing of (\d+)/).slice(1).map(Number);
 if (missing > 0) throw new Error(parity);
 const number = (value) => value.toLocaleString("en-US");
-saveThemes(dir, "tests", (theme) =>
-  testChart(theme, {
+save(
+  join(dir, "tests-dark.svg"),
+  testChart(themes.dark, {
     result: number(ported),
     word: `of Ink's ${number(total)} tests pass in Rust`,
     caption: `Each square is a test. The ${impossible} gray ones are about things that don't exist in Rust.`,
