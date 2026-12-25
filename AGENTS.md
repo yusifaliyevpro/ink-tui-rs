@@ -34,6 +34,16 @@ cargo fmt --check
 node bench/run.mjs             # compare the speed with Ink and iocraft, then draw the charts again
 ```
 
+## Test-driven development
+
+- **Bugs:** first write a test that reproduces the bug, and see it fail for the right reason. Then fix it, and see the test
+  pass.
+- **Features and optimizations:** first implement them, then write tests for them in the same pull request. For an
+  optimization, measure before and after, and make sure that a test fails when its shortcut is wrong.
+- After changes to drawing or the runtime, also run many random screens:
+  `INK_TUI_COUNT=2000 INK_TUI_SEED=1000 cargo test --release --test redraw`.
+- Run all checks at the end, so that everything else stays green.
+
 ## Tests
 
 - `tests/ink/recorded` is generated from what the real Ink did. Change `oracle/gen-tests.mjs`, not the files.
@@ -66,8 +76,8 @@ INK_TUI_TEXT_CASES=$PWD/target/text.jsonl cargo test --profile compare --test or
 
 ## Releases
 
-Raise `version` in `Cargo.toml` (twice: for the workspace, and for `ink-tui-rs-macros` in the dependencies) and open a
-pull request. When it is merged and CI passed, `publish.yml` publishes to crates.io, and creates the tag and the GitHub
+Raise `version` in `Cargo.toml` (twice: for the workspace, and for `ink-tui-rs-macros` in the dependencies, where the `=`
+stays) and open a pull request. When it is merged and CI passed, `publish.yml` publishes to crates.io, and creates the tag and the GitHub
 release. The notes are generated from the pull requests, so give them titles that read well there. There is no changelog
 file. When it needs changes of `yoga-layout-rs`, publish that first. Until then, `.cargo/config.toml` (ignored by git)
 can point to a local copy:

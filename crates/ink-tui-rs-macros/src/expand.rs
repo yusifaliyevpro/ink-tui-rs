@@ -79,13 +79,7 @@ fn expand_node(node: &Node) -> TokenStream {
             quote!(::ink_tui::Element::fragment(#children))
         }
         Node::Text(literal) => {
-            let text = match literal {
-                Lit::Str(text) => text.value(),
-                Lit::Char(c) => c.value().to_string(),
-                Lit::Int(number) => number.base10_digits().to_owned(),
-                Lit::Float(number) => number.base10_digits().to_owned(),
-                _ => String::new(),
-            };
+            let text = literal_text(literal);
             quote_spanned!(literal.span()=> ::ink_tui::__private::text(#text))
         }
         Node::Expr(expression) => {
@@ -119,6 +113,34 @@ fn expand_node(node: &Node) -> TokenStream {
                 }
                 ::ink_tui::IntoElement::into_element(__items)
             }}
+        }
+    }
+}
+
+fn literal_text(literal: &Lit) -> String {
+    match literal {
+        Lit::Str(text) => text.value(),
+        Lit::Char(c) => c.value().to_string(),
+        Lit::Int(number) => number.base10_digits().to_owned(),
+        Lit::Float(number) => number.base10_digits().to_owned(),
+        _ => String::new(),
+    }
+}
+
+/// A child of `<Text>` or `<Transform>`, where strings and numbers need no element of their own.
+fn text_child(child: &Node) -> TokenStream {
+    match child {
+        Node::Text(literal) => {
+            let text = literal_text(literal);
+            quote_spanned!(literal.span()=> .child(#text))
+        }
+        Node::Expr(expression) => {
+            let borrow = is_name(expression).then(|| quote!(&));
+            quote_spanned!(expression.span()=> .child(#borrow #expression))
+        }
+        _ => {
+            let child = node(child);
+            quote!(.child(#child))
         }
     }
 }
@@ -327,9 +349,14 @@ fn expand_builtin(builtin: &Builtin, element: &Element, attributes: &[&Attribute
             ));
         }
         None => {
+            let is_text = matches!(builtin.name, "Text" | "Transform");
             for child in element.children.iter().filter(|child| !matches!(child, Node::Empty)) {
-                let child = node(child);
-                calls.push(quote!(.child(#child)));
+                calls.push(if is_text {
+                    text_child(child)
+                } else {
+                    let child = node(child);
+                    quote!(.child(#child))
+                });
             }
         }
     }

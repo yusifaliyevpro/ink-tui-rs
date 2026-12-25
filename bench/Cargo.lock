@@ -335,7 +335,7 @@ dependencies = [
 
 [[package]]
 name = "ink-tui-rs"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "async-io",
  "crossterm_winapi",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "ink-tui-rs-macros"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -886,4 +886,6 @@ dependencies = [
 
 [[package]]
 name = "yoga-layout-rs"
-version = "0.1.0"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f437635b4e317ac7e07a56b583661db58d6970437821f9e89351862f22941983"

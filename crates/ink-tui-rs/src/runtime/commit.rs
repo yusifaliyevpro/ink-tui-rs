@@ -10,7 +10,7 @@ use super::element::{Kind, Str};
 use super::fiber::{FiberId, Tag, flags};
 use super::hooks::{Effect, Hook, Phase};
 use super::lanes::Lanes;
-use super::work::{release_hooks, text_kind};
+use super::work::{plain_text, release_hooks, text_kind};
 use super::{Root, Runtime, constant, defer, runtime};
 use crate::dom::{DomElement, NodeId};
 use crate::error::{Error, Result};
@@ -123,17 +123,26 @@ impl Runtime {
     // ── DOM changes ──────────────────────────────────────────────────
 
     fn commit_mutation(&self, commit: &mut Commit<'_>, id: FiberId) {
-        let deletions = std::mem::take(&mut self.fibers.borrow_mut()[id].deletions);
+        let (deletions, has_work_below) = {
+            let mut fibers = self.fibers.borrow_mut();
+            let fiber = &mut fibers[id];
+            (fiber.deletions.take(), fiber.subtree_flags & flags::MUTATION != 0)
+        };
         for child in deletions.into_iter().flat_map(|deletions| *deletions) {
             self.commit_deletion(commit, child);
         }
-        self.for_children_with(id, flags::MUTATION, |child| self.commit_mutation(commit, child));
+        if has_work_below {
+            self.for_children(id, |child| self.commit_mutation(commit, child));
+        }
 
         let (fiber_flags, tag, node, current) = {
             let fibers = self.fibers.borrow();
             let fiber = &fibers[id];
             (fiber.flags, fiber.tag, fiber.node, fiber.alternate)
         };
+        if fiber_flags & flags::MUTATION == 0 {
+            return;
+        }
         if fiber_flags & flags::PLACEMENT != 0 {
             self.commit_placement(commit, id);
         }
@@ -149,7 +158,7 @@ impl Runtime {
                 {
                     self.detach_ref(current);
                 }
-                if let (true, Some(node)) = (fiber_flags & flags::UPDATE != 0, node) {
+                if let (true, Some(node)) = (fiber_flags & flags::HOST_UPDATE != 0, node) {
                     self.commit_node_update(commit, id, node);
                 }
             }
@@ -178,8 +187,9 @@ impl Runtime {
             Some(Kind::Text(text)) => dom.set_text(node, text.clone()),
             Some(Kind::Box { props, .. }) => dom.update_box(node, Rc::clone(props)),
             Some(kind) => {
-                if let Some(props) = text_kind(kind, background, commit.root.is_screen_reader_enabled) {
-                    dom.update_text(node, props);
+                let is_screen_reader = commit.root.is_screen_reader_enabled;
+                if let Some(props) = text_kind(kind, background, is_screen_reader) {
+                    dom.update_text(node, props, plain_text(kind, is_screen_reader));
                 }
             }
             None => {}

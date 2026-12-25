@@ -96,6 +96,13 @@ help: the trait `IntoElement` is not implemented for `User`
             Rc<str>
           and $N others
   = note: required for `&User` to implement `IntoElement`
+note: required by a bound in `Text::child`
+ --> src/components/text.rs
+  |
+  | impl Text {
+...
+  |     pub fn child(mut self, child: impl IntoElement) -> Self {
+  |                                        ^^^^^^^^^^^ required by this bound in `Text::child`
 
 error[E0277]: `&User` can't be rendered
  --> tests/ui/types.rs:9:27
@@ -117,6 +124,13 @@ error[E0277]: `&User` can't be rendered
             Rc<str>
           and $N others
   = note: required for `&User` to implement `IntoElement`
+note: required by a bound in `Text::child`
+ --> src/components/text.rs
+  |
+  | impl Text {
+...
+  |     pub fn child(mut self, child: impl IntoElement) -> Self {
+  |                                        ^^^^^^^^^^^ required by this bound in `Text::child`
 help: consider annotating `User` with `#[derive(Clone)]`
   |
 3 + #[derive(Clone)]

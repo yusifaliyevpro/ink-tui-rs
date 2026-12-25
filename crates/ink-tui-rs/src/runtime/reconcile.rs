@@ -136,15 +136,15 @@ impl Pass<'_> {
     fn is_visible(&self, element: &Element) -> bool {
         match element.node().map(|node| &node.kind) {
             Some(Kind::Box { props, .. }) => !(self.is_screen_reader && props.aria.is_hidden),
-            Some(Kind::StyledText { props, children }) => {
+            Some(Kind::StyledText { props, content }) => {
                 if self.is_screen_reader {
-                    !props.aria_hidden && (!children.is_empty() || props.aria_label.is_some())
+                    !props.aria_hidden && (!content.is_empty() || props.aria_label.is_some())
                 } else {
-                    !children.is_empty()
+                    !content.is_empty()
                 }
             }
-            Some(Kind::Transform { label, children, .. }) => {
-                !children.is_empty() || (self.is_screen_reader && label.is_some())
+            Some(Kind::Transform { label, content, .. }) => {
+                !content.is_empty() || (self.is_screen_reader && label.is_some())
             }
             Some(_) => true,
             None => false,

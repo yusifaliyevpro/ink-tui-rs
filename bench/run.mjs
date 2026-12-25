@@ -29,7 +29,7 @@ const microseconds = Object.fromEntries(
 const kilobytes = { iocraft: exe("hello_iocraft"), "ink-tui-rs": exe("hello_ink_tui") };
 for (const [name, path] of Object.entries(kilobytes)) kilobytes[name] = Math.round(statSync(path).size / 1024);
 
-// `ripen` holds what `rust/bench/compare.mjs` in the repository of ripen measures. It is copied by hand.
+// `ripen` holds what `bench/compare.mjs` in the repository of ripen measures. It is copied by hand.
 const { ripen } = JSON.parse(readFileSync(file, "utf8"));
 const results = { machine: cpus()[0].model.trim(), platform: process.platform, date: new Date().toISOString().slice(0, 10), microseconds, kilobytes, ripen };
 writeFileSync(file, `${JSON.stringify(results, null, 2)}\n`);

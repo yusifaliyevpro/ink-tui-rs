@@ -6,7 +6,7 @@ pub(crate) mod render;
 mod styles;
 mod text;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use yoga_layout as yoga;
@@ -37,8 +37,10 @@ pub(crate) enum NodeKind {
     Text {
         props: TextKind,
         is_nested: bool,
+        /// Plain text, if there are no children.
+        content: Str,
     },
-    /// A piece of plain text.
+    /// A piece of plain text next to other children.
     Raw(Str),
 }
 
@@ -59,6 +61,8 @@ pub(crate) struct Node {
     squashed: RefCell<Option<(ColorLevel, Rc<str>)>>,
     /// Text the way it was drawn last, for as long as it stays the same.
     drawn: RefCell<Option<std::boxed::Box<Drawn>>>,
+    /// The smallest width that the layout asked about since the text was marked.
+    narrowest: Cell<f32>,
     generation: u32,
 }
 
@@ -72,6 +76,7 @@ impl Node {
             is_hidden: false,
             squashed: RefCell::new(None),
             drawn: RefCell::new(None),
+            narrowest: Cell::new(f32::INFINITY),
             generation,
         }
     }
@@ -98,6 +103,12 @@ pub(crate) struct Dom {
     pub static_node: Option<NodeId>,
     pub previous_static_node: Option<NodeId>,
     pub is_static_dirty: bool,
+    /// How many static nodes there are. Most apps have none, and then nobody has to look for one.
+    static_count: usize,
+    /// Texts that changed, but not their size.
+    same_size: Vec<NodeId>,
+    /// The last layout was only calculated to confirm the one before.
+    is_layout_settled: bool,
     layout_listeners: Vec<(u64, Callback)>,
     next_listener: u64,
 }
@@ -118,6 +129,9 @@ impl Dom {
             static_node: None,
             previous_static_node: None,
             is_static_dirty: false,
+            static_count: 0,
+            same_size: Vec::new(),
+            is_layout_settled: false,
             layout_listeners: Vec::new(),
             next_listener: 0,
         }
@@ -163,13 +177,14 @@ impl Dom {
     pub fn create_box(&mut self, props: Rc<BoxProps>) -> NodeId {
         let layout = self.tree.new_node();
         styles::apply_box(&mut self.tree, layout, &props.style);
+        self.static_count += usize::from(props.is_static);
         let id = self.insert(NodeKind::Box { props });
         self.node_mut(id).layout = Some(layout);
         id
     }
 
-    pub fn create_text(&mut self, props: TextKind, is_nested: bool) -> NodeId {
-        let id = self.insert(NodeKind::Text { props, is_nested });
+    pub fn create_text(&mut self, props: TextKind, content: Str, is_nested: bool) -> NodeId {
+        let id = self.insert(NodeKind::Text { props, is_nested, content });
         if !is_nested {
             let layout = self.tree.new_node();
             styles::apply_text(&mut self.tree, layout);
@@ -200,26 +215,36 @@ impl Dom {
                 self.tree.set_display(layout, yoga::Display::None);
             }
         }
+        self.static_count += usize::from(props.is_static);
+        self.static_count -= usize::from(self.node(id).is_static());
         self.node_mut(id).kind = NodeKind::Box { props };
     }
 
-    pub fn update_text(&mut self, id: NodeId, props: TextKind) {
-        let NodeKind::Text { props: old, is_nested } = &mut self.node_mut(id).kind else { return };
-        if *old == props {
-            return;
+    pub fn update_text(&mut self, id: NodeId, props: TextKind, content: Str) {
+        let node = self.node_mut(id);
+        let NodeKind::Text { props: old, is_nested, content: old_content } = &mut node.kind else { return };
+        let mut is_changed = *old_content != content;
+        if is_changed {
+            *old_content = content;
         }
-        // The style of nested text is part of what the text around it measures.
-        let is_dirty = *is_nested || old.wrap() != props.wrap();
-        *old = props;
-        *self.node_mut(id).drawn.get_mut() = None;
-        if is_dirty {
-            self.mark_text_dirty(id);
+        if *old != props {
+            // The style of nested text is part of the text around it.
+            is_changed |= *is_nested;
+            if old.wrap() != props.wrap() {
+                node.narrowest.set(0.0);
+                is_changed = true;
+            }
+            *old = props;
+            *node.drawn.get_mut() = None;
+        }
+        if is_changed {
+            self.mark_text_changed(id);
         }
     }
 
     pub fn set_text(&mut self, id: NodeId, text: Str) {
         self.node_mut(id).kind = NodeKind::Raw(text);
-        self.mark_text_dirty(id);
+        self.mark_text_changed(id);
     }
 
     /// Hide or show a node when the boundary around it suspends or resumes.
@@ -232,7 +257,7 @@ impl Dom {
             self.tree.set_display(layout, display);
         }
         if self.node(id).layout.is_none() {
-            self.mark_text_dirty(id);
+            self.mark_text_changed(id);
         }
     }
 
@@ -265,7 +290,7 @@ impl Dom {
         self.node_mut(parent).children.insert(index, child);
         self.node_mut(child).parent = Some(parent);
         if self.node(parent).is_text() {
-            self.mark_text_dirty(parent);
+            self.mark_text_changed(parent);
         }
     }
 
@@ -277,7 +302,7 @@ impl Dom {
         self.node_mut(child).parent = None;
         self.node_mut(parent).children.retain(|&sibling| sibling != child);
         if self.node(parent).is_text() {
-            self.mark_text_dirty(parent);
+            self.mark_text_changed(parent);
         }
     }
 
@@ -304,20 +329,29 @@ impl Dom {
         for child in std::mem::take(&mut self.node_mut(id).children) {
             self.release(child);
         }
+        self.static_count -= usize::from(self.node(id).is_static());
         let node = self.node_mut(id);
         *node = Node::new(NodeKind::Root, node.generation.wrapping_add(1));
         self.free.push(id.index);
     }
 
-    /// Forget the squashed text up to the closest text that is measured, and measure that again.
-    fn mark_text_dirty(&mut self, id: NodeId) {
+    /// Forget the squashed text up to the closest text that is measured, and measure that again if its size
+    /// can be different.
+    fn mark_text_changed(&mut self, id: NodeId) {
         let mut next = Some(id);
         while let Some(id) = next {
             let node = self.node_mut(id);
-            *node.squashed.get_mut() = None;
+            let old = node.squashed.get_mut().take();
             if let Some(layout) = node.layout {
+                let node = self.node(id);
                 // The root is no text and has nothing to measure.
-                if node.parent.is_some() {
+                if node.parent.is_none() {
+                    return;
+                }
+                if old.is_some_and(|(_, old)| self.has_same_size(node, &old)) {
+                    self.same_size.push(id);
+                } else {
+                    node.narrowest.set(f32::INFINITY);
                     self.tree.mark_dirty(layout);
                 }
                 return;
@@ -326,9 +360,35 @@ impl Dom {
         }
     }
 
+    /// Whether a text takes as much space as before, in every width that the layout asked about.
+    fn has_same_size(&self, node: &Node, old: &Rc<str>) -> bool {
+        let (old, new) = (measure_text(old), measure_text(&self.squash(node)));
+        // With less space than that, it was wrapped, and the new text may wrap in other places.
+        old == new && new.width as f32 <= node.narrowest.get()
+    }
+
     pub fn calculate_layout(&mut self, width: usize) {
         let Some(root) = self.node(self.root).layout else { return };
         self.tree.set_dimension(root, yoga::Dimension::Width, yoga::Length::points(width as f32));
+
+        // Texts of the same size need no new layout. Yoga remembers sizes from before, though, and its results
+        // can be off by a cell until the next time, so that Ink's layout settles with the next change.
+        let same_size = std::mem::take(&mut self.same_size);
+        let has_changed = self.tree.is_dirty(root);
+        if !has_changed && (same_size.is_empty() || self.is_layout_settled) {
+            return;
+        }
+        for id in same_size {
+            // Texts may be gone by now.
+            if let Some(node) = self.get(id)
+                && let Some(layout) = node.layout
+            {
+                node.narrowest.set(f32::INFINITY);
+                self.tree.mark_dirty(layout);
+            }
+        }
+        self.is_layout_settled = !has_changed;
+
         // The tree is taken out so that measuring can read the text nodes meanwhile.
         let mut tree = std::mem::take(&mut self.tree);
         tree.calculate_layout(
@@ -347,6 +407,9 @@ impl Dom {
     fn measure_text_node(&self, node: &Node, width: f32, mode: yoga::MeasureMode) -> yoga::Size {
         let NodeKind::Text { props, .. } = &node.kind else { return yoga::Size::default() };
         let text = self.squash(node);
+        if mode != yoga::MeasureMode::Undefined {
+            node.narrowest.set(node.narrowest.get().min(width));
+        }
         let natural = measure_text(&text);
         let as_size = |size: crate::text::wrap_text::TextSize| yoga::Size {
             width: size.width as f32,
@@ -363,7 +426,7 @@ impl Dom {
     }
 
     pub fn find_static_node(&self) -> Option<NodeId> {
-        self.find_static_below(self.root)
+        if self.static_count == 0 { None } else { self.find_static_below(self.root) }
     }
 
     fn find_static_below(&self, id: NodeId) -> Option<NodeId> {
@@ -398,4 +461,54 @@ pub(crate) fn box_inside_text() -> Error {
 
 pub(crate) fn text_outside_text(text: &str) -> Error {
     Error::new(format!("Text string \"{text}\" must be rendered inside <Text> component"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn text(dom: &mut Dom, content: &'static str) -> NodeId {
+        dom.create_text(TextKind::Transform(None), Str::Static(content), false)
+    }
+
+    /// Whether the last change led to a new layout.
+    fn has_new_layout(dom: &mut Dom, width: usize) -> bool {
+        let root = dom.node(dom.root).layout.unwrap();
+        dom.tree.mark_layout_seen(root);
+        dom.calculate_layout(width);
+        dom.tree.has_new_layout(root)
+    }
+
+    #[test]
+    fn texts_only_lead_to_a_new_layout_when_their_size_changes() {
+        let mut dom = Dom::new();
+        let (first, second) = (text(&mut dom, "a"), text(&mut dom, "long text"));
+        dom.set_children(dom.root, vec![first, second]);
+        let change = |dom: &mut Dom, id: NodeId, content: &'static str| {
+            dom.update_text(id, TextKind::Transform(None), Str::Static(content));
+        };
+        assert!(has_new_layout(&mut dom, 20));
+        assert!(!has_new_layout(&mut dom, 20), "nothing changed");
+
+        change(&mut dom, first, "b");
+        assert!(has_new_layout(&mut dom, 20), "the layout settles once");
+        for content in ["c", "\x1b[1md\x1b[22m", "é", "c"] {
+            change(&mut dom, first, content);
+            assert!(!has_new_layout(&mut dom, 20), "{content:?} is as wide as before");
+        }
+        for content in ["cc", "c\nc", "", "日"] {
+            change(&mut dom, first, content);
+            assert!(has_new_layout(&mut dom, 20), "{content:?} has another size");
+        }
+
+        // The second text has to wrap now, and nobody knows where without a new layout.
+        assert!(has_new_layout(&mut dom, 6));
+        for content in ["text long", "long text", "lo ngtext"] {
+            change(&mut dom, second, content);
+            assert!(has_new_layout(&mut dom, 6), "{content:?} can wrap in other places");
+        }
+        change(&mut dom, second, "l ongtext");
+        dom.remove(second);
+        assert!(has_new_layout(&mut dom, 6), "texts can be gone before they are measured again");
+    }
 }

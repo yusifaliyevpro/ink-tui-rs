@@ -29,8 +29,8 @@ use std::rc::Rc;
 
 pub use constant::Constant;
 pub use context::{Context, create_context, use_context};
-pub use element::{Children, Component, Element, IntoElement, IntoRender};
-pub(crate) use element::{ErrorBoundaryProps, Kind, List, Str};
+pub use element::{Children, Component, Element, IntoElement, IntoRender, TextChild};
+pub(crate) use element::{ErrorBoundaryProps, Kind, List, Str, TextContent};
 pub use hooks::{
     Callback, CallbackFn, CallbackProp, Dispatch, EveryRender, IntoCleanup, Ref, SetState, StartTransition,
     start_transition, use_callback, use_callback_prop, use_deferred_value, use_effect, use_effect_event,

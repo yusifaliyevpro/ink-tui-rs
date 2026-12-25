@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use crate::runtime::{Element, IntoElement, Kind, List};
+use crate::runtime::{Element, IntoElement, Kind, List, TextChild, TextContent};
 use crate::style::{IntoProp, TextWrap};
 use crate::text::color::Color;
 
@@ -15,7 +15,7 @@ use crate::text::color::Color;
 #[must_use]
 pub struct Text {
     props: TextProps,
-    children: List,
+    children: List<TextChild>,
 }
 
 #[derive(Clone, PartialEq, Default)]
@@ -64,7 +64,7 @@ impl Text {
 
     /// Add text, or another `Text`.
     pub fn child(mut self, child: impl IntoElement) -> Self {
-        self.children.push(child.into_element());
+        self.children.push(child.into_text_child());
         self
     }
 
@@ -112,12 +112,12 @@ impl Text {
 
 impl IntoElement for Text {
     fn into_element(self) -> Element {
-        let children = self.children.into_element();
+        let content = TextContent::from(self.children);
         // Like Ink, text without children takes no space at all.
-        if children.is_empty() && self.props.aria_label.is_none() {
+        if content.is_empty() && self.props.aria_label.is_none() {
             return Element::EMPTY;
         }
-        Element::new(Kind::StyledText { props: self.props, children })
+        Element::new(Kind::StyledText { props: self.props, content })
     }
 }
 
@@ -162,7 +162,7 @@ impl IntoElement for Newline {
 pub struct Transform {
     transform: Option<TransformFn>,
     label: Option<Rc<str>>,
-    children: List,
+    children: List<TextChild>,
 }
 
 #[derive(Clone)]
@@ -200,17 +200,17 @@ impl Transform {
 
     /// Add text, or another `Text`.
     pub fn child(mut self, child: impl IntoElement) -> Self {
-        self.children.push(child.into_element());
+        self.children.push(child.into_text_child());
         self
     }
 }
 
 impl IntoElement for Transform {
     fn into_element(self) -> Element {
-        let children = self.children.into_element();
-        if children.is_empty() && self.label.is_none() {
+        let content = TextContent::from(self.children);
+        if content.is_empty() && self.label.is_none() {
             return Element::EMPTY;
         }
-        Element::new(Kind::Transform { transform: self.transform, label: self.label, children })
+        Element::new(Kind::Transform { transform: self.transform, label: self.label, content })
     }
 }

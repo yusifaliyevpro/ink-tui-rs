@@ -1,25 +1,25 @@
 {
   "machine": "12th Gen Intel(R) Core(TM) i7-12700H",
   "platform": "win32",
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "microseconds": {
     "render to string": {
-      "Ink": 6806.5,
-      "iocraft": 2436.8,
-      "ink-tui-rs": 613.4
+      "Ink": 7292.4,
+      "iocraft": 2711.6,
+      "ink-tui-rs": 557.1
     },
     "update": {
-      "Ink": 3790.2,
-      "ink-tui-rs": 188
+      "Ink": 4512.5,
+      "ink-tui-rs": 135.7
     },
     "update, incremental": {
-      "Ink": 4182.7,
-      "ink-tui-rs": 204.5
+      "Ink": 4270,
+      "ink-tui-rs": 139.5
     }
   },
   "kilobytes": {
     "iocraft": 1783,
-    "ink-tui-rs": 1258
+    "ink-tui-rs": 1263
   },
   "ripen": {
     "version (ms)": {

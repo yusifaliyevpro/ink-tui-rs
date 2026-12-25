@@ -104,23 +104,109 @@ impl std::hash::Hash for Str {
     }
 }
 
-/// Children without a wrapper of their own. A few of them are kept in place.
+/// Something inside of a text.
+#[doc(hidden)]
 #[derive(Clone)]
-pub(crate) enum List {
-    Short { length: u8, items: [Element; 4] },
-    Long(Vec<Element>),
+pub enum TextChild {
+    /// Text that needs no element of its own.
+    Plain(TextPiece),
+    Element(Element),
 }
 
-impl Default for List {
+#[derive(Clone)]
+pub struct TextPiece(pub(crate) Str);
+
+impl Default for TextChild {
     fn default() -> Self {
-        Self::Short { length: 0, items: [Element::EMPTY; 4] }
+        Self::Element(Element::EMPTY)
     }
 }
 
-impl std::ops::Deref for List {
-    type Target = [Element];
+impl TextChild {
+    fn is_plain(&self) -> bool {
+        match self {
+            Self::Plain(_) => true,
+            Self::Element(element) => element.is_plain_text(),
+        }
+    }
 
-    fn deref(&self) -> &[Element] {
+    fn push_to(&self, out: &mut impl fmt::Write) -> fmt::Result {
+        match self {
+            Self::Plain(text) => out.write_str(&text.0),
+            Self::Element(element) => element.write_plain_text(out),
+        }
+    }
+}
+
+/// What is inside of a text element.
+#[derive(Clone)]
+pub(crate) enum TextContent {
+    /// Nothing but strings, which are kept as one. They need neither elements nor fibers.
+    Plain(Str),
+    Children(Element),
+}
+
+impl TextContent {
+    pub fn is_empty(&self) -> bool {
+        matches!(self, Self::Children(children) if children.is_empty())
+    }
+}
+
+impl From<List<TextChild>> for TextContent {
+    fn from(mut list: List<TextChild>) -> Self {
+        match &mut *list {
+            [] => return Self::Children(Element::EMPTY),
+            [TextChild::Plain(text)] => return Self::Plain(text.0.clone()),
+            [TextChild::Element(element)] if element.is_empty() || !element.is_plain_text() => {
+                return Self::Children(std::mem::take(element));
+            }
+            _ => {}
+        }
+        if list.iter().all(TextChild::is_plain) {
+            let mut short = ShortStr::default();
+            if list.iter().all(|child| child.push_to(&mut short).is_ok()) {
+                return Self::Plain(Str::Short(short));
+            }
+            let mut long = String::new();
+            let is_complete = list.iter().all(|child| child.push_to(&mut long).is_ok());
+            debug_assert!(is_complete, "strings have room for everything");
+            return Self::Plain(Str::Shared(Rc::from(long)));
+        }
+        // Every child keeps its position, which decides about the state of components among them.
+        let children = list.iter_mut().map(|child| match std::mem::take(child) {
+            TextChild::Plain(text) => Element::new(Kind::Text(text.0)),
+            TextChild::Element(element) => element,
+        });
+        Self::Children(children.collect::<List>().into_element())
+    }
+}
+
+/// Children without a wrapper of their own. A few of them are kept in place.
+#[derive(Clone)]
+pub(crate) enum List<T = Element> {
+    Short { length: u8, items: [T; 4] },
+    Long(Vec<T>),
+}
+
+impl<T: Default> Default for List<T> {
+    fn default() -> Self {
+        Self::Short { length: 0, items: Default::default() }
+    }
+}
+
+impl<T> std::ops::DerefMut for List<T> {
+    fn deref_mut(&mut self) -> &mut [T] {
+        match self {
+            Self::Short { length, items } => &mut items[..usize::from(*length)],
+            Self::Long(items) => items,
+        }
+    }
+}
+
+impl<T> std::ops::Deref for List<T> {
+    type Target = [T];
+
+    fn deref(&self) -> &[T] {
         match self {
             Self::Short { length, items } => &items[..usize::from(*length)],
             Self::Long(items) => items,
@@ -128,8 +214,8 @@ impl std::ops::Deref for List {
     }
 }
 
-impl List {
-    pub fn push(&mut self, item: Element) {
+impl<T: Default> List<T> {
+    pub fn push(&mut self, item: T) {
         match self {
             Self::Short { length, items } => match items.get_mut(usize::from(*length)) {
                 Some(slot) => {
@@ -146,7 +232,9 @@ impl List {
             Self::Long(items) => items.push(item),
         }
     }
+}
 
+impl List {
     /// One child stays as it is, like in JSX.
     pub fn into_element(mut self) -> Element {
         match &mut self {
@@ -181,12 +269,12 @@ pub(crate) enum Kind {
     },
     StyledText {
         props: TextProps,
-        children: Element,
+        content: TextContent,
     },
     Transform {
         transform: Option<TransformFn>,
         label: Option<Rc<str>>,
-        children: Element,
+        content: TextContent,
     },
     Provider(Provider),
     Suspense {
@@ -314,6 +402,26 @@ impl Element {
         self.0.as_ref()?.key.as_ref()
     }
 
+    /// Whether there is nothing but strings.
+    pub(crate) fn is_plain_text(&self) -> bool {
+        self.0.as_ref().is_none_or(|node| match &node.kind {
+            Kind::Text(_) => true,
+            Kind::List(items) => items.iter().all(Self::is_plain_text),
+            Kind::Fragment(children) => children.is_plain_text(),
+            _ => false,
+        })
+    }
+
+    /// Write the strings of plain text.
+    fn write_plain_text(&self, out: &mut impl fmt::Write) -> fmt::Result {
+        match self.0.as_ref().map(|node| &node.kind) {
+            Some(Kind::Text(text)) => out.write_str(text),
+            Some(Kind::List(items)) => items.iter().try_for_each(|item| item.write_plain_text(out)),
+            Some(Kind::Fragment(children)) => children.write_plain_text(out),
+            _ => Ok(()),
+        }
+    }
+
     pub(crate) fn ptr_eq(&self, other: &Self) -> bool {
         match (&self.0, &other.0) {
             (Some(a), Some(b)) => Rc::ptr_eq(a, b),
@@ -329,6 +437,15 @@ impl PartialEq for Element {
     }
 }
 
+impl fmt::Debug for TextContent {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Plain(text) => write!(f, "{:?}", &**text),
+            Self::Children(children) => children.fmt(f),
+        }
+    }
+}
+
 impl fmt::Debug for Element {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let Some(node) = &self.0 else { return f.write_str("Empty") };
@@ -338,8 +455,8 @@ impl fmt::Debug for Element {
             Kind::Fragment(children) => f.debug_tuple("Fragment").field(children).finish(),
             Kind::Component(_) => f.write_str("Component"),
             Kind::Box { children, .. } => f.debug_tuple("Box").field(children).finish(),
-            Kind::StyledText { children, .. } => f.debug_tuple("Text").field(children).finish(),
-            Kind::Transform { children, .. } => f.debug_tuple("Transform").field(children).finish(),
+            Kind::StyledText { content, .. } => f.debug_tuple("Text").field(content).finish(),
+            Kind::Transform { content, .. } => f.debug_tuple("Transform").field(content).finish(),
             Kind::Provider(provider) => f.debug_tuple("Provider").field(&provider.children).finish(),
             Kind::Suspense { children, .. } => f.debug_tuple("Suspense").field(children).finish(),
             Kind::Offscreen { children, .. } => f.debug_tuple("Offscreen").field(children).finish(),
@@ -370,6 +487,37 @@ pub trait IntoElement {
     {
         self.clone().into_element()
     }
+
+    /// Put it into a text. Strings and numbers need no element for that.
+    #[doc(hidden)]
+    fn into_text_child(self) -> TextChild
+    where
+        Self: Sized,
+    {
+        TextChild::Element(self.into_element())
+    }
+
+    /// The same without giving it up.
+    #[doc(hidden)]
+    fn to_text_child(&self) -> TextChild
+    where
+        Self: Clone + Sized,
+    {
+        self.clone().into_text_child()
+    }
+}
+
+/// For everything that is text: an element with it, or only the text for a `Text`.
+macro_rules! text_element {
+    ($self:ident => $text:expr) => {
+        fn into_element($self) -> Element {
+            Element::new(Kind::Text($text))
+        }
+
+        fn into_text_child($self) -> TextChild {
+            TextChild::Plain(TextPiece($text))
+        }
+    };
 }
 
 impl IntoElement for Element {
@@ -381,6 +529,10 @@ impl IntoElement for Element {
 impl<T: IntoElement + Clone> IntoElement for &T {
     fn into_element(self) -> Element {
         self.to_element()
+    }
+
+    fn into_text_child(self) -> TextChild {
+        self.to_text_child()
     }
 }
 
@@ -400,6 +552,10 @@ impl<T: IntoElement> IntoElement for Option<T> {
     fn into_element(self) -> Element {
         self.map(IntoElement::into_element).unwrap_or_default()
     }
+
+    fn into_text_child(self) -> TextChild {
+        self.map(IntoElement::into_text_child).unwrap_or_default()
+    }
 }
 
 impl<T: IntoElement> IntoElement for Vec<T> {
@@ -415,39 +571,33 @@ impl<T: IntoElement, const N: usize> IntoElement for [T; N] {
 }
 
 impl IntoElement for Rc<str> {
-    fn into_element(self) -> Element {
-        Element::new(Kind::Text(Str::Shared(self)))
-    }
+    text_element!(self => Str::Shared(self));
 }
 
 impl IntoElement for &str {
-    fn into_element(self) -> Element {
-        Element::new(Kind::Text(self.into()))
-    }
+    text_element!(self => self.into());
 }
 
 impl IntoElement for String {
-    fn into_element(self) -> Element {
-        self.as_str().into_element()
-    }
+    text_element!(self => self.as_str().into());
 
     fn to_element(&self) -> Element {
         self.as_str().into_element()
     }
+
+    fn to_text_child(&self) -> TextChild {
+        self.as_str().into_text_child()
+    }
 }
 
 impl IntoElement for Cow<'_, str> {
-    fn into_element(self) -> Element {
-        (*self).into_element()
-    }
+    text_element!(self => (*self).into());
 }
 
 macro_rules! display_elements {
     ($($type:ty),+) => {$(
         impl IntoElement for $type {
-            fn into_element(self) -> Element {
-                Element::new(Kind::Text(Str::display(&self)))
-            }
+            text_element!(self => Str::display(&self));
         }
     )+};
 }
