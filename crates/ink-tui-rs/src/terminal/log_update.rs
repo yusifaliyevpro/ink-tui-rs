@@ -65,7 +65,9 @@ fn visible_line_count(line_count: usize, text: &str) -> usize {
 }
 
 fn count_lines(text: &str) -> usize {
-    text.bytes().filter(|&b| b == b'\n').count() + 1
+    // Small sums let the compiler count many bytes at once.
+    let count = |bytes: &[u8]| bytes.iter().map(|&b| u8::from(b == b'\n')).sum::<u8>();
+    text.as_bytes().chunks(255).map(|bytes| usize::from(count(bytes))).sum::<usize>() + 1
 }
 
 impl LogUpdate {
@@ -242,6 +244,19 @@ fn push_changes(out: &mut String, previous: &str, next: &str, columns: Option<Op
         }
         if moves_on {
             out.push('\n');
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_any_number_of_lines() {
+        for count in [0, 1, 7, 254, 255, 256, 1000] {
+            assert_eq!(count_lines(&"\n".repeat(count)), count + 1);
+            assert_eq!(count_lines(&"some text\n".repeat(count)), count + 1);
         }
     }
 }

@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use super::{Dom, Node, NodeKind, TextKind};
 use crate::components::TextProps;
+use crate::runtime::Str;
 use crate::style::TextWrap;
 use crate::text::color::{Color, Layer, Modifier, color_level, colorize};
 use crate::text::is_printable_ascii;
@@ -76,11 +77,12 @@ impl Dom {
         }
         let mut can_cache = true;
         // Most texts are a single plain string.
-        let only = match node.children[..] {
-            [child] => match &self.node(child).kind {
-                NodeKind::Raw(raw) if is_printable_ascii(raw) => Some(Rc::from(&**raw)),
-                _ => None,
-            },
+        let only = match &node.kind {
+            _ if !node.children.is_empty() => None,
+            NodeKind::Text { content: Str::Shared(text), .. } if is_printable_ascii(text) => {
+                Some(Rc::clone(text))
+            }
+            NodeKind::Text { content, .. } if is_printable_ascii(content) => Some(Rc::from(&**content)),
             _ => None,
         };
         let text: Rc<str> = only.unwrap_or_else(|| Rc::from(self.squash_uncached(node, &mut can_cache)));
@@ -94,6 +96,9 @@ impl Dom {
     /// next time.
     fn squash_uncached(&self, node: &Node, can_cache: &mut bool) -> String {
         let mut text = String::new();
+        if let NodeKind::Text { content, .. } = &node.kind {
+            text.push_str(content);
+        }
         for &child in &node.children {
             let child = self.node(child);
             let props = match &child.kind {

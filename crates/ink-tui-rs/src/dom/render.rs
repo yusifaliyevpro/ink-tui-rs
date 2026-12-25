@@ -59,8 +59,9 @@ pub fn check_frames() {
 
 /// The finished lines of a text node, and everything they depend on besides its props.
 pub(super) struct Drawn {
-    /// Replaced when the content or the color level changes.
+    /// Replaced when the content changes.
     text: Rc<str>,
+    color_level: ColorLevel,
     max_width: f32,
     generation: u32,
     lines: Lines,
@@ -174,7 +175,7 @@ impl Renderer {
             if index > 0 {
                 out.push('\n');
             }
-            if row != last_row {
+            if !Cell::are_equal(row, last_row) {
                 text.clear();
                 // Unstyled spaces at the end would only be trimmed again.
                 let len = row.iter().rposition(|cell| *cell != Cell::BLANK).map_or(0, |last| last + 1);
@@ -228,8 +229,10 @@ impl Renderer {
                     return;
                 }
                 let mut drawn = node.drawn.borrow_mut();
+                let color_level = color_level();
                 let is_same = |drawn: &&mut std::boxed::Box<Drawn>| {
                     Rc::ptr_eq(&drawn.text, &text)
+                        && drawn.color_level == color_level
                         && drawn.max_width == max_width
                         && drawn.generation == self.styles.generation()
                 };
@@ -239,7 +242,13 @@ impl Renderer {
                         let lines = self.finish_text(&wrap(Rc::clone(&text)), props);
                         let generation = self.styles.generation();
                         let text = Rc::clone(&text);
-                        drawn.insert(std::boxed::Box::new(Drawn { text, max_width, generation, lines }))
+                        drawn.insert(std::boxed::Box::new(Drawn {
+                            text,
+                            color_level,
+                            max_width,
+                            generation,
+                            lines,
+                        }))
                     }
                 };
                 if drawn.fits(position) {
@@ -377,8 +386,24 @@ impl Renderer {
                 self.draw_text(Position { y: position.y + row, ..position }, line, None);
             }
         } else if !cells.is_empty() && !position.clip.is_empty() {
-            for row in 0..rows {
-                self.draw_cells(Position { y: position.y + row, ..position }, &cells, 1, line, None);
+            let clip = position.clip;
+            let is_outside = clip
+                .x
+                .is_some_and(|(x1, x2)| position.x > x2 || position.x + (widest_line(line) as i32) < x1);
+            let (mut first, mut end) = (position.y.max(0), (position.y + rows).min(self.grid.len() as i32));
+            if let Some((y1, y2)) = clip.y {
+                (first, end) = (first.max(y1), end.min(y2));
+            }
+            if !is_outside && first < end {
+                // Every row gets the same cells, so they only have to be prepared once.
+                let mut prepared = std::mem::take(&mut self.line);
+                let x = self.prepare_line(position.x, clip, &cells, None, 0, &mut prepared);
+                if !prepared.is_empty() {
+                    for row in &mut self.grid[first as usize..end as usize] {
+                        write_cells(row, x, &prepared);
+                    }
+                }
+                self.line = prepared;
             }
         }
         self.text = cells;
@@ -471,7 +496,7 @@ impl Renderer {
 
     fn draw_line(
         &mut self,
-        mut x: i32,
+        x: i32,
         row: usize,
         clip: Clip,
         line: &[Cell],
@@ -479,27 +504,41 @@ impl Renderer {
         index: usize,
     ) {
         let mut cells = std::mem::take(&mut self.line);
+        let x = self.prepare_line(x, clip, line, style, index, &mut cells);
+        if !cells.is_empty() {
+            write_cells(&mut self.grid[row], x, &cells);
+        }
+        self.line = cells;
+    }
+
+    /// Get the visible part of a line ready to be put on the grid. Returns the column it starts at.
+    fn prepare_line(
+        &mut self,
+        mut x: i32,
+        clip: Clip,
+        line: &[Cell],
+        style: Option<&TextKind>,
+        index: usize,
+        cells: &mut Vec<Cell>,
+    ) -> i32 {
         cells.clear();
         cells.extend_from_slice(line);
-        self.settle(&mut cells);
+        self.settle(cells);
 
         if let Some((x1, x2)) = clip.x {
             let width: i32 = cells.iter().map(|cell| cell.width()).sum();
             let from = (x1 - x).max(0);
             let to = if x + width > x2 { x2 - x } else { width };
             if from > 0 || to < width {
-                slice_columns(&mut cells, from, to);
-                self.settle(&mut cells);
+                slice_columns(cells, from, to);
+                self.settle(cells);
             }
             x = x.max(x1);
         }
         if let Some(style) = style.filter(|style| style.has_effect()) {
-            self.apply_style(&mut cells, style, index);
+            self.apply_style(cells, style, index);
         }
-        if !cells.is_empty() {
-            write_cells(&mut self.grid[row], x, &cells);
-        }
-        self.line = cells;
+        x
     }
 
     /// Give the cells the styles they have after being printed and parsed again, which can order

@@ -166,7 +166,7 @@ run. The tests run on Linux, macOS and Windows. [Every test of Ink](https://gith
 ## Fast
 
 <p>
-  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/library.svg" alt="Drawing a list with 40 rows: Ink 6.8 ms, iocraft 2.4 ms, ink-tui-rs 0.61 ms. Updating it: Ink 3.8 ms, ink-tui-rs 0.19 ms">
+  <img src="https://raw.githubusercontent.com/yusifaliyevpro/ink-tui-rs/main/assets/library.svg" alt="Drawing a list with 40 rows: Ink 7.3 ms, iocraft 2.7 ms, ink-tui-rs 0.56 ms. Updating it: Ink 4.5 ms, ink-tui-rs 0.14 ms">
 </p>
 
 A program with a box and a text is 1.3 MB. [How this is measured](https://github.com/yusifaliyevpro/ink-tui-rs/blob/main/docs/benchmarks.md), and how to make your app faster.

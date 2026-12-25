@@ -39,8 +39,10 @@ pub(crate) mod flags {
     pub const STRICT: u16 = 1 << 8;
     /// Render the fallback this time.
     pub const DID_CAPTURE: u16 = 1 << 9;
+    /// A box or text with new props. Unlike [`UPDATE`], it has no layout effects.
+    pub const HOST_UPDATE: u16 = 1 << 10;
 
-    pub const MUTATION: u16 = PLACEMENT | UPDATE | DELETION | REF | VISIBILITY;
+    pub const MUTATION: u16 = PLACEMENT | UPDATE | HOST_UPDATE | DELETION | REF | VISIBILITY;
     pub const LAYOUT: u16 = UPDATE | REF | VISIBILITY | CALLBACK | STRICT;
 }
 
@@ -246,6 +248,19 @@ impl Fibers {
         let fiber = self.slots[id.index()].take()?;
         self.free.push(id);
         Some(fiber)
+    }
+
+    /// The closest box or text around a fiber.
+    pub fn host_parent(&self, id: FiberId) -> Option<&Fiber> {
+        let mut next = self[id].parent;
+        while let Some(parent) = next {
+            let parent = &self[parent];
+            if parent.tag.is_host() {
+                return Some(parent);
+            }
+            next = parent.parent;
+        }
+        None
     }
 
     #[cfg(test)]

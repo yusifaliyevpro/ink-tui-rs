@@ -6,7 +6,7 @@
 use std::rc::Rc;
 
 use super::cache::FastMap;
-use super::unicode::{first_grapheme, is_ignorable};
+use super::unicode::{east_asian_width, first_alone, first_grapheme, is_ignorable};
 use super::width::grapheme_width;
 use super::{BEL, ESC, c1_at, char_len};
 
@@ -199,6 +199,16 @@ impl Cell {
         Self::new(Glyph::CONTINUATION, self.style(), 0)
     }
 
+    /// Whether two rows look the same.
+    pub fn are_equal(a: &[Self], b: &[Self]) -> bool {
+        // Comparing several cells at once is a lot faster than stopping at the first difference.
+        let differs = |a: &Self, b: &Self| (a.glyph.0 ^ b.glyph.0) | (a.look ^ b.look);
+        a.len() == b.len()
+            && a.chunks(16)
+                .zip(b.chunks(16))
+                .all(|(a, b)| a.iter().zip(b).fold(0, |differences, (a, b)| differences | differs(a, b)) == 0)
+    }
+
     /// A space with this cell's style, for when only half of a wide character is visible.
     pub fn blanked(self) -> Self {
         Self::new(Self::BLANK.glyph, self.style(), 1)
@@ -316,6 +326,11 @@ impl StyleTable {
             if matches!(bytes[i], 0x20..=0x7e) && bytes.get(i + 1).is_none_or(u8::is_ascii) {
                 cells.push(Cell::new(Glyph(bytes[i].into()), style, 1));
                 i += 1;
+                continue;
+            }
+            if let Some(only) = first_alone(&s[i..]) {
+                cells.push(Cell::new(Glyph(only.into()), style, east_asian_width(only) as u8));
+                i += only.len_utf8();
                 continue;
             }
             let grapheme = first_grapheme(&s[i..]);
@@ -502,4 +517,28 @@ fn diff(from: &[Code], to: &[Code]) -> String {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_difference_between_rows_counts() {
+        let row = vec![Cell::BLANK; 40];
+        assert!(Cell::are_equal(&row, &row.clone()));
+        assert!(Cell::are_equal(&[], &[]));
+        assert!(!Cell::are_equal(&row, &row[1..]));
+        for index in 0..row.len() {
+            for other in [
+                Cell::new(Glyph(u32::from('x')), StyleId::default(), 1),
+                Cell::new(Cell::BLANK.glyph, StyleId(1), 1),
+                Cell::new(Cell::BLANK.glyph, StyleId::default(), 2),
+            ] {
+                let mut changed = row.clone();
+                changed[index] = other;
+                assert!(!Cell::are_equal(&row, &changed) && !Cell::are_equal(&changed, &row));
+            }
+        }
+    }
 }

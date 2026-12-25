@@ -5,10 +5,10 @@ The same screen in three frameworks: a bordered list of 40 rows with four styled
 
 |                                     | Ink 8.0.0 | iocraft 0.9.7 | ink-tui-rs |
 | ----------------------------------- | --------- | ------------- | ---------- |
-| Render to a string                  | 6.8 ms    | 2.4 ms        | 0.61 ms    |
-| Update a running app                | 3.8 ms    |               | 0.19 ms    |
-| Update, with incremental rendering  | 4.2 ms    |               | 0.20 ms    |
-| Program with a box and one text     |           | 1783 KB       | 1258 KB    |
+| Render to a string                  | 7.3 ms    | 2.7 ms        | 0.56 ms    |
+| Update a running app                | 4.5 ms    |               | 0.14 ms    |
+| Update, with incremental rendering  | 4.3 ms    |               | 0.14 ms    |
+| Program with a box and one text     |           | 1783 KB       | 1263 KB    |
 
 Medians of three runs on Windows 11 with an i7-12700H and Node.js 26. Updating isn't measured for iocraft, because it has
 no way to wait for a single update.
@@ -20,7 +20,7 @@ node assets/generate.mjs    # draws the charts in the readme from it
 ```
 
 The numbers of the whole app are from [ripen](https://github.com/yusifaliyevpro/ripen), measured in a real terminal by
-`rust/bench/compare.mjs` in its repository.
+`bench/compare.mjs` in its repository.
 
 ## Making an app faster
 
@@ -34,6 +34,8 @@ The numbers of the whole app are from [ripen](https://github.com/yusifaliyevpro/
 
 - **`#[component(memo)]`** for the rows of a list and other parts that rarely change. Give them small props, such as a
   `Shared` list and an index in place of a copy of the item.
+- **Changes that keep the size of texts** don't need a new layout, which is most of the work in deeply nested screens. Show
+  a space where nothing is selected instead of leaving the text out.
 - **Parts without variables cost nothing.** `jsx!` creates `<Text color="gray">"Name"</Text>` only once, and rendering
   skips it from then on.
 - **`Shared<T>` or `Rc<T>`** for long lists in state and props, because every render gets a copy.

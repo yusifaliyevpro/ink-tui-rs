@@ -84,8 +84,9 @@ impl App {
                 (true, false) => "[",
                 _ => "",
             });
-            if let NodeKind::Raw(text) = &node.kind {
-                out.push_str(text);
+            match &node.kind {
+                NodeKind::Raw(text) | NodeKind::Text { content: text, .. } => out.push_str(text),
+                _ => {}
             }
             for (index, &child) in node.children.iter().enumerate() {
                 let is_block = dom.node(child).layout.is_some();
@@ -804,4 +805,54 @@ fn tags_tell_components_apart() {
     let a = component(|| text("a"));
     let b = component(|| text("b"));
     assert!(Tag::of(&a) != Tag::of(&b));
+}
+
+/// Plain text is kept in its node, and everything else in nodes of its own.
+#[test]
+fn text_can_change_into_any_other_content() {
+    let id = || component(use_id);
+    let contents: Vec<std::boxed::Box<dyn Fn() -> Element>> = vec![
+        std::boxed::Box::new(|| text("a")),
+        std::boxed::Box::new(|| text("a text that is too long to be kept in place")),
+        std::boxed::Box::new(|| text("")),
+        std::boxed::Box::new(|| text(None::<&str>)),
+        std::boxed::Box::new(|| text(vec!["x", "y"])),
+        std::boxed::Box::new(|| text(Element::fragment("fragment"))),
+        std::boxed::Box::new(|| {
+            Text::new().child("n=").child(5).child(None::<&str>).child('!').into_element()
+        }),
+        std::boxed::Box::new(|| Text::new().child("n=").child(text("nested")).child(5).into_element()),
+        std::boxed::Box::new(|| text(component(|| "component"))),
+        std::boxed::Box::new(|| text(text("only nested"))),
+        std::boxed::Box::new(|| Text::new().child(vec!["x"]).child(component(|| text(1))).into_element()),
+    ];
+    let fresh: Vec<String> =
+        contents.iter().map(|content| App::new(View::new().child(content())).show()).collect();
+    for (old, old_shown) in contents.iter().zip(&fresh) {
+        for (new, new_shown) in contents.iter().zip(&fresh) {
+            let app = App::new(View::new().child(old()));
+            app.render(View::new().child(new()));
+            assert_eq!(app.show(), *new_shown);
+            app.render(View::new().child(old()));
+            assert_eq!(app.show(), *old_shown);
+        }
+    }
+
+    // Text around a component doesn't change its position, and so it keeps its state.
+    let around = |before: Option<&str>| text(vec![before.into_element(), id(), "after".into_element()]);
+    let app = App::new(around(None));
+    let shown = app.show();
+    app.render(around(Some("before")));
+    assert_eq!(app.show(), format!("before{shown}"));
+}
+
+#[test]
+fn plain_text_needs_no_fibers() {
+    let app = App::new(View::new().child(Text::new().child("n=").child(5)));
+    assert_eq!(app.show(), "[n=5]");
+    let (fibers, nodes) = (runtime().fiber_count(), app.root.dom.borrow().len());
+    app.render(View::new());
+    assert_eq!(app.root.dom.borrow().len(), nodes - 1);
+    assert!(runtime().fiber_count() <= fibers);
+    assert_eq!(nodes, 3, "the root, the box and the text");
 }

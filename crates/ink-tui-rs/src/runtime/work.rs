@@ -3,7 +3,7 @@
 
 use std::rc::{Rc, Weak};
 
-use super::element::{Element, IntoElement, Kind};
+use super::element::{Element, Kind, Str, TextContent};
 use super::fiber::{Fiber, FiberId, SharedList, Tag, flags};
 use super::hooks::{Hook, Rendering};
 use super::lanes::Lanes;
@@ -20,16 +20,10 @@ const MAX_RENDER_PASSES: usize = 25;
 
 impl Runtime {
     pub(super) fn perform_unit(&self, unit: FiberId) {
-        let result = match self.begin(unit) {
-            Ok(Some(child)) => {
-                self.set_next_unit(Some(child));
-                Ok(())
-            }
+        match self.begin(unit) {
+            Ok(Some(child)) => self.set_next_unit(Some(child)),
             Ok(None) => self.complete_upwards(unit),
-            Err(error) => Err((unit, error)),
-        };
-        if let Err((source, error)) = result {
-            self.handle_error(source, error);
+            Err(error) => self.handle_error(unit, error),
         }
     }
 
@@ -43,10 +37,10 @@ impl Runtime {
     fn begin(&self, id: FiberId) -> Result<Option<FiberId>, Error> {
         let lanes = self.render_lanes();
         let (current, element, tag, can_skip) = {
-            let mut fibers = self.fibers.borrow_mut();
-            let current = fibers[id].alternate;
-            let is_same = current.is_some_and(|current| fibers[id].element.ptr_eq(&fibers[current].memoized));
-            let fiber = &mut fibers[id];
+            let fibers = self.fibers.borrow();
+            let fiber = &fibers[id];
+            let current = fiber.alternate;
+            let is_same = current.is_some_and(|current| fiber.element.ptr_eq(&fibers[current].memoized));
             let has_work = fiber.lanes.intersects(lanes)
                 || fiber.context_changed
                 || fiber.flags & flags::DID_CAPTURE != 0;
@@ -366,21 +360,8 @@ impl Runtime {
 
     // ── Boxes and text ───────────────────────────────────────────────
 
-    /// The closest box or text around a fiber.
-    fn host_parent(&self, id: FiberId) -> Option<FiberId> {
-        let fibers = self.fibers.borrow();
-        let mut next = fibers[id].parent;
-        while let Some(parent) = next {
-            if fibers[parent].tag.is_host() {
-                return Some(parent);
-            }
-            next = fibers[parent].parent;
-        }
-        None
-    }
-
     fn is_inside_text(&self, id: FiberId) -> bool {
-        self.host_parent(id).is_some_and(|parent| self.fibers.borrow()[parent].tag.is_text_container())
+        self.fibers.borrow().host_parent(id).is_some_and(|parent| parent.tag.is_text_container())
     }
 
     fn begin_host(
@@ -390,47 +371,45 @@ impl Runtime {
         kind: &Kind,
         tag: Tag,
     ) -> Result<Option<FiberId>, Error> {
-        let parent = self.host_parent(id);
-        let (inherited, is_inside_text) = parent.map_or((Color::Unset, false), |parent| {
+        let (inherited, is_inside_text) = {
             let fibers = self.fibers.borrow();
-            (fibers[parent].background, fibers[parent].tag.is_text_container())
-        });
+            let parent = fibers.host_parent(id);
+            parent.map_or((Color::Unset, false), |parent| (parent.background, parent.tag.is_text_container()))
+        };
         if tag == Tag::Box && is_inside_text {
             return Err(dom::box_inside_text());
         }
 
         let is_screen_reader = self.is_screen_reader.get();
-        let label = |label: &Option<Rc<str>>| label.clone().filter(|_| is_screen_reader);
-        // Unlike the label of a `Transform`, an empty `aria-label` counts as none.
-        let aria_label = |text: &Option<Rc<str>>| label(text).filter(|text| !text.is_empty());
-        let (own, children, label) = match kind {
+        let (own, children) = match kind {
             Kind::Box { props, children } => {
                 let own = props.style.background_color.filter(|color| *color != Color::Unset);
                 // A label takes the place of the content, as text of its own.
-                let label = aria_label(&props.aria.label).map(|label| {
-                    let props = TextProps::default();
-                    Element::new(Kind::StyledText { props, children: label.into_element() })
-                });
-                (own, children, label)
+                let children = match aria_label(&props.aria.label, is_screen_reader) {
+                    Some(label) => Element::new(Kind::StyledText {
+                        props: TextProps::default(),
+                        content: TextContent::Plain(Str::Shared(label)),
+                    }),
+                    None => children.clone(),
+                };
+                (own, children)
             }
-            Kind::StyledText { props, children } => {
-                (props.background_color, children, aria_label(&props.aria_label).map(|l| l.into_element()))
-            }
-            Kind::Transform { label: text, children, .. } => {
-                (None, children, label(text).map(|label| label.into_element()))
-            }
-            _ => return Ok(None),
+            Kind::StyledText { props, .. } => (props.background_color, text_children(kind, is_screen_reader)),
+            _ => (None, text_children(kind, is_screen_reader)),
         };
         let background = own.unwrap_or(inherited);
-        let old_background = current.map(|current| self.fibers.borrow()[current].background);
-        self.fibers.borrow_mut()[id].background = background;
+        let old_background = {
+            let mut fibers = self.fibers.borrow_mut();
+            fibers[id].background = background;
+            current.map(|current| fibers[current].background)
+        };
         if old_background.is_some_and(|old| old != background) {
             // Children that didn't change otherwise still have to pick up the new color.
             self.propagate(id, self.render_lanes(), &|fiber| {
                 if fiber.tag.is_host() { Reach::Affected } else { Reach::Continue }
             });
         }
-        Ok(self.begin_children(id, current, label.as_ref().unwrap_or(children)))
+        Ok(self.begin_children(id, current, &children))
     }
 
     /// Schedule everything below `id` that depends on a value that changed.
@@ -562,38 +541,34 @@ impl Runtime {
     // ── Up ───────────────────────────────────────────────────────────
 
     /// Complete a fiber and then its parents, until there is a sibling to go on with.
-    fn complete_upwards(&self, unit: FiberId) -> Result<(), (FiberId, Error)> {
+    fn complete_upwards(&self, unit: FiberId) {
         let mut next = Some(unit);
         while let Some(id) = next {
-            self.complete(id).map_err(|error| (id, error))?;
-            let (sibling, parent) = {
-                let fibers = self.fibers.borrow();
-                (fibers[id].sibling, fibers[id].parent)
-            };
+            let (sibling, parent) = self.complete(id);
             if sibling.is_some() {
                 self.set_next_unit(sibling);
-                return Ok(());
+                return;
             }
             next = parent;
         }
         self.set_next_unit(None);
-        Ok(())
     }
 
-    fn complete(&self, id: FiberId) -> Result<(), Error> {
-        let (tag, node, current) = {
-            let fibers = self.fibers.borrow();
-            (fibers[id].tag, fibers[id].node, fibers[id].alternate)
-        };
+    /// Returns the sibling and the parent.
+    fn complete(&self, id: FiberId) -> (Option<FiberId>, Option<FiberId>) {
+        let mut fibers = self.fibers.borrow_mut();
+        let (tag, node, current) = (fibers[id].tag, fibers[id].node, fibers[id].alternate);
         if tag.has_node() {
-            match (current, node) {
-                (Some(current), Some(_)) => self.complete_host_update(id, current),
-                _ => self.create_node(id, tag),
+            if let (Some(current), Some(_)) = (current, node) {
+                fibers[id].flags |= host_update_flags(&fibers[id], &fibers[current]);
+            } else {
+                drop(fibers);
+                self.create_node(id, tag);
+                fibers = self.fibers.borrow_mut();
             }
         }
 
         // Collect what is left to do below, for the parent.
-        let mut fibers = self.fibers.borrow_mut();
         let (mut child_lanes, mut subtree_flags) = (Lanes::NONE, 0);
         // Untouched children are still the ones on screen, and their flags were handled long ago.
         let is_untouched = current.is_some_and(|current| fibers[current].child == fibers[id].child);
@@ -606,35 +581,15 @@ impl Runtime {
             }
             next = fiber.sibling;
         }
-        fibers[id].child_lanes = child_lanes;
-        fibers[id].subtree_flags = subtree_flags;
-        if fibers[id].tag == Tag::Suspense
-            && fibers[id].boundary.as_ref().is_some_and(|boundary| !boundary.suspenders.is_empty())
+        let fiber = &mut fibers[id];
+        fiber.child_lanes = child_lanes;
+        fiber.subtree_flags = subtree_flags;
+        if tag == Tag::Suspense
+            && fiber.boundary.as_ref().is_some_and(|boundary| !boundary.suspenders.is_empty())
         {
-            fibers[id].flags |= flags::UPDATE;
+            fiber.flags |= flags::UPDATE;
         }
-        Ok(())
-    }
-
-    fn complete_host_update(&self, id: FiberId, current: FiberId) {
-        let mut fibers = self.fibers.borrow_mut();
-        let (new, old) = (&fibers[id], &fibers[current]);
-        let is_same_element = new.element.ptr_eq(&old.memoized);
-        let has_same_background = new.background == old.background;
-        if is_same_element && has_same_background {
-            return;
-        }
-        let (Some(new_node), Some(old_node)) = (new.element.node(), old.memoized.node()) else { return };
-        // As in React, rendering an element again leads to a new frame even if its props are equal.
-        let mut flags = flags::UPDATE;
-        match (&new_node.kind, &old_node.kind) {
-            (Kind::Text(new), Kind::Text(old)) if new == old => flags = 0,
-            (Kind::Box { props: new, .. }, Kind::Box { props: old, .. }) if new.node_ref != old.node_ref => {
-                flags |= flags::REF;
-            }
-            _ => {}
-        }
-        fibers[id].flags |= flags;
+        (fiber.sibling, fiber.parent)
     }
 
     fn create_node(&self, id: FiberId, tag: Tag) {
@@ -655,7 +610,7 @@ impl Runtime {
             }
             Some(kind) => {
                 let Some(props) = text_kind(kind, background, root.is_screen_reader_enabled) else { return };
-                dom.create_text(props, is_nested)
+                dom.create_text(props, plain_text(kind, root.is_screen_reader_enabled), is_nested)
             }
             None => return,
         };
@@ -845,6 +800,22 @@ pub(super) fn release_hooks(hooks: &[Hook]) {
     }
 }
 
+/// What a commit has to do for a box or text that was there before.
+fn host_update_flags(new: &Fiber, old: &Fiber) -> u16 {
+    if new.element.ptr_eq(&old.memoized) && new.background == old.background {
+        return 0;
+    }
+    let (Some(new), Some(old)) = (new.element.node(), old.memoized.node()) else { return 0 };
+    match (&new.kind, &old.kind) {
+        (Kind::Text(new), Kind::Text(old)) if new == old => 0,
+        (Kind::Box { props: new, .. }, Kind::Box { props: old, .. }) if new.node_ref != old.node_ref => {
+            flags::HOST_UPDATE | flags::REF
+        }
+        // As in React, rendering an element again leads to a new frame even if its props are equal.
+        _ => flags::HOST_UPDATE,
+    }
+}
+
 struct Rendered {
     element: Element,
     hooks: Vec<Hook>,
@@ -860,6 +831,38 @@ enum Reach {
     Continue,
     /// Provides its own value, so nothing below it is affected.
     Stop,
+}
+
+/// What screen readers get instead of the content. An empty label counts as none.
+fn aria_label(label: &Option<Rc<str>>, is_screen_reader: bool) -> Option<Rc<str>> {
+    label.as_ref().filter(|label| is_screen_reader && !label.is_empty()).cloned()
+}
+
+/// What a text element shows: its content, or the label that takes its place.
+fn text_content(kind: &Kind, is_screen_reader: bool) -> TextContent {
+    let (content, label) = match kind {
+        Kind::StyledText { props, content } => (content, aria_label(&props.aria_label, is_screen_reader)),
+        // Unlike an `aria-label`, this one can be empty.
+        Kind::Transform { label, content, .. } => (content, label.clone().filter(|_| is_screen_reader)),
+        _ => return TextContent::Children(Element::EMPTY),
+    };
+    label.map_or_else(|| content.clone(), |label| TextContent::Plain(Str::Shared(label)))
+}
+
+/// Children of a text element. Plain text is none, because its node gets it directly.
+fn text_children(kind: &Kind, is_screen_reader: bool) -> Element {
+    match text_content(kind, is_screen_reader) {
+        TextContent::Children(children) => children,
+        TextContent::Plain(_) => Element::EMPTY,
+    }
+}
+
+/// The text of an element with nothing but plain text.
+pub(super) fn plain_text(kind: &Kind, is_screen_reader: bool) -> Str {
+    match text_content(kind, is_screen_reader) {
+        TextContent::Plain(text) => text,
+        TextContent::Children(_) => Str::Static(""),
+    }
 }
 
 /// The DOM form of a text element. Screen readers get the text without styles.

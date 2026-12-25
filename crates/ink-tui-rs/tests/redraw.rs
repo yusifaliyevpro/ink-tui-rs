@@ -182,7 +182,9 @@ fn every_frame_is_drawn_as_if_it_was_the_first() {
         testing::set_color_level(ColorLevel::TrueColor);
         let mut scene = scene(&mut rng, 3);
         let (stdout, stdin) = (testing::TestStdout::new(40), testing::TestStdin::new());
-        let app = testing::render_to(stdout, stdin, view(&scene), RenderOptions::default());
+        // Every change gets a frame, although time stands still.
+        let options = RenderOptions { max_fps: 0, ..RenderOptions::default() };
+        let app = testing::render_to(stdout, stdin, view(&scene), options);
         for _ in 0..60 {
             if rng.u32(..12) == 0 {
                 let levels =
@@ -214,4 +216,76 @@ fn survives_boxes_that_yoga_makes_huge() {
     };
     let length = render_to_string(element, 40).unwrap().len();
     assert!((30_000..200_000).contains(&length), "{length}");
+}
+
+#[test]
+fn unchanged_text_follows_the_color_level() {
+    testing::set_color_level(ColorLevel::TrueColor);
+    let screen = || jsx! { <Text color="red">{"text that is too long to be kept in place"}</Text> };
+    let app = testing::render_with(screen(), RenderOptions { max_fps: 0, ..RenderOptions::default() });
+    assert_eq!(app.last_frame(), "\x1b[31mtext that is too long to be kept in place\x1b[39m");
+    testing::set_color_level(ColorLevel::None);
+    app.rerender(screen());
+    assert_eq!(app.last_frame(), "text that is too long to be kept in place");
+}
+
+/// The sides of a border are drawn for all rows at once, so cutting them off has to work for each edge.
+#[test]
+fn boxes_are_cut_off_at_every_edge() {
+    let inner = ["╭───╮", "│ab │", "│   │", "╰───╯"];
+    for (left, top) in (-6..10).flat_map(|left| (-5..6).map(move |top| (left, top))) {
+        let screen = jsx! {
+            <Box width={8} height={4} overflow="hidden">
+                <Box position="absolute" marginLeft={left} marginTop={top} width={5} height={4} borderStyle="round">
+                    <Text>"ab"</Text>
+                </Box>
+            </Box>
+        };
+        let expected = (0..4).map(|y: i32| {
+            let row = (0..8).map(|x: i32| {
+                let line = usize::try_from(y - top).ok().and_then(|y| inner.get(y));
+                let column = usize::try_from(x - left).ok();
+                line.zip(column).and_then(|(line, column)| line.chars().nth(column)).unwrap_or(' ')
+            });
+            row.collect::<String>().trim_end().to_owned()
+        });
+        let expected = expected.collect::<Vec<_>>().join("\n");
+        assert_eq!(render_to_string(screen, 20).unwrap(), expected, "at {left}, {top}");
+    }
+}
+
+/// Both texts have seven characters, but don't wrap in the same places.
+#[test]
+fn text_of_the_same_length_wraps_on_its_own() {
+    testing::set_color_level(ColorLevel::None);
+    let screen =
+        |text: &'static str| jsx! { <Box flexDirection="column"><Text>{text}</Text><Text>"end"</Text></Box> };
+    let options = || RenderOptions { max_fps: 0, ..RenderOptions::default() };
+    let shows = |stdout: &testing::TestStdout, expected: &str| {
+        testing::settle();
+        let output = stdout.output();
+        let output = ink_tui::ansi::strip_ansi(&output);
+        assert!(output.trim_end().ends_with(expected), "{output:?}");
+        stdout.clear();
+    };
+
+    let stdout = testing::TestStdout::new(4);
+    let app = testing::render_to(stdout.clone(), testing::TestStdin::new(), screen("aaa bbb"), options());
+    shows(&stdout, "aaa\nbbb\nend");
+    for text in ["ccc bbb", "bbb aaa"] {
+        app.rerender(screen(text));
+        shows(&stdout, &format!("{}\nend", text.replace(' ', "\n")));
+    }
+    app.rerender(screen("a bbb c"));
+    shows(&stdout, "a\nbbb\nc\nend");
+
+    // Only the last of these changes makes the terminal too narrow for the text.
+    let stdout = testing::TestStdout::new(20);
+    let app = testing::render_to(stdout.clone(), testing::TestStdin::new(), screen("aaa bbb"), options());
+    for text in ["aaa ccc", "ccc bbb", "a bbb c"] {
+        app.rerender(screen(text));
+        shows(&stdout, &format!("{text}\nend"));
+    }
+    stdout.resize(4, 24);
+    shows(&stdout, "a\nbbb\nc\nend");
 }
