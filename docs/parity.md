@@ -344,10 +344,10 @@ written down as Rust. The others are translated by hand.
 | render all frames when interactive is explicitly true | [`render_all_frames_when_interactive_is_explicitly_true`](../crates/ink-tui-rs/tests/ink/components.rs) |
 | interactive option overrides TTY detection | [`interactive_option_overrides_tty_detection`](../crates/ink-tui-rs/tests/ink/components.rs) |
 | alternate screen - enters on mount and exits on unmount | [`alternate_screen_enters_on_mount_and_exits_on_unmount`](../crates/ink-tui-rs/tests/ink/recorded/components.rs) |
-| primary screen - cleanup console output follows the native console during unmount | [`primary_screen_cleanup_console_output_follows_the_native_console_during_unmount`](../crates/ink-tui-rs/tests/ink/components.rs) |
+| primary screen - cleanup console output follows the native console during unmount | [`primary_screen_cleanup_console_output_follows_the_native_console_during_unmount`](../crates/ink-tui-rs/tests/terminal/main.rs) |
 | alternate screen - does not replay exit(Error) output on the primary screen during unmount | [`alternate_screen_does_not_replay_exit_error_output_on_the_primary_screen_during_unmount`](../crates/ink-tui-rs/tests/ink/components.rs) |
 | alternate screen - does not replay teardown output on the primary screen during unmount | [`alternate_screen_does_not_replay_teardown_output_on_the_primary_screen_during_unmount`](../crates/ink-tui-rs/tests/ink/components.rs) |
-| alternate screen - cleanup console output follows the native console during unmount | [`alternate_screen_cleanup_console_output_follows_the_native_console_during_unmount`](../crates/ink-tui-rs/tests/ink/components.rs) |
+| alternate screen - cleanup console output follows the native console during unmount | [`alternate_screen_cleanup_console_output_follows_the_native_console_during_unmount`](../crates/ink-tui-rs/tests/terminal/main.rs) |
 | alternate screen - cleanup() exits the alternate screen | [`alternate_screen_cleanup_exits_the_alternate_screen`](../crates/ink-tui-rs/tests/ink/recorded/components.rs) |
 | alternate screen - debug concurrent teardown restores the cursor before the first commit | [`alternate_screen_debug_concurrent_teardown_restores_the_cursor_before_the_first_commit`](../crates/ink-tui-rs/tests/ink/recorded/components.rs) |
 | render warns when stdout is reused before unmount | [`render_warns_when_stdout_is_reused_before_unmount`](../crates/ink-tui-rs/tests/ink/components.rs) |

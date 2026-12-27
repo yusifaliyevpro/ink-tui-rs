@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use ink_tui::prelude::*;
-use ink_tui::{OutputStream, println};
+use ink_tui::{OutputStream, println, testing};
 
 #[allow(dead_code, reason = "`main` isn't used here")]
 #[path = "../../examples/subprocess_output.rs"]
@@ -192,6 +192,14 @@ programs! {
         print_slowly("한🙂".as_bytes().chunks(1))
     }
 
+    fn cleanup_log() {
+        prints_natively_during_unmount(false)
+    }
+
+    fn cleanup_log_on_alternate_screen() {
+        prints_natively_during_unmount(true)
+    }
+
     fn window_size() {
         let options = RenderOptions { stdout: Some(Rc::new(NoSize)), ..RenderOptions::default() };
         render_with(jsx! { <Rows /> }, options).wait_until_exit()
@@ -206,6 +214,25 @@ programs! {
     fn show_size() {
         render(jsx! { <Size /> }).wait_until_exit()
     }
+}
+
+#[component]
+fn PrintsOnCleanup() -> Element {
+    use_effect(|| || println!("cleanup log"), ());
+    jsx! { <Text>"Hello"</Text> }
+}
+
+/// Output that is printed while the app ends goes to the real stdout, like without an app.
+fn prints_natively_during_unmount(alternate_screen: bool) -> Result {
+    let options = RenderOptions { alternate_screen, ..RenderOptions::default() };
+    let app = testing::render_with(jsx! { <PrintsOnCleanup /> }, options);
+    testing::settle();
+    println!("while running");
+    assert!(app.stdout.output().contains("while running"));
+    app.unmount();
+    app.wait_until_exit()?;
+    assert!(!app.stdout.output().contains("cleanup log"));
+    Ok(())
 }
 
 fn print_error(app: Instance) -> Result {

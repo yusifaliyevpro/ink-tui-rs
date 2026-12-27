@@ -208,6 +208,15 @@ tests! {
         assert_eq!(lines(&in_ci("subprocess_unicode")), ["Command output:", "한🙂"]);
     }
 
+    // In a process of their own, because other tests' apps would catch what is printed here.
+    fn primary_screen_cleanup_console_output_follows_the_native_console_during_unmount() {
+        assert_eq!(lines(&Terminal::pipe("cleanup_log", &[])), ["cleanup log"]);
+    }
+
+    fn alternate_screen_cleanup_console_output_follows_the_native_console_during_unmount() {
+        assert_eq!(lines(&Terminal::pipe("cleanup_log_on_alternate_screen", &[])), ["cleanup log"]);
+    }
+
     fn use_window_size_falls_back_to_terminal_size_rows_when_stdout_rows_is_missing() {
         // Without a terminal, the size comes from the environment.
         let output = Terminal::pipe("window_size", &[("COLUMNS", "123"), ("LINES", "45")]);

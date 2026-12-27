@@ -87,21 +87,46 @@ pub async fn read_input(mut on_input: impl FnMut(&[u8])) -> io::Result<()> {
     }
 }
 
-pub fn watch() {
-    thread::spawn(|| {
-        let mut size = terminal_size();
+/// Call back whenever `read` returns something else than before.
+fn watch_changes<T: PartialEq + Send + 'static>(
+    read: impl Fn() -> T + Send + 'static,
+    on_change: impl Fn() + Send + 'static,
+) {
+    // Not in the thread, which on a busy computer may only start after the first change.
+    let mut last = read();
+    thread::spawn(move || {
         loop {
             thread::sleep(RESIZE_INTERVAL);
-            let next = terminal_size();
-            if next != size {
-                size = next;
-                on_resize();
+            let next = read();
+            if next != last {
+                last = next;
+                on_change();
             }
         }
     });
+}
+
+pub fn watch() {
+    watch_changes(terminal_size, on_resize);
     // Fails when the app has a handler of its own, which is then in charge.
     let _ = ctrlc::try_set_handler(|| {
         before_exit();
         std::process::exit(STATUS_CONTROL_C_EXIT.cast_signed());
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::mpsc::channel;
+
+    use super::*;
+
+    #[test]
+    fn notices_changes_from_before_the_thread_started() {
+        let (sender, receiver) = channel();
+        let caller = thread::current().id();
+        // As if the size changed right after the call, before the new thread could run.
+        watch_changes(move || thread::current().id() == caller, move || sender.send(()).unwrap());
+        assert_eq!(receiver.recv_timeout(Duration::from_secs(5)), Ok(()));
+    }
 }

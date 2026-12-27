@@ -2,7 +2,6 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::support::*;
-use ink_tui::println;
 
 /// The error that a boundary around `element` gets.
 fn error_in(element: Element) -> String {
@@ -363,29 +362,6 @@ fn render_all_frames_when_interactive_is_explicitly_true() {
     let output = app.stdout.output();
     // The first two frames are too close to each other to show both.
     assert!(output.contains("Count: 0") && output.contains("Count: 2"), "{output:?}");
-}
-
-#[component]
-fn PrintsOnCleanup() -> Element {
-    use_effect(|| || println!("cleanup log"), ());
-    jsx! { <Text>"Hello"</Text> }
-}
-
-/// Output that is printed while the app ends goes to the real stdout, like without an app.
-fn prints_natively_during_unmount(alternate_screen: bool) {
-    let options = RenderOptions { alternate_screen, ..RenderOptions::default() };
-    let app = testing::render_with(jsx! { <PrintsOnCleanup /> }, options);
-    settle();
-    println!("while running");
-    assert!(app.stdout.output().contains("while running"));
-    app.unmount();
-    app.wait_until_exit().unwrap();
-    assert!(!app.stdout.output().contains("cleanup log"));
-}
-
-cases! { prints_natively_during_unmount:
-    fn primary_screen_cleanup_console_output_follows_the_native_console_during_unmount(false);
-    fn alternate_screen_cleanup_console_output_follows_the_native_console_during_unmount(true);
 }
 
 #[component]
