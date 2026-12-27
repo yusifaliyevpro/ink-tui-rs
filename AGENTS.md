@@ -52,6 +52,8 @@ node bench/run.mjs             # compare the speed with Ink and iocraft, then dr
 - `tests/ui` holds the messages for mistakes in `jsx!`. Update them with
   `TRYBUILD=overwrite cargo test --test macro_errors`, and read the changes.
 - Rust examples in `docs/migrating-from-ink.md` and `README.md` run as doc tests.
+- Tests also have to pass with `FORCE_COLOR=1`. Those that compare styled text choose a level with
+  `testing::set_color_level`.
 
 ### Comparing with the original
 

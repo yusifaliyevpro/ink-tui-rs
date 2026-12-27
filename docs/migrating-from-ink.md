@@ -190,6 +190,7 @@ let element = ink_tui::Box::new()
     .flex_direction(FlexDirection::Column)
     .padding(1)
     .child(Text::new().bold(true).child("Hello"));
+ink_tui::testing::set_color_level(ink_tui::ColorLevel::None);
 assert_eq!(render_to_string(element, 10).unwrap(), "\n Hello\n");
 ```
 
@@ -260,6 +261,7 @@ let element = jsx! {
         <Text>" done"</Text>
     </Item>
 };
+ink_tui::testing::set_color_level(ink_tui::ColorLevel::None);
 assert_eq!(render_to_string(element, 40).unwrap(), "Tests × 1 done");
 ```
 
@@ -696,6 +698,7 @@ fn Tasks(finished: Vec<Task>) -> Element {
 }
 
 let finished = vec![Task { id: 1, name: "lint".to_string() }];
+ink_tui::testing::set_color_level(ink_tui::ColorLevel::None);
 assert_eq!(render_to_string(jsx! { <Tasks finished={finished} /> }, 80).unwrap(), "✔ lint");
 ```
 
@@ -818,6 +821,8 @@ assert_eq!(app.last_frame(), "Count: 1");
 
 Time stands still until a test moves it, so there is nothing to wait for and tests don't depend on how fast the computer
 is. For components without input or effects, `render_to_string` is enough.
+
+Colors depend on the environment, for example on `FORCE_COLOR`. `testing::set_color_level` makes them the same everywhere.
 
 `testing::render` ignores Ctrl+C, unlike `render`. To test that, use `testing::render_with` and
 `RenderOptions { exit_on_ctrl_c: true, debug: true, ..Default::default() }`.

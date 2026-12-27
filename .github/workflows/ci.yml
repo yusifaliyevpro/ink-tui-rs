@@ -67,6 +67,12 @@ jobs:
       - name: Run tests
         run: cargo test --workspace --no-fail-fast
 
+      # Other programs that run the tests may turn colors on.
+      - name: Run the examples in the docs with colors
+        run: cargo test --workspace --doc
+        env:
+          FORCE_COLOR: 1
+
   msrv:
     name: Oldest supported Rust
     runs-on: ubuntu-latest
